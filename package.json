@@ -12,7 +12,9 @@
     "node": "^22.22.2 || >=24.15.0"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "npm run test:node && npm run test:components",
+    "test:node": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
+    "test:components": "vitest run",
     "build:tokens": "node scripts/buildTokens.ts",
     "typecheck": "tsc",
     "catalog": "node scripts/buildCatalog.ts"

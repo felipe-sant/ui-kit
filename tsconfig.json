@@ -4,6 +4,7 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "strict": true,
+    "jsx": "react-jsx",
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
@@ -17,6 +18,7 @@
   },
   "include": [
     "src",
+    "vitest.config.ts",
     "scripts"
   ]
 }
