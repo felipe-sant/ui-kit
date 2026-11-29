@@ -21,7 +21,9 @@ function listPackedFiles(): string[] {
         stdio: ["ignore", "pipe", "ignore"],
     })
     const reports: { files: { path: string }[] }[] = JSON.parse(output)
-    return reports[0]!.files.map((file) => file.path).sort()
+    const [report] = reports
+    assert.ok(report, "o npm não devolveu o relatório do pacote")
+    return report.files.map((file) => file.path).sort()
 }
 
 describe("conteúdo do pacote", () => {
