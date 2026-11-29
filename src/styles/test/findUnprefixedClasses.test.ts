@@ -1,7 +1,10 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, it } from "node:test"
 import findUnprefixedClasses from "#src/styles/findUnprefixedClasses.ts"
+
+const componentsStylesPath = join(import.meta.dirname, "..", "components.css")
 
 describe("findUnprefixedClasses", () => {
     it("devolve as classes sem prefixo de um CSS com seletores mistos", () => {
@@ -61,13 +64,13 @@ describe("findUnprefixedClasses", () => {
 
 describe("components.css", () => {
     it("só usa classes com o prefixo uk-", () => {
-        const css = readFileSync("src/styles/components.css", "utf8")
+        const css = readFileSync(componentsStylesPath, "utf8")
 
         assert.deepEqual(findUnprefixedClasses(css), [])
     })
 
     it("aplica box-sizing nas classes uk-", () => {
-        const css = readFileSync("src/styles/components.css", "utf8")
+        const css = readFileSync(componentsStylesPath, "utf8")
 
         assert.match(css, /\[class\^="uk-"\]|\.uk-/)
         assert.match(css, /box-sizing:\s*border-box/)
