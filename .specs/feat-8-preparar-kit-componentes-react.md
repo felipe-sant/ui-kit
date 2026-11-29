@@ -114,7 +114,7 @@ Relatadas pelo Dev Front na entrega da T5 e da T6:
 - A reescrita das extensões ficou em `src/build/rewriteDeclarationExtensions.ts`, com teste, em vez do nome proposto na T5.
 - A entrada vazia gera um `index.js` de 0 bytes, sem aviso do build.
 
-### Conferência de dependências novas (prévia, a confirmar na T1)
+### Conferência de dependências novas (resultado final da T1, RN-10)
 
 Consulta ao registro do npm em 2026-11-29. Node do projeto: 22.23.5. `npm audit` atual: 0 vulnerabilidades.
 
@@ -123,15 +123,35 @@ Consulta ao registro do npm em 2026-11-29. Node do projeto: 22.23.5. `npm audit`
 | `vite` | 8.4.0 | Node `^20.19 \|\| >=22.12`; par opcional `@types/node` `>=22.12` | Compatível com o Node e o `@types/node` 22 do projeto |
 | `vitest` | 5.1.2 | Node `^22.12 \|\| ^24 \|\| >=26`; pares `vite` 6 a 8, `jsdom` qualquer, `@types/node` `^22` | Compatível com `jsdom` 31 |
 | `@testing-library/react` | 16.3.3 | pares `react`/`react-dom` 18 ou 19, `@types/react`/`@types/react-dom` 18 ou 19, `@testing-library/dom` 10 | Exige também `@testing-library/dom`. Adoção autorizada pelo usuário, sujeita ao roteiro de dependência nova |
-| `@testing-library/dom` | a conferir | | Par obrigatório do anterior |
+| `@testing-library/dom` | 10.4.2 | | Par obrigatório do anterior |
 | `react` | 19.3.1 | | |
 | `react-dom` | 19.3.1 | par `react` `^19.3.1` | |
 | `@types/react` | 19.3.3 | | |
 | `@types/react-dom` | 19.3.0 | par `@types/react` `^19.3.0` | |
-| `@vitejs/plugin-react` | 6.3.0 | par `vite` `^8` | Só se necessário. O Vite 8 transforma JSX sem ele; a T1 decide com evidência |
-| `vite-plugin-dts` | | | Não entra: tipos via `tsc`, preferência do usuário |
+| `@vitejs/plugin-react` | 6.3.0 | par `vite` `^8` | Não usado: o Vite 8 transforma JSX sem ele |
+| `vite-plugin-dts` | | | Não usado: tipos via `tsc`, com reescrita das extensões no build (RN-15) |
 
-Nenhum depende do TypeScript como par, então não há conflito de faixa com o TypeScript 7. Falta conferir na T1: atividade recente e ausência de aviso de obsoleto, `npm audit` depois da instalação, aviso de par não atendido no `npm install`, e o peso no `node_modules`.
+Nenhum depende do TypeScript como par, então não há conflito de faixa com o TypeScript 7.
+
+Resultado final da T1, para todos os pacotes instalados (vite 8.4.0, vitest 5.1.2, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, react e react-dom 19.3.1, @types/react 19.3.3, @types/react-dom 19.3.0):
+
+- Nenhum marcado como obsoleto, e todos publicados entre agosto e novembro de 2026.
+- `npm audit` com 0 vulnerabilidades.
+- Nenhuma dependência de par sem atender.
+- `node_modules` passou de 61 MB para 149 MB.
+- `@vitejs/plugin-react` e `vite-plugin-dts` não foram usados.
+
+### Correções pós-revisão
+
+Commits feitos depois da primeira revisão:
+
+- `1046ae2` (Fix): a reescrita das extensões `.ts` vale para todos os `.d.ts`, inclusive em subpastas, com teste de integração em pasta temporária. Resolve os 2 achados que bloqueavam na revisão.
+- `dce5ac4`: teste de que a reescrita não mexe em especificadores que já terminam em `.js`.
+- `6a06260`: `findUnprefixedClasses` passa a tratar seletores de atributo `class`.
+- `c55b6ee`: o build resolve os caminhos por `import.meta.dirname`.
+- `b03eb59`: tipo de retorno do `ExampleButton`.
+
+Suíte final: 89 testes `node:test` e 4 Vitest passando, typecheck ok.
 
 ## Plano de execução
 
