@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, describe, it } from "node:test"
 
-const scriptPath = join(import.meta.dirname, "buildTokens.js")
+const scriptPath = join(import.meta.dirname, "buildTokens.ts")
 const outputFolder = mkdtempSync(join(tmpdir(), "ui-kit-tokens-"))
 
 describe("comando build:tokens", () => {

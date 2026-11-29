@@ -1,8 +1,16 @@
-const LIGHT_THEME = "light"
-const DARK_THEME = "dark"
+import type CssDeclaration from "./types/CssDeclaration.ts"
+import type DesignTokens from "./types/DesignTokens.ts"
+import type PlainToken from "./types/PlainToken.ts"
+import type TextStyleGroup from "./types/TextStyleGroup.ts"
+import type ThemeName from "./types/ThemeName.ts"
+import type ThemedDeclaration from "./types/ThemedDeclaration.ts"
+import type ThemedToken from "./types/ThemedToken.ts"
+
+const LIGHT_THEME: ThemeName = "light"
+const DARK_THEME: ThemeName = "dark"
 const INDENT = "    "
 
-const requireThemeValue = (token, theme) => {
+const requireThemeValue = (token: ThemedToken, theme: ThemeName): string => {
     const themeValue = token.value?.[theme]
     if (themeValue === undefined) {
         throw new Error(`O token ${token.name} não tem valor para o tema ${theme}`)
@@ -10,16 +18,17 @@ const requireThemeValue = (token, theme) => {
     return themeValue
 }
 
-const buildThemedDeclarations = (tokens) =>
+const buildThemedDeclarations = (tokens: ThemedToken[]): ThemedDeclaration[] =>
     tokens.map((token) => ({
         name: token.name,
         light: requireThemeValue(token, LIGHT_THEME),
         dark: requireThemeValue(token, DARK_THEME)
     }))
 
-const buildPlainDeclarations = (tokens) => tokens.map((token) => ({ name: token.name, value: token.value }))
+const buildPlainDeclarations = (tokens: PlainToken[]): CssDeclaration[] =>
+    tokens.map((token) => ({ name: token.name, value: token.value }))
 
-const buildFamilyDeclarations = (families = {}) =>
+const buildFamilyDeclarations = (families: Record<string, string> = {}): CssDeclaration[] =>
     Object.entries(families).map(([name, value]) => ({ name: `font-${name}`, value }))
 
 const STYLE_PROPERTIES = [
@@ -27,20 +36,22 @@ const STYLE_PROPERTIES = [
     ["lineHeight", "line-height"],
     ["fontWeight", "font-weight"],
     ["letterSpacing", "letter-spacing"]
-]
+] as const
 
-const buildTextStyleDeclarations = (groups = []) =>
+const buildTextStyleDeclarations = (groups: TextStyleGroup[] = []): CssDeclaration[] =>
     groups
         .flatMap((group) => group.styles)
         .flatMap((style) =>
-            STYLE_PROPERTIES.filter(([property]) => style[property] !== undefined).map(([property, prefix]) => ({
-                name: `${prefix}-${style.name}`,
-                value: String(style[property])
-            }))
+            STYLE_PROPERTIES.flatMap(([property, prefix]) => {
+                const propertyValue = style[property]
+                return propertyValue === undefined
+                    ? []
+                    : [{ name: `${prefix}-${style.name}`, value: String(propertyValue) }]
+            })
         )
 
-const assertUniqueNames = (declarations) => {
-    const seen = new Set()
+const assertUniqueNames = (declarations: { name: string }[]): void => {
+    const seen = new Set<string>()
     for (const { name } of declarations) {
         if (seen.has(name)) {
             throw new Error(`O token ${name} está repetido`)
@@ -49,13 +60,13 @@ const assertUniqueNames = (declarations) => {
     }
 }
 
-const formatDeclarations = (declarations, indent) =>
+const formatDeclarations = (declarations: CssDeclaration[], indent: string): string =>
     declarations.map(({ name, value }) => `${indent}--${name}: ${value};`).join("\n")
 
-const formatBlock = (selector, declarations, indent = "") =>
+const formatBlock = (selector: string, declarations: CssDeclaration[], indent = ""): string =>
     `${indent}${selector} {\n${formatDeclarations(declarations, indent + INDENT)}\n${indent}}`
 
-const buildTokensCss = (tokens) => {
+const buildTokensCss = (tokens: DesignTokens): string => {
     const themed = [
         ...buildThemedDeclarations(tokens.color?.tokens ?? []),
         ...buildThemedDeclarations(tokens.shadow?.tokens ?? [])

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
+import type DesignTokens from "./types/DesignTokens.ts"
 import designSystemTokens from "#tokens/tokens.json" with { type: "json" }
-import buildTokensCss from "./buildTokensCss.js"
+import buildTokensCss from "./buildTokensCss.ts"
 
-const createTokens = (overrides = {}) => ({
+const createTokens = (overrides: DesignTokens = {}): DesignTokens => ({
     color: {
         tokens: [
             { name: "bg-page", value: { light: "#fbf9f5", dark: "#191919" } },
@@ -45,7 +46,7 @@ const createTokens = (overrides = {}) => ({
     ...overrides
 })
 
-const blockOf = (css, selector) => {
+const blockOf = (css: string, selector: string): string => {
     const start = css.indexOf(`${selector} {`)
     assert.notEqual(start, -1, `bloco ${selector} não encontrado`)
     return css.slice(start, css.indexOf("}", start))
