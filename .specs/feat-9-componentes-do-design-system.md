@@ -1,6 +1,6 @@
 # Levar para o kit os 8 componentes do design system
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/9-componentes-do-design-system
@@ -293,7 +293,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário e integração (`node:test`). Deve falhar primeiro: "não deixa #src nos tipos gerados" com o conjunto de prova.
 - **Gate:** `npm run typecheck`, os testes de build, `npm test`, `npm pack --dry-run`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 3ab96d5). Vermelho: `buildPackageProbe.test.ts` falhou com TS6059 ("src/index.ts is not under rootDir"), `rewriteInternalAliases.test.ts` por módulo inexistente e `packageContents` com "faltava dist/components/Chip.d.ts". Mudanças: `rewriteInternalAliases` troca `#src/x.ts` pelo caminho relativo `.js`; `emitDeclarations` gera os tipos da mesma entrada do JavaScript com um tsconfig temporário (sugestão adiada da #8); o `tsconfig.build.json` perdeu o `files` e o `rewriteRelativeImportExtensions` (TS2877); `files` do pacote passa a `dist/**/*.d.ts`, sem o catálogo. Mudança de regra no teste de conteúdo do pacote: a lista passa a incluir todos os `.d.ts` gerados. Depois: 127 testes Node e 37 Vitest passando, typecheck limpo.
 
 ### T2 [P] Fixar o contrato dos ícones e o texto só para leitor de tela
 
@@ -312,7 +312,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest e typecheck). Deve falhar primeiro: "a lista de ícones tem os 23 nomes do kit".
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 105b3e1). Vermelho: `iconContract.test.tsx` por módulo `../icon/iconNames.ts` inexistente e `visuallyHidden.test.ts` por classe ausente. 23 nomes de ícone em camelCase, sem `github` nem `linkedin`. Depois: 8 Vitest, 13 `node:test` de `src/styles` e typecheck limpo.
 
 ### T3 [P] Ajustar o texto fraco do claro e a borda forte do escuro e criar os tokens do Skeleton e do hover
 
@@ -347,7 +347,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (`node:test`). Deve falhar primeiro, com os valores de hoje: "o texto fraco do claro tem contraste menor que o texto corrido" (hoje os dois são iguais) e "a borda forte do escuro tem 3:1 sobre o fundo da página" (hoje 1,54:1), mais "os tokens do Skeleton e do hover existem nos dois temas com os valores aprovados" (no JSON e no CSS gerado). O vermelho vai na entrega.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente (todos os valores aprovados; começa quando a especificação for aprovada).
+- **Status:** feita (commit 46a47a9, só tokens). Vermelho: 15 falhas em `buildTokensCss.test.ts`. Depois: 33 de 33 no arquivo, typecheck limpo. O catálogo não depende dos valores antigos. A nova descrição do `neutral-700` é "Escala neutra. Tom de texto corrido no tema claro.", e o Designer ainda a está conferindo.
 
 ### T4 [P] Portar o Icon
 
@@ -364,7 +364,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "o ícone é escondido do leitor de tela e não recebe foco".
 - **Gate:** `npm run typecheck`, o teste do Icon, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit dff15de). Vermelho: `Icon.test.tsx` com mais de 20 falhas, mais o typecheck. Depois: Vitest 70 de 70, Node 127 de 127, typecheck e build ok. Os tipos recusam `github`, `linkedin`, nome inexistente e os tamanhos 11 e 21. O teste do consumidor passou a ligar `react` e `@types/react`, porque os `.d.ts` dos componentes importam o React.
 
 ### T5 [P] Portar o Spinner, com parada no movimento reduzido
 
@@ -382,7 +382,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest) e `node:test` do estilo. Devem falhar primeiro: "com rótulo, o spinner vira região de status" e "o giro para com movimento reduzido do sistema".
 - **Gate:** `npm run typecheck`, os testes da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit b766810). Vermelho: 6 falhas em `Spinner.test.tsx` e 3 em `spinnerMotion.test.ts`. Depois: Vitest 79 de 79 (incluindo os do Dev B), Node 131 de 131, typecheck e build ok. `uk-spin` em 700ms linear, com `animation: none` pelas duas vias.
 
 ### T6 [P] Portar o Chip
 
