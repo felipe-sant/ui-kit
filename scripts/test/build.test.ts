@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
@@ -69,6 +69,9 @@ describe("pacote visto por um consumidor", () => {
 
     before(() => {
         mkdirSync(installedPackage, { recursive: true })
+        mkdirSync(join(consumerFolder, "node_modules", "@types"), { recursive: true })
+        symlinkSync(join(projectRoot, "node_modules", "react"), join(consumerFolder, "node_modules", "react"))
+        symlinkSync(join(projectRoot, "node_modules", "@types", "react"), join(consumerFolder, "node_modules", "@types", "react"))
         cpSync(join(projectRoot, "package.json"), join(installedPackage, "package.json"))
         cpSync(outputFolder, join(installedPackage, "dist"), { recursive: true })
         writeFileSync(join(consumerFolder, "index.ts"), `import * as kit from "${packageJson.name}"\nexport default kit\n`)
