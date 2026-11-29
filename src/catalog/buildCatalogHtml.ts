@@ -1,52 +1,30 @@
-import type DesignTokens from "../tokens/types/DesignTokens.ts"
-import type PlainToken from "../tokens/types/PlainToken.ts"
-import type TextStyleGroup from "../tokens/types/TextStyleGroup.ts"
-import type ThemedToken from "../tokens/types/ThemedToken.ts"
+import type DesignTokens from "#src/tokens/types/DesignTokens.ts"
+import type PlainToken from "#src/tokens/types/PlainToken.ts"
+import type TextStyleGroup from "#src/tokens/types/TextStyleGroup.ts"
+import type ThemedToken from "#src/tokens/types/ThemedToken.ts"
 import colorGroupLabels from "./colorGroupLabels.ts"
 import escapeHtml from "./escapeHtml.ts"
 import groupTokensByPrefix from "./groupTokensByPrefix.ts"
+import initThemeSwitcher from "./initThemeSwitcher.ts"
+import type ThemeSwitcherOptions from "./ThemeSwitcherOptions.ts"
 
 const SAMPLE_TEXT = "Desenvolvedor full stack em TypeScript"
 
+const AUTOMATIC_THEME = "auto"
+
 const THEME_CHOICES = [
-    { value: "auto", label: "Automático" },
+    { value: AUTOMATIC_THEME, label: "Automático" },
     { value: "light", label: "Claro" },
     { value: "dark", label: "Escuro" }
 ]
 
-const THEME_STORAGE_KEY = "ui-kit-catalog-theme"
+const THEME_OPTIONS: ThemeSwitcherOptions = {
+    storageKey: "ui-kit-catalog-theme",
+    choices: THEME_CHOICES.map(({ value }) => value),
+    automaticChoice: AUTOMATIC_THEME
+}
 
-const THEME_SCRIPT = `
-const storageKey = ${JSON.stringify(THEME_STORAGE_KEY)}
-const buttons = document.querySelectorAll("[data-theme-choice]")
-const readChoice = () => {
-    try {
-        return localStorage.getItem(storageKey) || "auto"
-    } catch {
-        return "auto"
-    }
-}
-const saveChoice = (choice) => {
-    try {
-        localStorage.setItem(storageKey, choice)
-    } catch {}
-}
-const applyChoice = (choice) => {
-    if (choice === "auto") {
-        document.documentElement.removeAttribute("data-theme")
-    } else {
-        document.documentElement.setAttribute("data-theme", choice)
-    }
-    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === choice)))
-}
-buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-        saveChoice(button.dataset.themeChoice)
-        applyChoice(button.dataset.themeChoice)
-    })
-})
-applyChoice(readChoice())
-`
+const THEME_SCRIPT = `(${initThemeSwitcher.toString()})(document, ${JSON.stringify(THEME_OPTIONS)})`
 
 const renderThemeToggle = (): string =>
     THEME_CHOICES.map(
@@ -71,7 +49,8 @@ const renderColors = (tokens: ThemedToken[]): string => {
         return ""
     }
     const groups = groupTokensByPrefix(tokens).map((group) => {
-        const label = escapeHtml(colorGroupLabels[group.prefix] ?? group.prefix)
+        const translatedLabel = Object.hasOwn(colorGroupLabels, group.prefix) ? colorGroupLabels[group.prefix] : undefined
+        const label = escapeHtml(translatedLabel ?? group.prefix)
         return `<h3 class="catalog-group-title">${label}</h3>
 <div class="catalog-grid">${group.tokens.map(renderSwatch).join("\n")}</div>`
     })
@@ -153,6 +132,7 @@ const buildCatalogHtml = (tokens: DesignTokens): string => `<!doctype html>
 <title>Catálogo do ui-kit</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="catalog.css">
+<script>${THEME_SCRIPT}</script>
 </head>
 <body>
 <header class="catalog-header">
