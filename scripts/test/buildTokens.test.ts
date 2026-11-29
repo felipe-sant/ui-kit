@@ -2,10 +2,10 @@ import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import { after, describe, it } from "node:test"
 
-const scriptPath = join(import.meta.dirname, "buildTokens.ts")
+const scriptPath = join(dirname(import.meta.dirname), "buildTokens.ts")
 const outputFolder = mkdtempSync(join(tmpdir(), "ui-kit-tokens-"))
 
 describe("comando build:tokens", () => {

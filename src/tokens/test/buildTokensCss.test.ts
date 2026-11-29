@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import type DesignTokens from "./types/DesignTokens.ts"
+import type DesignTokens from "#src/tokens/types/DesignTokens.ts"
 import designSystemTokens from "#tokens/tokens.json" with { type: "json" }
-import buildTokensCss from "./buildTokensCss.ts"
+import buildTokensCss from "#src/tokens/buildTokensCss.ts"
 
 const createTokens = (overrides: DesignTokens = {}): DesignTokens => ({
     color: {
@@ -156,7 +156,7 @@ describe("buildTokensCss", () => {
         assert.throws(() => buildTokensCss(tokens), /space-1/)
     })
 
-    it("gera um bloco escuro vazio quando nenhum token muda de tema", () => {
+    it("não gera bloco escuro quando nenhum token muda de tema", () => {
         const tokens = createTokens({
             color: { tokens: [{ name: "brand-primary", value: { light: "#ffcc00", dark: "#ffcc00" } }] },
             shadow: { tokens: [] }
