@@ -174,7 +174,16 @@ Suíte depois dessas sugestões: 98 testes `node:test` e 4 Vitest passando.
 - `0468f2b`, Fix: "Evita caminho absoluto da máquina na biblioteca gerada fora da raiz". Vermelho provado em `buildLibrary.test.ts`: falhou a expressão que exige que o `index.js` não traga o caminho do projeto, nem o da pasta de execução, nem `../`.
 - O teste antigo "não deixa caminho absoluto", em `build.test.ts`, foi removido e trocado por esse teste melhor. Era um falso guarda: só passava porque o bundle saía vazio.
 
-Suíte final: 99 testes `node:test` e 4 Vitest passando.
+Suíte depois desse bloqueio: 99 testes `node:test` e 4 Vitest passando. O reviewer-2 aprovou a #8 em `0468f2b`.
+
+### Sugestão forte do reviewer-2 depois da aprovação
+
+- Achado: voltar o build a chamar o Vite direto, sem passar por `buildLibrary`, não fazia nenhum teste falhar.
+- `863c250`, Refactor: o corpo do build passa para `src/build/buildPackage.ts`, e `scripts/build.ts` só chama essa função. O teste `buildPackage.test.ts` gera o `ExampleButton` a partir de outra pasta.
+- Vermelho provado: com `buildPackage` chamando o Vite direto, sem `buildLibrary`, falhou "não deixa caminho absoluto...".
+- A reconferência desse commit pelo reviewer-2 está em andamento.
+
+Suíte final: 101 testes `node:test` e 4 Vitest passando, typecheck ok.
 
 ## Plano de execução
 
