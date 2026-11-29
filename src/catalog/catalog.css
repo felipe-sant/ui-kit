@@ -1,48 +1,48 @@
 @font-face {
     font-family: "Bricolage Grotesque";
-    src: url("/fonts/bricolage-grotesque-latin-opsz-normal.woff2") format("woff2");
+    src: url("fonts/bricolage-grotesque-latin-opsz-normal.woff2") format("woff2");
     font-weight: 400 800;
     font-display: swap;
 }
 
 @font-face {
     font-family: "IBM Plex Sans";
-    src: url("/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+    src: url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
     font-weight: 400;
     font-display: swap;
 }
 
 @font-face {
     font-family: "IBM Plex Sans";
-    src: url("/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+    src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
     font-weight: 500;
     font-display: swap;
 }
 
 @font-face {
     font-family: "IBM Plex Sans";
-    src: url("/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+    src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
     font-weight: 600;
     font-display: swap;
 }
 
 @font-face {
     font-family: "IBM Plex Sans";
-    src: url("/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
+    src: url("fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
     font-weight: 700;
     font-display: swap;
 }
 
 @font-face {
     font-family: "IBM Plex Mono";
-    src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+    src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
     font-weight: 400;
     font-display: swap;
 }
 
 @font-face {
     font-family: "IBM Plex Mono";
-    src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+    src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
     font-weight: 500;
     font-display: swap;
 }
@@ -174,4 +174,57 @@ body {
     height: 6rem;
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-raised);
+}
+
+.catalog-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--border-chrome);
+    background-color: var(--surface-chrome);
+}
+
+.catalog-header .catalog-title {
+    margin: 0;
+    font-size: var(--font-size-h3);
+    line-height: var(--line-height-h3);
+    letter-spacing: var(--letter-spacing-h3);
+}
+
+.catalog-theme-toggle {
+    display: inline-flex;
+    gap: var(--space-2);
+}
+
+.catalog-theme-button {
+    min-height: var(--hit-min);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--text-body);
+    font-family: var(--font-body);
+    font-size: var(--font-size-body-sm);
+    cursor: pointer;
+}
+
+.catalog-theme-button[aria-pressed="true"] {
+    border: 2px solid var(--brand-variant);
+    color: var(--text-strong);
+}
+
+.catalog-theme-button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.catalog-group-title {
+    margin: var(--space-6) 0 var(--space-3);
+    color: var(--text-strong);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-h4);
 }

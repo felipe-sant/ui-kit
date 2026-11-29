@@ -13,12 +13,10 @@
     "skipLibCheck": true,
     "types": [
       "node"
-    ],
-    "jsx": "react-jsx"
+    ]
   },
   "include": [
     "src",
-    "scripts",
-    ".storybook"
+    "scripts"
   ]
 }
