@@ -1,0 +1,53 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import { describe, it } from "node:test"
+
+const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf8")
+
+describe("movimento do Button no components.css", () => {
+    it("tira as transições quando o sistema pede menos movimento e a página não escolheu outro modo", () => {
+        assert.match(
+            css,
+            /@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*:root:not\(\[data-motion\]\) \.uk-button\s*\{\s*transition:\s*none/
+        )
+    })
+
+    it("não encolhe ao clicar quando o sistema pede menos movimento e a página não escolheu outro modo", () => {
+        assert.match(
+            css,
+            /@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*:root:not\(\[data-motion\]\) \.uk-button:active[^{]*\{\s*transform:\s*none/
+        )
+    })
+
+    it("tira as transições quando a página marca o movimento reduzido", () => {
+        assert.match(css, /:root\[data-motion="reduced"\] \.uk-button\s*\{\s*transition:\s*none/)
+    })
+
+    it("não encolhe ao clicar quando a página marca o movimento reduzido", () => {
+        assert.match(css, /:root\[data-motion="reduced"\] \.uk-button:active[^{]*\{\s*transform:\s*none/)
+    })
+})
+
+describe("estilo do Button no components.css", () => {
+    const hoverRule = /\.uk-button--primary:hover[^{]*\{([^}]*)\}/
+
+    it("o hover do principal é o degradê de 180 graus dos dois tokens de hover, sem filtro de brilho", () => {
+        const declarations = css.match(hoverRule)?.[1] ?? ""
+
+        assert.match(declarations, /linear-gradient\(180deg,\s*var\(--brand-hover-start\),\s*var\(--brand-hover-end\)\)/)
+        assert.doesNotMatch(css, /filter:\s*brightness/)
+    })
+
+    it("o principal usa o degradê de 180 graus da marca e o texto em brand-ink", () => {
+        const base = css.match(/\.uk-button--primary\s*\{([^}]*)\}/)?.[1] ?? ""
+
+        assert.match(base, /linear-gradient\(180deg,\s*var\(--brand-primary\),\s*var\(--brand-variant\)\)/)
+        assert.match(base, /color:\s*var\(--brand-ink\)/)
+    })
+
+    it("tem altura mínima de toque e contorno de foco próprio", () => {
+        assert.match(css, /\.uk-button\s*\{[^}]*min-height:\s*var\(--hit-min\)/)
+        assert.match(css, /\.uk-button:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus-ring\)[^}]*outline-offset:\s*2px/)
+    })
+})

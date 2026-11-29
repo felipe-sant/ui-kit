@@ -1,3 +1,4 @@
+export { default as Button } from "./components/Button.tsx"
 export { default as Icon } from "./components/Icon.tsx"
 export { default as Spinner } from "./components/Spinner.tsx"
 export type { default as IconName } from "./components/icon/IconName.ts"

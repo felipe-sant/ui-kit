@@ -47,3 +47,113 @@
 :root[data-motion="reduced"] .uk-spinner__arc {
     animation: none;
 }
+
+.uk-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--hit-min);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+        color 120ms ease,
+        background-color 120ms ease,
+        border-color 120ms ease,
+        transform 120ms cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+.uk-button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.uk-button:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+}
+
+.uk-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.uk-button[aria-disabled="true"] {
+    cursor: progress;
+}
+
+.uk-button--sm {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-body-sm);
+}
+
+.uk-button--md {
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--font-size-body);
+}
+
+.uk-button--lg {
+    min-height: var(--space-12);
+    padding: var(--space-3) var(--space-6);
+    font-size: var(--font-size-body);
+}
+
+.uk-button--primary {
+    background-image: linear-gradient(180deg, var(--brand-primary), var(--brand-variant));
+    background-origin: border-box;
+    color: var(--brand-ink);
+}
+
+.uk-button--secondary {
+    background-color: transparent;
+    border-color: var(--border-strong);
+    color: var(--text-body);
+}
+
+.uk-button--ghost {
+    padding-right: 0;
+    padding-left: 0;
+    background-color: transparent;
+    color: var(--text-body);
+}
+
+@media (hover: hover) {
+    .uk-button--primary:hover:not(:disabled):not([aria-disabled="true"]) {
+        background-image: linear-gradient(180deg, var(--brand-hover-start), var(--brand-hover-end));
+    }
+
+    .uk-button--secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+        background-color: var(--bg-raised);
+        border-color: var(--border-control);
+        color: var(--text-strong);
+    }
+}
+
+.uk-button--ghost:hover:not(:disabled) {
+    color: var(--text-strong);
+}
+
+.uk-button--full-width {
+    width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) .uk-button {
+        transition: none;
+    }
+
+    :root:not([data-motion]) .uk-button:active:not(:disabled):not([aria-disabled="true"]) {
+        transform: none;
+    }
+}
+
+:root[data-motion="reduced"] .uk-button {
+    transition: none;
+}
+
+:root[data-motion="reduced"] .uk-button:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
+}
