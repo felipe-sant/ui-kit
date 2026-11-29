@@ -29,7 +29,7 @@ Tokens
 
 - **RN-09** No tema claro, o texto fraco ganha um tom próprio, com contraste de pelo menos 4,5:1 sobre o fundo da página e sobre a superfície elevada, e visivelmente mais fraco que o texto corrido. Hoje os dois são iguais. Fonte: usuário (decisão e).
 - **RN-10** No tema escuro, a borda forte ganha um tom mais claro, com contraste de pelo menos 3:1 sobre o fundo da página. Hoje ela é igual à borda suave. Fonte: usuário (decisão e).
-- **RN-11** O Designer propõe os dois valores e o usuário aprova. Eles entram em um commit só de tokens, antes dos componentes. Fonte: usuário (decisão e).
+- **RN-11** O Designer propõe os dois valores e o usuário aprova. Eles entram em um commit só de tokens, antes dos componentes. Valores aprovados: texto fraco no claro `#565250` e borda forte no escuro `#69655f`. Fonte: usuário (decisão e e aprovação dos valores).
 
 Ícones
 
@@ -248,7 +248,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 
 ### Fases
 
-- **Fase 1 (paralelo):** T1 [P] (Dev A), T2 [P] (Dev B), T3 [P] (o dev que estiver livre quando os valores forem aprovados; proposta: Dev B). A T3 fica pendente até o usuário aprovar os valores.
+- **Fase 1 (paralelo):** T1 [P] (Dev A), T2 [P] (Dev B), T3 [P] (o dev que estiver livre; proposta: Dev B). Os valores da T3 já estão aprovados, e ela começa quando a especificação for aprovada.
   - Cada dev faz as próprias tarefas na ordem listada no plano; o campo Dev já define essa sequência, sem dependência artificial entre elas.
   - Gate de fase: `npm run build`, `npm test`, `npm run typecheck` e `npm pack --dry-run`.
 - **Fase 2 (paralelo entre devs):** Dev A: T4 [P], depois T5 [P]. Dev B: T6 [P], T7 [P], T8 [P].
@@ -304,24 +304,28 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Modelo:** economico.
 - **Status:** pendente.
 
-### T3 [P] Ajustar o texto fraco do claro e a borda forte do escuro (pendente de valores)
+### T3 [P] Ajustar o texto fraco do claro e a borda forte do escuro
 
-- **O quê:** aplicar os dois tons que o Designer propuser e o usuário aprovar, em um commit só de tokens, com teste de contraste.
-- **Onde:** `tokens/tokens.json` (`text-weak` claro, `border-strong` escuro e o texto de uso de cada um), uma função de cálculo de contraste com teste em `src/tokens/`.
-- **Dev:** o dev livre quando os valores forem aprovados (proposta: Dev B).
-- **Depende de:** só da aprovação dos valores pelo usuário. Não mexe em arquivo compartilhado.
-- **Reaproveita:** o arquivo de tokens e a geração do `tokens.css`.
+- **O quê:** aplicar os dois tons aprovados pelo usuário e corrigir o texto de uso do `neutral-700`, em um commit só de tokens, com teste primeiro.
+- **Valores aprovados pelo usuário:**
+  - `text-weak` no claro: de `#4a4643` para `#565250` (7,35:1 sobre `bg-page` claro; 6,79:1 sobre `bg-raised` claro, conferido no cálculo).
+  - `border-strong` no escuro: de `#3a3a38` para `#69655f` (3,04:1 sobre `bg-page` escuro).
+  - O Badge usa os pares `warning-*` e `danger-*` que já existem (superfície e tinta, nos dois temas), sem token novo.
+- **Onde:** `tokens/tokens.json` (`text-weak` claro, `border-strong` escuro, o texto de uso de cada um e o texto de uso do `neutral-700`, que diz "texto secundario" e ficou desatualizado), teste em `src/tokens/test/` (sobre o JSON ou o `tokens.css` gerado), com uma função de cálculo de contraste se o teste precisar.
+- **Dev:** o dev livre quando a especificação for aprovada (proposta: Dev B).
+- **Depende de:** a aprovação da especificação pelo usuário. Não mexe em arquivo compartilhado.
+- **Reaproveita:** o arquivo de tokens, a geração do `tokens.css` e o bloco "tokens.json do design system" do teste de tokens.
 - **Atende:** RN-09, RN-10, RN-11, CA-09, CA-10, CA-11.
 - **Pronto quando:**
-  - Os valores aprovados pelo usuário estão registrados nesta especificação antes do commit.
-  - O teste confere: texto fraco claro com 4,5:1 ou mais sobre `bg-page` e `bg-raised` claros, e contraste menor que o de `text-body`; borda forte escura com 3:1 ou mais sobre `bg-page` escuro e diferente de `border-subtle`.
-  - Se a Dúvida U-03 aprovar tokens novos (brilho do Skeleton, brilho do hover), eles entram neste mesmo commit, com valores aprovados.
-  - O commit só tem tokens e o teste de contraste, e vem antes de qualquer commit de componente.
+  - O teste confere os valores aprovados: o texto fraco do claro tem 4,5:1 ou mais sobre `bg-page` e `bg-raised` claros e contraste menor que o do `text-body`; a borda forte do escuro tem 3:1 ou mais sobre `bg-page` escuro e é diferente da `border-subtle`.
+  - O texto de uso do `neutral-700` deixa de dizer que é o tom do texto secundário. O `text-weak` do claro passa a usar `#565250`, que não está na escala neutra. A redação é conferida com o Designer.
+  - Catálogo conferido: nenhum teste de `src/catalog` nem de `src/tokens` depende dos valores antigos. O `#4a4643` do teste do catálogo é um dado de exemplo do `text-body`, que não muda, e os testes sobre o arquivo de tokens real não conferem esses dois valores. Nenhum ajuste de teste do catálogo é previsto. Se algum aparecer, ele é relatado na entrega.
+  - O commit só tem tokens e o teste, e vem antes de qualquer commit de componente.
   - Commit: `Feat :sparkles: [#9] Ajusta o texto fraco do tema claro e a borda forte do tema escuro`.
-- **Teste:** unitário (`node:test`). Deve falhar primeiro: "o texto fraco do claro tem contraste menor que o texto corrido", com os valores de hoje.
+- **Teste:** unitário (`node:test`). Deve falhar primeiro, com os valores de hoje: "o texto fraco do claro tem contraste menor que o texto corrido" (hoje os dois são iguais) e "a borda forte do escuro tem 3:1 sobre o fundo da página" (hoje 1,54:1). O vermelho vai na entrega.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente (aguarda os valores do Designer e a aprovação do usuário).
+- **Status:** pendente (valores aprovados; aguarda a aprovação da especificação).
 
 ### T4 [P] Portar o Icon
 
@@ -505,14 +509,15 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 ### T14 Atualizar a wiki com os componentes do kit
 
 - **O quê:** atualizar as páginas dos 8 componentes e o roadmap com o que foi implementado.
-- **Onde:** repositório da wiki: páginas `Componente-*.md` (a do selo de disponibilidade vira a do Badge), `Componentes.md`, `Roadmap-do-pacote-npm.md`, `_Sidebar.md`.
+- **Onde:** repositório da wiki: páginas `Componente-*.md` (a do selo de disponibilidade vira a do Badge), `Componentes.md`, `Roadmap-do-pacote-npm.md`, `Pontos-a-revisar.md`, as páginas com tabelas de cor (como `Fundamentos-Cor.md`) e `_Sidebar.md`.
 - **Dev:** dev-doc.
 - **Depende de:** T12 e o aviso da orchestrator.
 - **Reaproveita:** as páginas atuais.
-- **Atende:** RN-06.
+- **Atende:** RN-06, RN-09, RN-10.
 - **Pronto quando:**
   - Cada página traz as propriedades, os padrões e as regras de acessibilidade como implementados, com as classes `uk-`.
   - Icon lista os 23 nomes. Badge traz os três tons. Skeleton traz o texto de aviso por propriedade. TextField traz a opção de focar no erro e retira "O que esta versão não tem".
+  - As tabelas de cor da wiki trazem os valores novos de `text-weak` (claro) e `border-strong` (escuro), e os itens 1, 2 e 11 de `Pontos-a-revisar.md` são atualizados.
   - O roadmap registra o Badge com tons, o movimento reduzido pelo atributo e pela preferência do sistema, e marca os componentes como portados.
   - Commit local, sem push: `Docs :bulb: [#9] Documenta os 8 componentes do kit`.
 - **Teste:** nenhum.
