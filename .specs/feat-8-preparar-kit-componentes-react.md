@@ -1,6 +1,6 @@
 # Preparar o kit para entregar componentes React
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/8-preparar-kit-componentes-react
