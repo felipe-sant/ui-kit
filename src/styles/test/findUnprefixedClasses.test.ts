@@ -42,6 +42,18 @@ describe("findUnprefixedClasses", () => {
         assert.deepEqual(findUnprefixedClasses(css), [])
     })
 
+    it("acusa classes escritas como seletor de atributo sem o prefixo", () => {
+        const css = '[class~="card"] { margin: 0 } [class^="btn"] { margin: 0 } [class*=" chip"] { margin: 0 } [class=tag] { margin: 0 }'
+
+        assert.deepEqual(findUnprefixedClasses(css), ["card", "btn", "chip", "tag"])
+    })
+
+    it("aceita seletor de atributo de classe com o prefixo uk-", () => {
+        const css = '[class^="uk-"], [class*=" uk-"], [class~=uk-card] { margin: 0 }'
+
+        assert.deepEqual(findUnprefixedClasses(css), [])
+    })
+
     it("não repete a mesma classe", () => {
         assert.deepEqual(findUnprefixedClasses(".bad { margin: 0 } .bad:hover { margin: 0 }"), ["bad"])
     })
