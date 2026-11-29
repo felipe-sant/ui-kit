@@ -1,6 +1,6 @@
 # Levar para o kit os 8 componentes do design system
 
-> Status: em-revisao
+> Status: aprovada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/9-componentes-do-design-system
