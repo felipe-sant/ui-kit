@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import escapeHtml from "./escapeHtml.ts"
+import escapeHtml from "#src/catalog/escapeHtml.ts"
 
 describe("escapeHtml", () => {
     it("troca os caracteres que o HTML interpreta", () => {

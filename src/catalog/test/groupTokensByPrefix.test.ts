@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import groupTokensByPrefix from "./groupTokensByPrefix.ts"
+import groupTokensByPrefix from "#src/catalog/groupTokensByPrefix.ts"
 
 describe("groupTokensByPrefix", () => {
     it("agrupa os tokens pela primeira parte do nome", () => {
