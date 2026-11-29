@@ -25,7 +25,7 @@ describe("emitDeclarations", () => {
                 files: ["src/index.ts"]
             })
         )
-        emitDeclarations(join(probeFolder, "tsconfig.json"), outputFolder)
+        emitDeclarations(join(probeFolder, "tsconfig.json"), join(probeFolder, "src", "index.ts"), outputFolder)
     })
 
     after(() => rmSync(probeFolder, { recursive: true, force: true }))

@@ -23,7 +23,7 @@ describe("buildPackage", () => {
     })
 
     it("gera a biblioteca, os tipos e os dois arquivos de estilo", () => {
-        for (const file of ["index.js", "index.d.ts", "tokens.css", "components.css"]) {
+        for (const file of ["index.js", "testing/ExampleButton.d.ts", "tokens.css", "components.css"]) {
             assert.ok(existsSync(join(outputFolder, file)), file)
         }
     })

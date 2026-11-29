@@ -9,7 +9,7 @@ const buildPackage = async (projectRoot: string, entry: string, outputFolder: st
     mkdirSync(outputFolder, { recursive: true })
     writeFileSync(join(outputFolder, "tokens.css"), buildTokensCss(tokens))
     await buildLibrary(projectRoot, entry, outputFolder)
-    emitDeclarations(join(projectRoot, "tsconfig.build.json"), outputFolder)
+    emitDeclarations(join(projectRoot, "tsconfig.build.json"), entry, outputFolder)
     copyFileSync(join(projectRoot, "src", "styles", "components.css"), join(outputFolder, "components.css"))
 }
 
