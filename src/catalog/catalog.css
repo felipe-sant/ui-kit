@@ -72,10 +72,6 @@ body {
     letter-spacing: var(--letter-spacing-h1);
 }
 
-.catalog-intro {
-    margin: 0 0 var(--space-10);
-    max-width: 34rem;
-}
 
 .catalog-section-title {
     margin: var(--space-10) 0 var(--space-4);
