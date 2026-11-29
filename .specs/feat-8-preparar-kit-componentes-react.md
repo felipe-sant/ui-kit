@@ -143,13 +143,13 @@ Resultado final da T1, para todos os pacotes instalados (vite 8.4.0, vitest 5.1.
 
 ### Correções pós-revisão
 
-Commits feitos depois da primeira revisão, com o vermelho de cada um. Os hashes são os de depois do rebase; entre parênteses, os de antes.
+Commits feitos depois da primeira revisão, com o vermelho de cada um.
 
-- `2ed0bed` (`1046ae2`), Fix: a reescrita das extensões `.ts` vale para todos os `.d.ts`, inclusive em subpastas, com teste de integração em pasta temporária. Resolve os 2 achados que bloqueavam na revisão. Vermelho: falharam "não deixa extensão .ts em nenhum dos tipos gerados" e "aponta os reexports relativos para .js".
-- `8bb7959` (`dce5ac4`): teste de que a reescrita não mexe em especificadores que já terminam em `.js`. Teste de guarda, sem vermelho, porque a função já se comportava assim.
-- `f8c8d57` (`6a06260`): `findUnprefixedClasses` passa a tratar seletores de atributo `class`. Vermelho: falhou "acusa classes escritas como seletor de atributo sem o prefixo".
-- `cc799e7` (`c55b6ee`): o build resolve os caminhos por `import.meta.dirname`. Vermelho: com o build rodado fora da raiz, 9 testes de build falharam.
-- `49d1244` (`b03eb59`): tipo de retorno do `ExampleButton`. Só tipo, coberto pelo typecheck.
+- `f2cb18b`, Fix: a reescrita das extensões `.ts` vale para todos os `.d.ts`, inclusive em subpastas, com teste de integração em pasta temporária. Resolve os 2 achados que bloqueavam na revisão. Vermelho: falharam "não deixa extensão .ts em nenhum dos tipos gerados" e "aponta os reexports relativos para .js".
+- `e2c40e1`: teste de que a reescrita não mexe em especificadores que já terminam em `.js`. Teste de guarda, sem vermelho, porque a função já se comportava assim.
+- `1f42bc5`: `findUnprefixedClasses` passa a tratar seletores de atributo `class`. Vermelho: falhou "acusa classes escritas como seletor de atributo sem o prefixo".
+- `800a3d6`: o build resolve os caminhos por `import.meta.dirname`. Vermelho: com o build rodado fora da raiz, 9 testes de build falharam.
+- `90bbbac`: tipo de retorno do `ExampleButton`. Só tipo, coberto pelo typecheck.
 
 Suíte depois dessas correções: 89 testes `node:test` e 4 Vitest passando, typecheck ok.
 
@@ -157,14 +157,24 @@ Revisão: o reviewer-2 aprovou T1 a T6 e estas correções, sem achado que bloqu
 
 ### Integração com a issue #4
 
-A PR #10 (issue #4) foi mesclada na `main`, e esta branch foi rebaseada sobre `origin/main`. Por isso os hashes dos commits mudaram. A T7 foi feita depois do rebase.
+A PR #10 (issue #4) foi mesclada na `main`, e esta branch foi rebaseada sobre `origin/main`. A T7 foi feita depois do rebase.
+
+Depois, por decisão do usuário, o histórico foi reescrito. A sincronização do `package-lock.json` foi juntada ao primeiro commit do trecho, para que cada commit fique instalável, e o `npm ci` foi provado em dois pontos do histórico. Todos os hashes citados nesta especificação são os de depois dessa reescrita.
 
 ### Sugestões do reviewer-2 tratadas
 
-- `4c34924`, Fix: `resolveOutputFolder` resolve a pasta `dist` padrão a partir do projeto. Vermelho: `ERR_MODULE_NOT_FOUND`. O teste "sem caminho absoluto no index.js" já passava, como guarda: o `index.js` hoje sai vazio.
-- `42bbec6`, Test: `findUnprefixedClasses.test.ts` usa `import.meta.dirname`. Vermelho: `ENOENT` ao rodar de `/tmp`.
+- `d8c773c`, Fix: `resolveOutputFolder` resolve a pasta `dist` padrão a partir do projeto. Vermelho: `ERR_MODULE_NOT_FOUND`. O teste "sem caminho absoluto no index.js" já passava, como guarda: o `index.js` hoje sai vazio.
+- `82bed44`, Test: `findUnprefixedClasses.test.ts` usa `import.meta.dirname`. Vermelho: `ENOENT` ao rodar de `/tmp`.
 
-Suíte final: 98 testes `node:test` e 4 Vitest passando.
+Suíte depois dessas sugestões: 98 testes `node:test` e 4 Vitest passando.
+
+### Bloqueio do reviewer-2 depois do rebase
+
+- Achado: o `index.js` gerado com o build rodado fora da raiz trazia um caminho absoluto da máquina.
+- `0468f2b`, Fix: "Evita caminho absoluto da máquina na biblioteca gerada fora da raiz". Vermelho provado em `buildLibrary.test.ts`: falhou a expressão que exige que o `index.js` não traga o caminho do projeto, nem o da pasta de execução, nem `../`.
+- O teste antigo "não deixa caminho absoluto", em `build.test.ts`, foi removido e trocado por esse teste melhor. Era um falso guarda: só passava porque o bundle saía vazio.
+
+Suíte final: 99 testes `node:test` e 4 Vitest passando.
 
 ## Plano de execução
 
@@ -209,7 +219,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** nenhum novo. A suíte atual continua com 59 passando.
 - **Gate:** `npm run typecheck`, `npm test`, `npm audit`. Formatação e lint não se aplicam (o projeto não tem).
 - **Modelo:** padrao.
-- **Status:** feita (commit ff16613, antes do rebase 439182a). React `^19` em `peerDependencies` e `devDependencies`; vite 8.4.0, vitest 5.1.2, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, react e react-dom 19.3.1, tipos do React 19; `npm audit` com 0 vulnerabilidades; `node_modules` de 61 para 149 MB; a prova mostrou que o `tsc` 7.0.2 não reescreve a extensão nos `.d.ts` (ver RN-15); typecheck ok e 59 testes passando.
+- **Status:** feita (commit 8a3ea15). React `^19` em `peerDependencies` e `devDependencies`; vite 8.4.0, vitest 5.1.2, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, react e react-dom 19.3.1, tipos do React 19; `npm audit` com 0 vulnerabilidades; `node_modules` de 61 para 149 MB; a prova mostrou que o `tsc` 7.0.2 não reescreve a extensão nos `.d.ts` (ver RN-15); typecheck ok e 59 testes passando.
 
 ### T2 Separar as duas suítes e criar o componente de exemplo
 
@@ -230,7 +240,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** unitário (Vitest). O teste de renderização deve falhar primeiro, com o componente ainda inexistente.
 - **Gate:** `npm run typecheck`, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 2400050, antes do rebase a5a9c11). `npm test` roda `test:node` e `test:components` com `&&`; `vitest.config.ts` e `ExampleButton`; vermelho inicial "Failed to resolve import ../ExampleButton.tsx"; quebra proposital em cada suíte faz o `npm test` falhar.
+- **Status:** feita (commit 9936357). `npm test` roda `test:node` e `test:components` com `&&`; `vitest.config.ts` e `ExampleButton`; vermelho inicial "Failed to resolve import ../ExampleButton.tsx"; quebra proposital em cada suíte faz o `npm test` falhar.
 
 ### T3 [P] Verificar a acessibilidade de componentes com o axe
 
@@ -249,7 +259,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** unitário (Vitest). O teste do botão sem nome deve falhar primeiro, antes de existir a função que roda o axe.
 - **Gate:** `npm run typecheck`, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 402e912, antes do rebase 73df660). `runAxe` e dois testes: botão com nome passa, botão sem nome acusa `button-name`; vermelho inicial "Failed to resolve import ../runAxe.ts".
+- **Status:** feita (commit be430e4). `runAxe` e dois testes: botão com nome passa, botão sem nome acusa `button-name`; vermelho inicial "Failed to resolve import ../runAxe.ts".
 
 ### T4 [P] Criar o CSS base dos componentes e a verificação de prefixo
 
@@ -272,7 +282,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** unitário (`node:test`). O teste que acusa uma classe sem prefixo deve falhar primeiro.
 - **Gate:** `npm run typecheck`, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 1f97c6b, antes do rebase 6f0befd). `components.css` só com `box-sizing` nas classes `uk-`; `findUnprefixedClasses` com 10 testes; mutação com `.bad` no CSS faz o teste falhar.
+- **Status:** feita (commit c5f5810). `components.css` só com `box-sizing` nas classes `uk-`; `findUnprefixedClasses` com 10 testes; mutação com `.bad` no CSS faz o teste falhar.
 
 ### T5 [P] Gerar a biblioteca e os tipos com o comando de build
 
@@ -297,7 +307,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** integração (`node:test`, rodando o comando de verdade). O teste que confere os arquivos gerados deve falhar primeiro. Mais um unitário (`node:test`) da reescrita, que deve falhar primeiro com `./x.ts` ainda sem reescrita.
 - **Gate:** `npm run typecheck`, o teste do build, o teste da reescrita, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 9059c8d, antes do rebase c510473). `scripts/build.ts` gera tokens, biblioteca ESM pelo Vite com `emptyOutDir: false`, tipos pelo `tsc` e reescreve `.ts` para `.js` nos `.d.ts`; `src/index.ts` com `export {}`; `tsconfig.build.json`; mutação com a lista de externos vazia faz falhar o teste de React fora do pacote. Divergências registradas no Desenho.
+- **Status:** feita (commit 43622dc). `scripts/build.ts` gera tokens, biblioteca ESM pelo Vite com `emptyOutDir: false`, tipos pelo `tsc` e reescreve `.ts` para `.js` nos `.d.ts`; `src/index.ts` com `export {}`; `tsconfig.build.json`; mutação com a lista de externos vazia faz falhar o teste de React fora do pacote. Divergências registradas no Desenho.
 
 ### T6 Entregar o components.css e expor os caminhos públicos
 
@@ -318,7 +328,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** integração (`node:test`). O teste "o build entrega o components.css" deve falhar primeiro.
 - **Gate:** `npm run typecheck`, o teste do build, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 45089e8, antes do rebase 87300dc). O build copia o `components.css`; `main`, `types` e `exports` apontam para `./dist/...`; o consumidor de teste confere os CSS e os tipos; vermelho inicial com 5 testes. Gate de fase: build, `npm test` (83 `node:test` e 4 Vitest) e typecheck passando.
+- **Status:** feita (commit 416b2ee). O build copia o `components.css`; `main`, `types` e `exports` apontam para `./dist/...`; o consumidor de teste confere os CSS e os tipos; vermelho inicial com 5 testes. Gate de fase: build, `npm test` (83 `node:test` e 4 Vitest) e typecheck passando.
 
 ### T7 Incluir as saídas novas na lista de arquivos do pacote
 
@@ -337,7 +347,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** integração (`node:test`), alterando o teste de conteúdo do pacote da #4 pela mudança de regra acima. A nova lista esperada deve falhar primeiro.
 - **Gate:** `npm run typecheck`, `npm run build`, `npm test`, `npm pack --dry-run`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 3f4fcf3, com 3ed1453 sincronizando o `package-lock.json` com a base atualizada). `files` = `dist/index.js`, `dist/index.d.ts`, `dist/components.css`, `dist/tokens.css` e `fonts/`, sem `dist/` inteiro, com o catálogo fora. O teste de conteúdo do pacote roda `scripts/build.ts` em vez de só os tokens. Vermelho: "publica a licença, a biblioteca, ..." falhou, faltando `dist/components.css`, `dist/index.d.ts` e `dist/index.js`. Depois: 95 testes `node:test` e 4 Vitest passando, typecheck limpo.
+- **Status:** feita (commit e441c77; a sincronização do `package-lock.json` com a base atualizada foi juntada ao primeiro commit do trecho na reescrita do histórico). `files` = `dist/index.js`, `dist/index.d.ts`, `dist/components.css`, `dist/tokens.css` e `fonts/`, sem `dist/` inteiro, com o catálogo fora. O teste de conteúdo do pacote roda `scripts/build.ts` em vez de só os tokens. Vermelho: "publica a licença, a biblioteca, ..." falhou, faltando `dist/components.css`, `dist/index.d.ts` e `dist/index.js`. Depois: 95 testes `node:test` e 4 Vitest passando, typecheck limpo.
 
 ### T8 [P] Registrar as decisões no roadmap da wiki
 
@@ -355,7 +365,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** nenhum.
 - **Gate:** releitura da página e conferência dos links.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit local 76ca26e no repositório da wiki, mais o commit local de ajustes eed54d5, os dois sem push). Registra as decisões da #8 no roadmap.
 
 ### T9 [P] Documentar o modo de uso na página de desenvolvimento da wiki
 
@@ -376,7 +386,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** nenhum.
 - **Gate:** releitura da página e conferência dos links.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit local 76ca26e no repositório da wiki, mais o commit local de ajustes eed54d5, os dois sem push). Documenta o build da biblioteca e os testes de componente.
 
 ## Dúvidas
 
