@@ -1,0 +1,341 @@
+# Preparar o kit para entregar componentes React
+
+> Status: em-revisao
+> Tipo: funcionalidade
+> Tamanho: grande
+> Branch: feat/8-preparar-kit-componentes-react
+> Criada em: 2026-11-29
+
+## Objetivo
+
+Hoje o kit só gera os tokens e o catálogo visual. Esta tarefa monta a base para que componentes React possam ser portados e publicados depois: o pacote passa a exigir React 19 de quem o instala, ganha um comando de build que entrega a biblioteca, os tipos e dois arquivos de estilo (tokens e componentes) para importar à parte, adota o prefixo `uk-` em todas as classes dos componentes e ganha um jeito de testar componentes React com verificação automática de acessibilidade. As decisões e o modo de uso ficam registrados na wiki.
+
+Nenhum componente real é portado aqui. Um componente de exemplo, usado só nos testes, prova que a base funciona.
+
+## Regras
+
+- **RN-01** React 19 (`react` e `react-dom`) é exigido de quem instala o pacote e nunca vai dentro do que o pacote entrega. Fonte: issue #8 e usuário.
+- **RN-02** Um único comando de build gera a biblioteca só em formato ESM, os tipos e os arquivos de estilo `tokens.css` e `components.css`. Fonte: issue #8 e usuário.
+- **RN-03** Os estilos chegam ao consumidor como dois arquivos CSS importados à parte (tokens e componentes), sem CSS Modules e sem estilos embutidos no código. Fonte: usuário.
+- **RN-04** Toda classe usada pelos componentes começa com `uk-`. Fonte: issue #8 e usuário.
+- **RN-05** Nesta tarefa, o arquivo de estilos dos componentes traz só a base mínima e respeita o prefixo. Fonte: product-owner.
+- **RN-06** Componentes React são testados em um DOM simulado (jsdom), com o Vitest e a verificação automática de acessibilidade do axe. A decisão entre DOM simulado e navegador real fica registrada na wiki. Fonte: issue #8 e usuário.
+- **RN-07** Os testes que já existem continuam passando. A suíte fica dividida em duas: o executor nativo do Node roda os testes atuais e o Vitest roda os testes de componente, e um único comando roda as duas. Fonte: usuário.
+- **RN-08** O componente de exemplo existe só para os testes e não é entregue no pacote. Fonte: product-owner.
+- **RN-09** O build não pode apagar o que já foi gerado na pasta de saída por outros comandos (tokens e catálogo). Fonte: product-owner.
+- **RN-10** Toda dependência nova passa pela conferência de dependência nova (mantida, sem aviso de segurança, compatível, vale o peso), com o resultado registrado nesta especificação. Pacote com problema grave só entra com a decisão do dono. Fonte: padrão de segurança do projeto.
+- **RN-11** A decisão e o modo de uso ficam documentados na wiki. A wiki só é alterada depois da implementação, com aviso da orchestrator. Fonte: issue #8 e usuário.
+- **RN-12** As fontes dentro do pacote são assunto da issue #4 e não mudam aqui. Fonte: usuário.
+
+## Critérios de aceite
+
+- **CA-01** QUANDO alguém olha as dependências declaradas do pacote ENTÃO o sistema DEVE exigir `react` e `react-dom` na faixa 19 como dependência de quem instala, e não como dependência própria do pacote. Cobre RN-01.
+- **CA-02** QUANDO o build gera a biblioteca a partir de um código que usa React ENTÃO o resultado DEVE continuar importando o React de fora (incluindo a parte que transforma JSX), sem copiar o React para dentro. Cobre RN-01.
+- **CA-03** QUANDO o comando de build roda ENTÃO o sistema DEVE gerar, na pasta de saída, a biblioteca em formato ESM, os arquivos de tipos, o `tokens.css` e o `components.css`. Cobre RN-02 e RN-03.
+- **CA-04** QUANDO o build termina ENTÃO a biblioteca gerada DEVE estar só em formato ESM, sem versão CommonJS. Cobre RN-02.
+- **CA-05** QUANDO um projeto consumidor de teste importa o pacote a partir do que o build gerou ENTÃO a checagem de tipos desse consumidor DEVE passar, e os tipos gerados não podem apontar para arquivos de código-fonte nem para apelidos internos do repositório. Cobre RN-02.
+- **CA-06** QUANDO um consumidor quer os estilos ENTÃO ele DEVE conseguir importar `tokens.css` e `components.css` separadamente, pelos caminhos públicos do pacote. Cobre RN-03.
+- **CA-07** QUANDO o arquivo de estilos entregue tem alguma classe sem o prefixo `uk-` ENTÃO a verificação automática DEVE falhar e dizer qual classe está errada. Cobre RN-04.
+- **CA-08** QUANDO a verificação de prefixo lê um CSS com valores como `.5rem`, endereços de arquivo (por exemplo, fontes) ou números decimais ENTÃO ela NÃO DEVE acusar esses valores como classe. Cobre RN-04.
+- **CA-09** QUANDO a verificação de prefixo roda sobre os arquivos de estilo que o build entrega ENTÃO ela DEVE passar. Cobre RN-04 e RN-05.
+- **CA-10** QUANDO o componente de exemplo é renderizado com um botão que tem nome ENTÃO o teste de acessibilidade DEVE passar sem violações. Cobre RN-06.
+- **CA-11** QUANDO o componente de exemplo é renderizado com um botão sem nome ENTÃO o teste de acessibilidade DEVE acusar a violação (prova de que a verificação funciona). Cobre RN-06.
+- **CA-12** QUANDO o comando de testes roda ENTÃO o executor nativo do Node DEVE rodar só os testes atuais e o Vitest DEVE rodar só os testes de componente, sem um pegar os arquivos do outro. Cobre RN-07.
+- **CA-13** QUANDO qualquer uma das duas suítes falha ENTÃO o comando de testes DEVE terminar com falha, mesmo que a outra passe. Cobre RN-07.
+- **CA-14** QUANDO a suíte completa roda ENTÃO os 59 testes atuais DEVEM continuar passando, junto com os novos. Cobre RN-07.
+- **CA-15** QUANDO o build termina ENTÃO o componente de exemplo NÃO DEVE aparecer na biblioteca nem nos tipos gerados. Cobre RN-08.
+- **CA-16** QUANDO a pasta de saída já tem o `tokens.css` e o catálogo gerados antes, e o build roda ENTÃO esses arquivos DEVEM continuar lá. Cobre RN-09.
+- **CA-17** QUANDO a checagem de tipos do projeto roda ENTÃO ela DEVE passar, incluindo os arquivos de componente e de teste novos. Cobre RN-07.
+- **CA-18** QUANDO a implementação termina e a orchestrator avisa ENTÃO a wiki DEVE registrar as decisões (ferramenta de build, formato, tipos, CSS, prefixo, React como dependência de pares, testes de componente com jsdom e as limitações dele) e explicar os comandos novos. Cobre RN-06 e RN-11.
+- **CA-19** QUANDO uma dependência nova tem problema grave na conferência ENTÃO o trabalho DEVE parar e pedir a decisão do dono antes de instalar. Cobre RN-10.
+
+## Critérios de sucesso
+
+- Um único comando gera tudo o que o pacote vai entregar, e a suíte e a checagem de tipos passam.
+- O primeiro componente real pode ser portado com teste primeiro e acessibilidade verificada, sem decidir mais nada de ferramenta.
+- A wiki deixa de listar build, formato, tipos, CSS, prefixo, React e acessibilidade nos componentes como decisões abertas.
+
+## Fora do escopo
+
+- Portar qualquer componente real: vem nas próximas issues, sobre esta base.
+- Conteúdo de documentação em Markdown dentro do pacote.
+- Publicar no npm e definir o processo de versão.
+- Migrar o portfólio para consumir o pacote.
+- Nome do pacote, `private`, `engines` e fontes no pacote: issue #4, de outro dev.
+- Testes em navegador real: a decisão desta tarefa é jsdom; o que só um navegador verifica (contraste, foco visível na prática, leitor de tela) fica com QA e designer.
+
+## Desenho
+
+### Peças e contratos
+
+| Peça | Papel | Contrato |
+| --- | --- | --- |
+| Dependências | React como dependência de pares e de desenvolvimento; Vite, Vitest, React Testing Library, tipos do React | `peerDependencies`: `react` e `react-dom` `^19`. Nada de React em `dependencies` |
+| Convenção das suítes | Separa os dois executores pelo nome do arquivo | Testes de componente terminam em `.test.tsx` e só o Vitest os inclui. Testes atuais terminam em `.test.ts` e só o `node --test` os roda, com padrão explícito. `npm test` roda `test:node` e `test:components` encadeados com `&&`, e falha se qualquer um falhar |
+| Componente de exemplo | Só de teste, fora da entrada pública | Pasta própria de apoio a testes (proposta: `src/testing/ExampleButton.tsx`), recebe o nome acessível do botão como propriedade opcional e usa classe com `uk-` |
+| Entrada pública | O que a biblioteca exporta | `src/index.ts`. Nesta tarefa sem componentes (ver Dúvidas) |
+| Configuração do Vite | Build em modo biblioteca | Só `es`, entrada `src/index.ts`, `emptyOutDir: false`, externos `react`, `react-dom`, `react/jsx-runtime` (e `react-dom/client`, se usado). Exposta como função que aceita entrada e pasta de saída, para o teste reaproveitar |
+| Tipos | `tsc` com configuração de build própria | `tsconfig.build.json` herda o principal, com `declaration`, `emitDeclarationOnly`, `rewriteRelativeImportExtensions` e só a entrada pública em `files`, sem testes nem apoio a testes |
+| Estilos dos componentes | Base mínima com prefixo | `src/styles/components.css`, copiado para a saída como `components.css` |
+| Verificação de prefixo | Varre só seletores, ignora valores das declarações | Função `findUnprefixedClasses(css: string): string[]`, que devolve as classes sem `uk-` |
+| Comando de build | Orquestra tudo, com pasta de saída opcional (padrão `dist`) | `npm run build` chama um script em `scripts/` na ordem: tokens, biblioteca (Vite), tipos (`tsc`), cópia do `components.css`. Recebe a pasta de saída como argumento, como os comandos atuais |
+| Caminhos públicos | `exports` e `types` do `package.json` | `"."` com `types` e `import` para a biblioteca; `"./tokens.css"`; `"./components.css"` |
+
+### Saída esperada do build
+
+```
+dist/
+  index.js
+  index.d.ts
+  tokens.css
+  components.css
+  catalog/
+```
+
+O `catalog/` só existe se o comando de catálogo foi rodado antes, e o build não o apaga.
+
+### Riscos técnicos
+
+- O Vitest, por padrão, também pega arquivos `.test.ts`: sem o filtro, ele tentaria rodar os testes do executor nativo.
+- Os imports internos terminam em `.ts`. Sem `rewriteRelativeImportExtensions`, os tipos gerados apontariam para `.ts`, e o consumidor quebraria. Os apelidos `#src/*` não podem aparecer na entrada pública, porque a pasta `src` não vai no pacote.
+- O TypeScript 7 é a versão nativa. A geração de tipos com ele precisa ser conferida na T1. Por isso não se usa `vite-plugin-dts`, que depende da API em JavaScript do TypeScript.
+- O jsdom não calcula layout: o axe não confere contraste nem tamanho de alvo nele. Isso fica registrado na wiki como limitação.
+- Com a entrada pública vazia, o build sozinho não prova que o React fica de fora. Por isso o teste de build também compila o componente de exemplo, com a mesma configuração, em uma pasta temporária.
+
+### Conferência de dependências novas (prévia, a confirmar na T1)
+
+Consulta ao registro do npm em 2026-11-29. Node do projeto: 22.23.5. `npm audit` atual: 0 vulnerabilidades.
+
+| Pacote | Versão | Requisitos | Observação |
+| --- | --- | --- | --- |
+| `vite` | 8.4.0 | Node `^20.19 \|\| >=22.12`; par opcional `@types/node` `>=22.12` | Compatível com o Node e o `@types/node` 22 do projeto |
+| `vitest` | 5.1.2 | Node `^22.12 \|\| ^24 \|\| >=26`; pares `vite` 6 a 8, `jsdom` qualquer, `@types/node` `^22` | Compatível com `jsdom` 31 |
+| `@testing-library/react` | 16.3.3 | pares `react`/`react-dom` 18 ou 19, `@types/react`/`@types/react-dom` 18 ou 19, `@testing-library/dom` 10 | Exige também `@testing-library/dom` |
+| `@testing-library/dom` | a conferir | | Par obrigatório do anterior |
+| `react` | 19.3.1 | | |
+| `react-dom` | 19.3.1 | par `react` `^19.3.1` | |
+| `@types/react` | 19.3.3 | | |
+| `@types/react-dom` | 19.3.0 | par `@types/react` `^19.3.0` | |
+| `@vitejs/plugin-react` | 6.3.0 | par `vite` `^8` | Só se necessário. O Vite 8 transforma JSX sem ele; a T1 decide com evidência |
+| `vite-plugin-dts` | | | Não entra: tipos via `tsc`, preferência do usuário |
+
+Nenhum depende do TypeScript como par, então não há conflito de faixa com o TypeScript 7. Falta conferir na T1: atividade recente e ausência de aviso de obsoleto, `npm audit` depois da instalação, aviso de par não atendido no `npm install`, e o peso no `node_modules`.
+
+## Plano de execução
+
+Typecheck: medido em 0,17 s, não é lento. Fica no gate de cada tarefa.
+Formatador e linter: o projeto não tem nenhum dos dois hoje. O item de formatação e lint do gate fica como "não se aplica".
+Linha de base: `npm test` com 59 testes passando, 0 falhas.
+
+- **Fase 1 (sequencial):** T1
+  - Gate de fase: `npm run typecheck` e `npm test` (59 passando).
+- **Fase 2 (sequencial):** T2
+  - Gate de fase: `npm run typecheck` e `npm test` (as duas suítes rodando, cada uma só com os seus arquivos).
+- **Fase 3 (paralelo):** T3 [P], T4 [P], T5 [P]
+  - Só a T5 mexe no `package.json` nesta fase.
+  - Gate de fase: `npm run build`, `npm test` e `npm run typecheck`.
+- **Fase 4 (sequencial):** T6
+  - Gate de fase: `npm run build`, `npm test` e `npm run typecheck`. Depois, revisão.
+- **Fase 5 (rebase, depois da mesclagem da issue #4):** T7
+  - Gate de fase: `npm run build`, `npm test`, `npm run typecheck` e `npm pack --dry-run` conferindo a lista de arquivos.
+- **Fase 6 (wiki, só depois do aviso da orchestrator):** T8 [P], T9 [P]
+  - Commit local no repositório da wiki, sem push.
+  - Gate de fase: releitura das duas páginas e conferência dos links internos.
+
+## Tarefas
+
+### T1 Conferir e instalar as dependências novas
+
+- **O quê:** conferir cada dependência nova pelo roteiro de dependência nova, registrar o resultado e instalá-las, com React como dependência de pares.
+- **Onde:** `package.json` (`peerDependencies`, `devDependencies`), `package-lock.json`.
+- **Dev:** dev-frontend.
+- **Depende de:** nada.
+- **Reaproveita:** a conferência prévia da seção Desenho.
+- **Atende:** RN-01, RN-10, CA-01, CA-19.
+- **Pronto quando:**
+  - `npm view` confirma, para cada pacote, versão recente e nenhum aviso de obsoleto: `vite`, `vitest`, `@testing-library/react`, `@testing-library/dom`, `react`, `react-dom`, `@types/react`, `@types/react-dom`.
+  - `@vitejs/plugin-react` só entra se um arquivo `.tsx` de prova não compilar com o Vite sem ele. A evidência fica no relatório.
+  - O `npm install` termina sem aviso de par não atendido, e o `npm audit` mostra 0 vulnerabilidades.
+  - Uma prova descartável confirma que o `tsc` 7 gera `.d.ts` a partir de `.ts`/`.tsx` com `emitDeclarationOnly` e `rewriteRelativeImportExtensions`. A prova não é commitada.
+  - O tamanho do `node_modules` antes e depois e o resultado de cada pacote vão no relatório para a orchestrator, que pede o registro nesta especificação.
+  - `peerDependencies` com `react` e `react-dom` em `^19`. Os dois também nas `devDependencies`. Nada em `dependencies`.
+  - Se algum pacote tiver problema grave, parar antes de instalar e pedir a decisão do dono.
+  - Commit: `Build :rocket: [#8] Adiciona React como dependência de pares e as ferramentas de build e de teste`.
+- **Teste:** nenhum novo. A suíte atual continua com 59 passando.
+- **Gate:** `npm run typecheck`, `npm test`, `npm audit`. Formatação e lint não se aplicam (o projeto não tem).
+- **Modelo:** padrao.
+- **Status:** pendente.
+
+### T2 Separar as duas suítes e criar o componente de exemplo
+
+- **O quê:** fixar a convenção dos dois executores, configurar o Vitest com jsdom e criar o componente de exemplo, só de teste, com um primeiro teste de renderização.
+- **Onde:** `package.json` (`scripts`: `test`, `test:node`, `test:components`), configuração do Vitest (em `vitest.config.ts` ou no `vite.config.ts`, à escolha do dev, desde que a T5 não precise mexer no mesmo bloco), `tsconfig.json` (`jsx: "react-jsx"`, `include` com os arquivos de configuração), componente de exemplo (proposta: `src/testing/ExampleButton.tsx`) e o teste dele em `.test.tsx`.
+- **Dev:** dev-frontend.
+- **Depende de:** T1.
+- **Reaproveita:** o padrão de nomes de teste em português e a pasta `test/` ao lado do código.
+- **Atende:** RN-06, RN-07, RN-08, CA-12, CA-13, CA-14, CA-17.
+- **Pronto quando:**
+  - O Vitest inclui só `**/*.test.tsx` e roda no ambiente jsdom.
+  - O `test:node` roda o `node --test` com padrão explícito, só para os `.test.ts` de `src` e `scripts`.
+  - `npm test` roda as duas suítes com `&&` e falha se qualquer uma falhar, comprovado ao quebrar de propósito um teste de cada suíte (sem commitar a quebra).
+  - O componente de exemplo usa classe com `uk-` e aceita o nome acessível do botão como propriedade opcional.
+  - O teste "renderiza o botão do componente de exemplo" passa.
+  - Os 59 testes atuais continuam passando, e o `npm run typecheck` aceita os arquivos `.tsx`.
+  - Commit: `Test :test_tube: [#8] Separa as suítes do Node e do Vitest e adiciona o componente de exemplo`.
+- **Teste:** unitário (Vitest). O teste de renderização deve falhar primeiro, com o componente ainda inexistente.
+- **Gate:** `npm run typecheck`, `npm test`. Formatação e lint não se aplicam.
+- **Modelo:** padrao.
+- **Status:** pendente.
+
+### T3 [P] Verificar a acessibilidade de componentes com o axe
+
+- **O quê:** criar o apoio de teste que roda o axe sobre um componente renderizado e provar que ele passa para botão com nome e acusa botão sem nome.
+- **Onde:** apoio a testes (proposta: `src/testing/`, um arquivo para a função que roda o axe) e um teste `.test.tsx` do componente de exemplo.
+- **Dev:** dev-frontend.
+- **Depende de:** T2.
+- **Reaproveita:** o `axe-core` já instalado e a forma como o teste do catálogo usa o axe.
+- **Atende:** RN-06, CA-10, CA-11.
+- **Pronto quando:**
+  - O teste "não tem violações de acessibilidade quando o botão tem nome" passa.
+  - O teste "acusa violação de acessibilidade quando o botão não tem nome" confere que a violação `button-name` aparece.
+  - A limitação do jsdom (sem contraste, sem layout) vai no relatório, para a wiki.
+  - Não mexe em `package.json`.
+  - Commit: `Test :test_tube: [#8] Adiciona a verificação de acessibilidade com axe nos testes de componente`.
+- **Teste:** unitário (Vitest). O teste do botão sem nome deve falhar primeiro, antes de existir a função que roda o axe.
+- **Gate:** `npm run typecheck`, `npm test`. Formatação e lint não se aplicam.
+- **Modelo:** padrao.
+- **Status:** pendente.
+
+### T4 [P] Criar o CSS base dos componentes e a verificação de prefixo
+
+- **O quê:** criar o `components.css` com a base mínima e a função que acusa classes sem `uk-`, com teste.
+- **Onde:** `src/styles/components.css`, `src/styles/findUnprefixedClasses.ts`, `src/styles/test/findUnprefixedClasses.test.ts`.
+- **Dev:** dev-frontend.
+- **Depende de:** T2.
+- **Reaproveita:** o padrão de testes `node:test` atual.
+- **Atende:** RN-04, RN-05, CA-07, CA-08.
+- **Pronto quando:**
+  - A função devolve as classes sem prefixo de um CSS com seletores mistos.
+  - A função devolve lista vazia para CSS vazio e para CSS só com `uk-`.
+  - Valores como `.5rem`, `0.875rem` e `url(fonts/x.woff2)` dentro de declarações não são acusados.
+  - Seletores compostos, pseudo-classes, `@media` e vários seletores separados por vírgula são lidos.
+  - O teste "o components.css só usa classes com o prefixo uk-" passa sobre o arquivo de origem.
+  - A prova de mutação é feita: tirar o prefixo de uma classe faz o teste falhar (sem commitar a quebra).
+  - O conteúdo da base mínima segue a resposta do PO (ver Dúvidas).
+  - Não mexe em `package.json`.
+  - Commit: `Feat :sparkles: [#8] Adiciona o CSS base dos componentes e a verificação do prefixo uk-`.
+- **Teste:** unitário (`node:test`). O teste que acusa uma classe sem prefixo deve falhar primeiro.
+- **Gate:** `npm run typecheck`, `npm test`. Formatação e lint não se aplicam.
+- **Modelo:** padrao.
+- **Status:** pendente.
+
+### T5 [P] Gerar a biblioteca e os tipos com o comando de build
+
+- **O quê:** configurar o Vite em modo biblioteca, a geração de tipos pelo `tsc` e o comando `npm run build`, que gera tokens, biblioteca e tipos sem apagar a pasta de saída.
+- **Onde:** `vite.config.ts` (bloco de build), `tsconfig.build.json`, `src/index.ts`, script de build em `scripts/` e o teste dele em `scripts/test/`, e `package.json` (só o script `build`).
+- **Dev:** dev-frontend.
+- **Depende de:** T2.
+- **Reaproveita:** o `buildTokensCss` e o padrão dos comandos atuais (pasta de saída opcional por argumento, teste em pasta temporária).
+- **Atende:** RN-01, RN-02, RN-08, RN-09, CA-02, CA-03 (parte de biblioteca, tipos e tokens), CA-04, CA-15, CA-16.
+- **Pronto quando:**
+  - Com uma pasta temporária, o build gera `index.js` em ESM, `index.d.ts` e `tokens.css`.
+  - Não há saída CommonJS.
+  - Um `tokens.css` e um `catalog/index.html` colocados antes na pasta continuam lá depois do build.
+  - Compilado com a mesma configuração em outra pasta temporária, o componente de exemplo gera saída que importa `react/jsx-runtime` de fora e não traz código do React.
+  - Nem a biblioteca nem os tipos gerados citam o componente de exemplo.
+  - Os externos incluem `react`, `react-dom` e `react/jsx-runtime`.
+  - Commit: `Build :rocket: [#8] Adiciona o build da biblioteca ESM com os tipos gerados pelo tsc`.
+- **Teste:** integração (`node:test`, rodando o comando de verdade). O teste que confere os arquivos gerados deve falhar primeiro.
+- **Gate:** `npm run typecheck`, o teste do build, `npm test`. Formatação e lint não se aplicam.
+- **Modelo:** padrao.
+- **Status:** pendente.
+
+### T6 Entregar o components.css e expor os caminhos públicos
+
+- **O quê:** o build passa a copiar o `components.css`, a verificação de prefixo roda sobre os estilos entregues, e o `package.json` expõe a biblioteca, os tipos e os dois CSS por caminhos públicos, provado por um consumidor de teste.
+- **Onde:** script de build e o teste dele, `package.json` (`exports`, `types`) e um consumidor de teste em pasta temporária criado pelo próprio teste.
+- **Dev:** dev-frontend.
+- **Depende de:** T4, T5.
+- **Reaproveita:** `findUnprefixedClasses` (T4) e o script de build (T5).
+- **Atende:** RN-02, RN-03, RN-04, CA-03, CA-05, CA-06, CA-09.
+- **Pronto quando:**
+  - O build gera também `components.css`.
+  - A verificação de prefixo passa sobre o `tokens.css` e o `components.css` gerados.
+  - `exports` tem `"."` (`types` e `import`), `"./tokens.css"` e `"./components.css"`, e `types` aponta para os tipos gerados.
+  - Um consumidor de teste importa o pacote e os dois CSS pelos caminhos públicos, a partir da saída do build, e passa na checagem de tipos.
+  - Os `.d.ts` gerados não têm `.ts` nos imports nem `#src`.
+  - O campo `main` segue a resposta da Dúvida.
+  - Commit: `Feat :sparkles: [#8] Entrega o components.css e expõe a biblioteca, os tipos e os estilos no pacote`.
+- **Teste:** integração (`node:test`). O teste "o build entrega o components.css" deve falhar primeiro.
+- **Gate:** `npm run typecheck`, o teste do build, `npm test`. Formatação e lint não se aplicam.
+- **Modelo:** padrao.
+- **Status:** pendente.
+
+### T7 Incluir as saídas novas na lista de arquivos do pacote
+
+- **O quê:** depois da mesclagem da issue #4 e do rebase, acrescentar a biblioteca, os tipos e o `components.css` ao `files` do pacote.
+- **Onde:** `package.json` (`files`).
+- **Dev:** dev-frontend.
+- **Depende de:** T6 e a mesclagem da issue #4 na `main`, com rebase desta branch.
+- **Reaproveita:** o `files` criado na issue #4.
+- **Atende:** RN-02, RN-03, CA-03, CA-06.
+- **Pronto quando:**
+  - `npm pack --dry-run`, depois do build, lista `index.js`, `index.d.ts`, `tokens.css` e `components.css`.
+  - O pacote não traz componente de exemplo, testes nem catálogo.
+  - Os campos da issue #4 (`name`, `private`, `engines`) ficam como estão.
+  - Commit: `Build :rocket: [#8] Inclui a biblioteca, os tipos e o components.css na lista de arquivos do pacote`.
+- **Teste:** nenhum novo. Conferência com `npm pack --dry-run`.
+- **Gate:** `npm run typecheck`, `npm run build`, `npm test`, `npm pack --dry-run`. Formatação e lint não se aplicam.
+- **Modelo:** economico.
+- **Status:** pendente.
+
+### T8 [P] Registrar as decisões no roadmap da wiki
+
+- **O quê:** mover para "Decisões tomadas" as decisões desta issue e atualizar o "Estado atual".
+- **Onde:** repositório da wiki, `Roadmap-do-pacote-npm.md`.
+- **Dev:** dev-frontend.
+- **Depende de:** T6 e o aviso da orchestrator.
+- **Reaproveita:** a tabela de decisões existente.
+- **Atende:** RN-06, RN-11, CA-18.
+- **Pronto quando:**
+  - Novas linhas em "Decisões tomadas", com `#8`, para: React `^19` como dependência de pares; CSS em dois arquivos importados à parte; prefixo `uk-`; Vite em modo biblioteca; só ESM; tipos pelo `tsc`; testes de componente com Vitest, jsdom e axe, e o motivo de não usar navegador real.
+  - As linhas "Linguagem" e "Testes" passam a citar o build da biblioteca e as duas suítes.
+  - Os itens correspondentes saem de "Decisões abertas", e "Fontes no pacote" fica como está (issue #4).
+  - Commit local, sem push: `Docs :bulb: [#8] Registra as decisões de build, CSS, prefixo e testes de componente`.
+- **Teste:** nenhum.
+- **Gate:** releitura da página e conferência dos links.
+- **Modelo:** economico.
+- **Status:** pendente.
+
+### T9 [P] Documentar o modo de uso na página de desenvolvimento da wiki
+
+- **O quê:** atualizar comandos, estrutura, testes, a regra de TypeScript sem compilar e a tabela de dependências.
+- **Onde:** repositório da wiki, `Desenvolvimento.md`.
+- **Dev:** dev-frontend.
+- **Depende de:** T6 e o aviso da orchestrator.
+- **Reaproveita:** as seções existentes.
+- **Atende:** RN-06, RN-07, RN-11, CA-18.
+- **Pronto quando:**
+  - A tabela de comandos traz `npm run build`, `test:node` e `test:components`.
+  - A estrutura traz `src/styles/`, a pasta de apoio a testes e a entrada pública.
+  - "TypeScript sem compilar" explica que scripts e testes atuais seguem rodando direto no Node, e que a biblioteca é empacotada pelo Vite com tipos pelo `tsc`.
+  - "Testes" explica as duas suítes, a convenção `.test.tsx`, o axe nos componentes e a limitação do jsdom.
+  - Há um trecho de uso para o consumidor: importar o pacote e os dois CSS.
+  - A tabela de dependências traz cada pacote novo e o motivo, e diz que React é dependência de pares.
+  - Commit local, sem push: `Docs :bulb: [#8] Documenta o build da biblioteca e os testes de componente`.
+- **Teste:** nenhum.
+- **Gate:** releitura da página e conferência dos links.
+- **Modelo:** economico.
+- **Status:** pendente.
+
+## Dúvidas
+
+### Product-owner
+
+1. **O que a entrada pública exporta nesta issue?** Sem componentes reais, a proposta é deixá-la sem exportações. O build avisa que gerou um arquivo vazio. Isso é aceitável até o primeiro componente?
+2. **O que é a "base mínima" do `components.css`?** Exemplos: só uma regra de `box-sizing` aplicada às classes `uk-`, ou uma classe raiz `uk-` com a fonte e a cor de texto dos tokens. A spec não decide o conteúdo.
+
+### Usuário
+
+1. **Campo `main`.** O `package.json` tem `main: "index.js"`, que aponta para um arquivo que não existe. Ele não está na lista de campos de nenhum dos dois devs. Este dev pode remover o campo (ou apontá-lo para a biblioteca gerada) junto com `exports` e `types`?
+2. **React Testing Library.** A proposta é adotar `@testing-library/react`, que exige também `@testing-library/dom`, pelas buscas por papel e nome acessível que os próximos componentes vão usar. A alternativa é renderizar só com `react-dom` e o `act` do React, sem as duas dependências. Confirma a adoção?
