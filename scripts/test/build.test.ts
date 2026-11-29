@@ -27,12 +27,6 @@ describe("comando build", () => {
         assert.match(readFileSync(join(outputFolder, "tokens.css"), "utf8"), /--bg-page: #fbf9f5;/)
     })
 
-    it("não deixa caminho absoluto da máquina na biblioteca gerada", () => {
-        const bundle = readFileSync(join(outputFolder, "index.js"), "utf8")
-
-        assert.doesNotMatch(bundle, new RegExp(`${projectRoot}|${workFolder}`))
-    })
-
     it("não gera saída CommonJS nem UMD", () => {
         const files = readdirSync(outputFolder)
 

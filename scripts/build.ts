@@ -1,8 +1,7 @@
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
-import { build } from "vite"
 import tokens from "#tokens/tokens.json" with { type: "json" }
-import createLibraryConfig from "#src/build/createLibraryConfig.ts"
+import buildLibrary from "#src/build/buildLibrary.ts"
 import emitDeclarations from "#src/build/emitDeclarations.ts"
 import resolveOutputFolder from "#src/build/resolveOutputFolder.ts"
 import buildTokensCss from "#src/tokens/buildTokensCss.ts"
@@ -15,6 +14,6 @@ const outputFolder = resolveOutputFolder(projectRoot, process.argv[2])
 
 mkdirSync(outputFolder, { recursive: true })
 writeFileSync(join(outputFolder, "tokens.css"), buildTokensCss(tokens))
-await build({ ...createLibraryConfig(libraryEntry, outputFolder), root: projectRoot, configFile: false, logLevel: "warn" })
+await buildLibrary(projectRoot, libraryEntry, outputFolder)
 emitDeclarations(declarationsConfig, outputFolder)
 copyFileSync(componentsStylesSource, join(outputFolder, "components.css"))
