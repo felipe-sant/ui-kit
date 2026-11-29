@@ -248,12 +248,13 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 
 ### Fases
 
-- **Fase 1 (paralelo):** T1 [P] (Dev A), T2 [P] (Dev B). T3 (Dev B, depois da T2) fica pendente até o usuário aprovar os valores.
+- **Fase 1 (paralelo):** T1 [P] (Dev A), T2 [P] (Dev B), T3 [P] (o dev que estiver livre quando os valores forem aprovados; proposta: Dev B). A T3 fica pendente até o usuário aprovar os valores.
+  - Cada dev faz as próprias tarefas na ordem listada no plano; o campo Dev já define essa sequência, sem dependência artificial entre elas.
   - Gate de fase: `npm run build`, `npm test`, `npm run typecheck` e `npm pack --dry-run`.
-- **Fase 2 (paralelo entre devs):** Dev A: T4, depois T5. Dev B: T6 [P], T7 [P], depois T8.
+- **Fase 2 (paralelo entre devs):** Dev A: T4 [P], depois T5 [P]. Dev B: T6 [P], T7 [P], T8 [P].
   - Todas dependem da T3 pela decisão e (tokens antes dos componentes). Ver Dúvida U-04.
   - Gate de fase: `npm run build`, `npm test`, `npm run typecheck` e `npm pack --dry-run`.
-- **Fase 3 (paralelo entre devs):** Dev A: T9 [P], depois T10. Dev B: T11 [P].
+- **Fase 3 (paralelo entre devs):** Dev A: T9 [P], depois T10 [P]. Dev B: T11 [P].
   - Gate de fase: `npm run build`, `npm test`, `npm run typecheck` e `npm pack --dry-run`.
 - **Fase 4 (sequencial):** T12 (Dev A).
   - Gate de fase: o mesmo, mais o consumidor de teste com os 8 componentes. Depois, revisão.
@@ -303,12 +304,12 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Modelo:** economico.
 - **Status:** pendente.
 
-### T3 Ajustar o texto fraco do claro e a borda forte do escuro (pendente de valores)
+### T3 [P] Ajustar o texto fraco do claro e a borda forte do escuro (pendente de valores)
 
 - **O quê:** aplicar os dois tons que o Designer propuser e o usuário aprovar, em um commit só de tokens, com teste de contraste.
 - **Onde:** `tokens/tokens.json` (`text-weak` claro, `border-strong` escuro e o texto de uso de cada um), uma função de cálculo de contraste com teste em `src/tokens/`.
-- **Dev:** Dev B.
-- **Depende de:** T2 (ordem de commit do mesmo dev) e da aprovação dos valores pelo usuário.
+- **Dev:** o dev livre quando os valores forem aprovados (proposta: Dev B).
+- **Depende de:** só da aprovação dos valores pelo usuário. Não mexe em arquivo compartilhado.
 - **Reaproveita:** o arquivo de tokens e a geração do `tokens.css`.
 - **Atende:** RN-09, RN-10, RN-11, CA-09, CA-10, CA-11.
 - **Pronto quando:**
@@ -322,12 +323,12 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Modelo:** padrao.
 - **Status:** pendente (aguarda os valores do Designer e a aprovação do usuário).
 
-### T4 Portar o Icon
+### T4 [P] Portar o Icon
 
 - **O quê:** criar o Icon com os 23 desenhos, exportado pela entrada pública.
 - **Onde:** `src/components/Icon.tsx`, desenhos em `src/components/icon/` (proposta: `iconDrawings.tsx`), `src/components/test/Icon.test.tsx`, `src/styles/components.css` (bloco do Icon), `src/index.ts`.
 - **Dev:** Dev A.
-- **Depende de:** T2, T3.
+- **Depende de:** T1, T2, T3.
 - **Reaproveita:** os desenhos do Icon do portfólio (sem os de marca) e o contrato da T2.
 - **Atende:** RN-02, RN-03, RN-04, RN-12, RN-13, RN-14, CA-01, CA-02, CA-03, CA-12, CA-13, CA-14, CA-15.
 - **Pronto quando:**
@@ -339,7 +340,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Modelo:** economico.
 - **Status:** pendente.
 
-### T5 Portar o Spinner, com parada no movimento reduzido
+### T5 [P] Portar o Spinner, com parada no movimento reduzido
 
 - **O quê:** criar o Spinner, com giro de 700 milissegundos e as duas vias de movimento reduzido no estilo do kit.
 - **Onde:** `src/components/Spinner.tsx`, `src/components/test/Spinner.test.tsx`, `src/styles/components.css` (bloco do Spinner), teste do estilo em `src/styles/test/` (proposta: `spinnerMotion.test.ts`), `src/index.ts`.
@@ -362,7 +363,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **O quê:** criar o Chip, com fonte mono ou do corpo.
 - **Onde:** `src/components/Chip.tsx`, `src/components/test/Chip.test.tsx`, `src/styles/components.css` (bloco do Chip), `src/index.ts`.
 - **Dev:** Dev B.
-- **Depende de:** T3.
+- **Depende de:** T1, T3.
 - **Reaproveita:** o Chip e os testes do portfólio.
 - **Atende:** RN-02, RN-03, RN-04, RN-21, CA-01, CA-02, CA-03, CA-29.
 - **Pronto quando:**
@@ -379,7 +380,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **O quê:** criar o Badge, a partir do selo de disponibilidade, com os tons sucesso, aviso e perigo.
 - **Onde:** `src/components/Badge.tsx`, `src/components/test/Badge.test.tsx`, `src/styles/components.css` (bloco do Badge, com `success-*`, `warning-*` e `danger-*`), `src/index.ts`.
 - **Dev:** Dev B.
-- **Depende de:** T3 e, por ordem de commit do mesmo dev, T6.
+- **Depende de:** T1, T3.
 - **Reaproveita:** o selo de disponibilidade do portfólio e os tokens de superfície e tinta dos três tons.
 - **Atende:** RN-02, RN-03, RN-04, RN-22, CA-01, CA-02, CA-03, CA-30, CA-31.
 - **Pronto quando:**
@@ -391,12 +392,12 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Modelo:** economico.
 - **Status:** pendente.
 
-### T8 Portar o Skeleton, com aviso por propriedade e parada no movimento reduzido
+### T8 [P] Portar o Skeleton, com aviso por propriedade e parada no movimento reduzido
 
 - **O quê:** criar o Skeleton com formas e larguras, o texto de aviso opcional e as duas vias de movimento reduzido.
 - **Onde:** `src/components/Skeleton.tsx`, `src/components/test/Skeleton.test.tsx`, `src/styles/components.css` (bloco do Skeleton), teste do estilo em `src/styles/test/` (proposta: `skeletonMotion.test.ts`), `src/index.ts`.
 - **Dev:** Dev B.
-- **Depende de:** T2, T3 e, por ordem de commit do mesmo dev, T7.
+- **Depende de:** T1, T2, T3.
 - **Reaproveita:** `uk-visually-hidden` da T2 e o Skeleton do portfólio, trocando o texto traduzido pelo texto recebido.
 - **Atende:** RN-02, RN-03, RN-04, RN-08, RN-24, RN-25, CA-01, CA-03, CA-06, CA-07, CA-08, CA-32, CA-33, CA-34.
 - **Pronto quando:**
@@ -428,12 +429,12 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Modelo:** padrao.
 - **Status:** pendente.
 
-### T10 Portar o IconButton
+### T10 [P] Portar o IconButton
 
 - **O quê:** criar o IconButton com rótulo obrigatório como nome acessível e repasse de atributos.
 - **Onde:** `src/components/IconButton.tsx`, `src/components/test/IconButton.test.tsx`, `src/styles/components.css` (bloco do IconButton), `src/index.ts`.
 - **Dev:** Dev A.
-- **Depende de:** T4 e, por ordem de commit do mesmo dev, T9.
+- **Depende de:** T1, T4.
 - **Reaproveita:** Icon e o IconButton do portfólio.
 - **Atende:** RN-02, RN-03, RN-04, RN-19, RN-20, CA-01, CA-02, CA-03, CA-26, CA-27, CA-28, CA-52, CA-54.
 - **Pronto quando:**
@@ -450,7 +451,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **O quê:** criar o TextField com rótulo, dica, erro, várias linhas, obrigatório, reserva de espaço, repasse dos atributos de campo e a opção de focar no erro.
 - **Onde:** `src/components/TextField.tsx`, o efeito do foco em arquivo próprio (proposta: `src/components/textField/useFocusOnError.ts`), `src/components/test/TextField.test.tsx`, `src/styles/components.css` (bloco do TextField), `src/index.ts`.
 - **Dev:** Dev B.
-- **Depende de:** T4 e, por ordem de commit do mesmo dev, T8.
+- **Depende de:** T1, T4.
 - **Reaproveita:** Icon (`alert`), o TextField e os testes do portfólio. O efeito de foco do portfólio não serve como está: ele foca a cada troca de erro.
 - **Atende:** RN-02, RN-03, RN-04, RN-26 a RN-29, CA-01, CA-02, CA-03, CA-35 a CA-51, CA-52, CA-54.
 - **Pronto quando:**
@@ -495,6 +496,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
   - A branch fica sobre a `main` sem os commits da #8 duplicados.
   - O commit de tokens continua antes dos commits de componente.
   - Gate de fase completo passando depois do rebase.
+  - O rebase troca os hashes citados nas linhas de Status. A orchestrator relata os novos hashes e o escritor da especificação os atualiza, como na #8.
 - **Teste:** nenhum novo.
 - **Gate:** `npm run typecheck`, `npm run build`, `npm test`, `npm pack --dry-run`.
 - **Modelo:** padrao.
