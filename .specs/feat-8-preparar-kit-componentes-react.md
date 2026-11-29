@@ -28,6 +28,7 @@ Nenhum componente real é portado aqui. Um componente de exemplo, usado só nos 
 - **RN-10** Toda dependência nova passa pela conferência de dependência nova (mantida, sem aviso de segurança, compatível, vale o peso), com o resultado registrado nesta especificação. Pacote com problema grave só entra com a decisão do dono. Fonte: padrão de segurança do projeto.
 - **RN-11** A decisão e o modo de uso ficam documentados na wiki. A wiki só é alterada depois da implementação, com aviso da orchestrator. Fonte: issue #8 e usuário.
 - **RN-12** As fontes dentro do pacote são assunto da issue #4 e não mudam aqui. Fonte: usuário.
+- **RN-15** Os tipos entregues apontam só para arquivos que o pacote entrega, nunca para arquivos de código-fonte. Como o TypeScript 7 não faz esse ajuste sozinho, o próprio build o faz, sem dependência nova. Fonte: decisão técnica da orchestrator a partir da prova da T1.
 
 ## Critérios de aceite
 
@@ -50,6 +51,7 @@ Nenhum componente real é portado aqui. Um componente de exemplo, usado só nos 
 - **CA-17** QUANDO a checagem de tipos do projeto roda ENTÃO ela DEVE passar, incluindo os arquivos de componente e de teste novos. Cobre RN-07.
 - **CA-18** QUANDO a implementação termina e a orchestrator avisa ENTÃO a wiki DEVE registrar as decisões (ferramenta de build, formato, tipos, CSS, prefixo, React como dependência de pares, testes de componente com jsdom e as limitações dele) e explicar os comandos novos. Cobre RN-06 e RN-11.
 - **CA-19** QUANDO uma dependência nova tem problema grave na conferência ENTÃO o trabalho DEVE parar e pedir a decisão do dono antes de instalar. Cobre RN-10.
+- **CA-20** QUANDO o build gera os tipos de arquivos que se referenciam entre si ENTÃO os tipos entregues DEVEM apontar uns para os outros pelos nomes dos arquivos entregues, e a verificação automática DEVE falhar se sobrar alguma referência a arquivo de código-fonte. Cobre RN-15.
 
 ## Critérios de sucesso
 
@@ -77,7 +79,7 @@ Nenhum componente real é portado aqui. Um componente de exemplo, usado só nos 
 | Componente de exemplo | Só de teste, fora da entrada pública | Pasta própria de apoio a testes (proposta: `src/testing/ExampleButton.tsx`), recebe o nome acessível do botão como propriedade opcional e usa classe com `uk-` |
 | Entrada pública | O que a biblioteca exporta | `src/index.ts` com só `export {}`, sem exportar o exemplo nem constantes (RN-13) |
 | Configuração do Vite | Build em modo biblioteca | Só `es`, entrada `src/index.ts`, `emptyOutDir: false`, externos `react`, `react-dom`, `react/jsx-runtime` (e `react-dom/client`, se usado). Exposta como função que aceita entrada e pasta de saída, para o teste reaproveitar |
-| Tipos | `tsc` com configuração de build própria | `tsconfig.build.json` herda o principal, com `declaration`, `emitDeclarationOnly`, `rewriteRelativeImportExtensions` e só a entrada pública em `files`, sem testes nem apoio a testes |
+| Tipos | `tsc` com configuração de build própria | `tsconfig.build.json` herda o principal, com `noEmit: false`, `declaration`, `emitDeclarationOnly` e só a entrada pública em `files`, sem testes nem apoio a testes. Depois do `tsc`, o script de build reescreve `.ts"`/`.tsx"` para `.js"` nos imports e exports relativos dos `.d.ts` (RN-15) |
 | Estilos dos componentes | Base mínima com prefixo | `src/styles/components.css`, copiado para a saída como `components.css` |
 | Verificação de prefixo | Varre só seletores, ignora valores das declarações | Função `findUnprefixedClasses(css: string): string[]`, que devolve as classes sem `uk-` |
 | Comando de build | Orquestra tudo, com pasta de saída opcional (padrão `dist`) | `npm run build` chama um script em `scripts/` na ordem: tokens, biblioteca (Vite), tipos (`tsc`), cópia do `components.css`. Recebe a pasta de saída como argumento, como os comandos atuais |
@@ -99,8 +101,8 @@ O `catalog/` só existe se o comando de catálogo foi rodado antes, e o build n�
 ### Riscos técnicos
 
 - O Vitest, por padrão, também pega arquivos `.test.ts`: sem o filtro, ele tentaria rodar os testes do executor nativo.
-- Os imports internos terminam em `.ts`. Sem `rewriteRelativeImportExtensions`, os tipos gerados apontariam para `.ts`, e o consumidor quebraria. Os apelidos `#src/*` não podem aparecer na entrada pública, porque a pasta `src` não vai no pacote.
-- O TypeScript 7 é a versão nativa. A geração de tipos com ele precisa ser conferida na T1. Por isso não se usa `vite-plugin-dts`, que depende da API em JavaScript do TypeScript.
+- Os imports internos terminam em `.ts`. A prova da T1 mostrou que o `tsc` 7.0.2 não reescreve `./x.ts` para `./x.js` nos `.d.ts`, mesmo com `rewriteRelativeImportExtensions`. Sem ajuste, o consumidor quebraria. Decisão: o script de build faz a reescrita depois do `tsc`. Os apelidos `#src/*` não podem aparecer na entrada pública, porque a pasta `src` não vai no pacote.
+- O TypeScript 7 é a versão nativa. A geração de tipos foi conferida na T1 e precisa da reescrita acima. `vite-plugin-dts` está descartado: depende da API em JavaScript do TypeScript e seria dependência nova.
 - O jsdom não calcula layout: o axe não confere contraste nem tamanho de alvo nele. Isso fica registrado na wiki como limitação.
 - Com a entrada pública vazia, o build sozinho não prova que o React fica de fora. Por isso o teste de build também compila o componente de exemplo, com a mesma configuração, em uma pasta temporária.
 
@@ -233,12 +235,12 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 
 ### T5 [P] Gerar a biblioteca e os tipos com o comando de build
 
-- **O quê:** configurar o Vite em modo biblioteca, a geração de tipos pelo `tsc` e o comando `npm run build`, que gera tokens, biblioteca e tipos sem apagar a pasta de saída.
-- **Onde:** `vite.config.ts`, `tsconfig.build.json` (com `noEmit: false`, porque o principal tem `noEmit: true`), `src/index.ts`, script de build em `scripts/` e o teste dele em `scripts/test/`, e `package.json` (só o script `build`).
+- **O quê:** configurar o Vite em modo biblioteca, a geração de tipos pelo `tsc` com a reescrita das extensões nos `.d.ts`, e o comando `npm run build`, que gera tokens, biblioteca e tipos sem apagar a pasta de saída.
+- **Onde:** `vite.config.ts`, `tsconfig.build.json` (com `noEmit: false`, porque o principal tem `noEmit: true`), `src/index.ts`, script de build em `scripts/` e o teste dele em `scripts/test/`, função de reescrita das extensões (proposta: `src/build/rewriteDeclarationImportExtensions.ts`, com teste em `src/build/test/`), e `package.json` (só o script `build`).
 - **Dev:** dev-frontend.
 - **Depende de:** T2.
 - **Reaproveita:** o `buildTokensCss` e o padrão dos comandos atuais (pasta de saída opcional por argumento, teste em pasta temporária).
-- **Atende:** RN-01, RN-02, RN-08, RN-09, RN-13, CA-02, CA-03 (parte de biblioteca, tipos e tokens), CA-04, CA-15, CA-16.
+- **Atende:** RN-01, RN-02, RN-08, RN-09, RN-13, RN-15, CA-02, CA-03 (parte de biblioteca, tipos e tokens), CA-04, CA-15, CA-16, CA-20.
 - **Pronto quando:**
   - Com uma pasta temporária, o build gera `index.js` em ESM, `index.d.ts` e `tokens.css`.
   - Não há saída CommonJS.
@@ -246,9 +248,13 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
   - Compilado com a mesma configuração em outra pasta temporária, o componente de exemplo gera saída que importa `react/jsx-runtime` de fora e não traz código do React.
   - Nem a biblioteca nem os tipos gerados citam o componente de exemplo.
   - Os externos incluem `react`, `react-dom` e `react/jsx-runtime`.
+  - Depois do `tsc`, o build reescreve `.ts"` e `.tsx"` para `.js"` só nos especificadores relativos (`./` e `../`) de `import`, `export ... from` e `import("...")` dos `.d.ts`. Pacotes externos e especificadores que já terminam em `.js` ficam como estão. Sem dependência nova.
+  - Teste unitário da reescrita, com textos de `.d.ts`: reescreve `./x.ts` e `../y.tsx` para `.js`; não mexe em `react` nem em `./z.js`; devolve igual um texto sem imports.
+  - O teste do build falha se sobrar `.ts"` ou `.tsx"` em qualquer `.d.ts` gerado.
+  - Como a entrada pública está vazia, o teste do build também gera os tipos de um conjunto de prova com reexportação relativa (`./x.ts`), em pasta temporária, e confere que o resultado aponta para `./x.js`.
   - Commit: `Build :rocket: [#8] Adiciona o build da biblioteca ESM com os tipos gerados pelo tsc`.
-- **Teste:** integração (`node:test`, rodando o comando de verdade). O teste que confere os arquivos gerados deve falhar primeiro.
-- **Gate:** `npm run typecheck`, o teste do build, `npm test`. Formatação e lint não se aplicam.
+- **Teste:** integração (`node:test`, rodando o comando de verdade). O teste que confere os arquivos gerados deve falhar primeiro. Mais um unitário (`node:test`) da reescrita, que deve falhar primeiro com `./x.ts` ainda sem reescrita.
+- **Gate:** `npm run typecheck`, o teste do build, o teste da reescrita, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
 - **Status:** pendente.
 
