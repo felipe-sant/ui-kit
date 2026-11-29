@@ -18,7 +18,7 @@ describe("comando build", () => {
     before(() => {
         mkdirSync(join(outputFolder, "catalog"), { recursive: true })
         writeFileSync(join(outputFolder, "catalog", "index.html"), "<html></html>")
-        execFileSync("node", [scriptPath, outputFolder], { cwd: projectRoot })
+        execFileSync("node", [scriptPath, outputFolder], { cwd: workFolder })
     })
 
     it("gera a biblioteca em ESM, os tipos e o tokens.css", () => {
