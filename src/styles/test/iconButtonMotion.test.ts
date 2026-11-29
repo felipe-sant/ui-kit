@@ -1,0 +1,37 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import { describe, it } from "node:test"
+
+const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf8")
+
+describe("movimento do IconButton no components.css", () => {
+    it("tira as transições quando o sistema pede menos movimento e a página não escolheu outro modo", () => {
+        assert.match(
+            css,
+            /@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*:root:not\(\[data-motion\]\) \.uk-icon-button\s*\{\s*transition:\s*none/
+        )
+    })
+
+    it("não encolhe ao clicar quando o sistema pede menos movimento e a página não escolheu outro modo", () => {
+        assert.match(
+            css,
+            /@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*:root:not\(\[data-motion\]\) \.uk-icon-button:active[^{]*\{\s*transform:\s*none/
+        )
+    })
+
+    it("tira as transições quando a página marca o movimento reduzido", () => {
+        assert.match(css, /:root\[data-motion="reduced"\] \.uk-icon-button\s*\{\s*transition:\s*none/)
+    })
+
+    it("não encolhe ao clicar quando a página marca o movimento reduzido", () => {
+        assert.match(css, /:root\[data-motion="reduced"\] \.uk-icon-button:active[^{]*\{\s*transform:\s*none/)
+    })
+})
+
+describe("estilo do IconButton no components.css", () => {
+    it("tem a área mínima de toque e contorno de foco próprio", () => {
+        assert.match(css, /\.uk-icon-button\s*\{[^}]*width:\s*var\(--hit-min\)[^}]*height:\s*var\(--hit-min\)/)
+        assert.match(css, /\.uk-icon-button:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus-ring\)[^}]*outline-offset:\s*2px/)
+    })
+})

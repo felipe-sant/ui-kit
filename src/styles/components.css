@@ -157,3 +157,54 @@
 :root[data-motion="reduced"] .uk-button:active:not(:disabled):not([aria-disabled="true"]) {
     transform: none;
 }
+
+.uk-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--hit-min);
+    height: var(--hit-min);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--text-strong);
+    cursor: pointer;
+    transition:
+        color 120ms ease,
+        background-color 120ms ease,
+        transform 120ms cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+.uk-icon-button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.uk-icon-button:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+}
+
+@media (hover: hover) {
+    .uk-icon-button:hover {
+        background-color: var(--bg-highlight);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) .uk-icon-button {
+        transition: none;
+    }
+
+    :root:not([data-motion]) .uk-icon-button:active:not(:disabled):not([aria-disabled="true"]) {
+        transform: none;
+    }
+}
+
+:root[data-motion="reduced"] .uk-icon-button {
+    transition: none;
+}
+
+:root[data-motion="reduced"] .uk-icon-button:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
+}
