@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "files": [
+    "dist/tokens.css",
+    "fonts/"
+  ],
   "scripts": {
     "test": "node --test",
     "build:tokens": "node scripts/buildTokens.ts",
