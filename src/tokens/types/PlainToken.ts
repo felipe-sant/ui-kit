@@ -1,5 +1,6 @@
 interface PlainToken {
     name: string
+    usage?: string
     value: string
 }
 

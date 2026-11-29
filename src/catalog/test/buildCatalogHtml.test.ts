@@ -1,0 +1,311 @@
+import assert from "node:assert/strict"
+import { describe, it } from "node:test"
+import axe from "axe-core"
+import { JSDOM } from "jsdom"
+import designSystemTokens from "#tokens/tokens.json" with { type: "json" }
+import buildCatalogHtml from "#src/catalog/buildCatalogHtml.ts"
+import type DesignTokens from "#src/tokens/types/DesignTokens.ts"
+
+const createTokens = (overrides: DesignTokens = {}): DesignTokens => ({
+    color: {
+        tokens: [
+            { name: "bg-page", usage: "Fundo da página", value: { light: "#fbf9f5", dark: "#191919" } },
+            { name: "bg-raised", usage: "Superfície elevada", value: { light: "#f3f0ea", dark: "#242422" } },
+            { name: "text-body", usage: "Texto corrido", value: { light: "#4a4643", dark: "#c9c4bc" } }
+        ]
+    },
+    type: {
+        families: { heading: '"Bricolage Grotesque", sans-serif' },
+        groups: [
+            {
+                name: "Titulos",
+                family: "heading",
+                styles: [
+                    {
+                        name: "h1",
+                        usage: "Título de página",
+                        fontSize: "2.5rem",
+                        lineHeight: "1.1",
+                        fontWeight: 700,
+                        letterSpacing: "-0.025em"
+                    }
+                ]
+            }
+        ]
+    },
+    spacing: { tokens: [{ name: "space-1", value: "0.25rem", usage: "Passo base" }] },
+    radius: { tokens: [{ name: "radius", value: "0.3rem", usage: "Único raio" }] },
+    shadow: {
+        tokens: [{ name: "shadow-modal", usage: "Só no modal", value: { light: "0 1px 2px #000", dark: "0 1px 2px #111" } }]
+    },
+    ...overrides
+})
+
+describe("buildCatalogHtml", () => {
+    it("gera um documento HTML completo em português", () => {
+        const html = buildCatalogHtml(createTokens())
+
+        assert.match(html, /^<!doctype html>/i)
+        assert.match(html, /<html lang="pt-BR"/)
+    })
+
+    it("liga os estilos dos tokens e os estilos do catálogo", () => {
+        const html = buildCatalogHtml(createTokens())
+
+        assert.match(html, /<link rel="stylesheet" href="tokens\.css">/)
+        assert.match(html, /<link rel="stylesheet" href="catalog\.css">/)
+    })
+
+    it("mostra cada cor com nome, valor nos dois temas e uso", () => {
+        const html = buildCatalogHtml(createTokens())
+
+        assert.match(html, /--bg-page/)
+        assert.match(html, /#fbf9f5/)
+        assert.match(html, /#191919/)
+        assert.match(html, /Fundo da página/)
+    })
+
+    it("pinta a amostra com a variável do token, para acompanhar o tema", () => {
+        const html = buildCatalogHtml(createTokens())
+
+        assert.match(html, /background-color: var\(--bg-page\)/)
+    })
+
+    it("agrupa as cores com o nome do grupo em português", () => {
+        const html = buildCatalogHtml(createTokens())
+
+        assert.match(html, />Fundo</)
+        assert.match(html, />Texto</)
+    })
+
+    it("usa o prefixo como nome do grupo quando não há tradução", () => {
+        const tokens = createTokens({
+            color: { tokens: [{ name: "inedito-um", usage: "x", value: { light: "#000", dark: "#111" } }] }
+        })
+
+        assert.match(buildCatalogHtml(tokens), />inedito</)
+    })
+
+    it("mostra cada estilo de texto com as variáveis de fonte do token", () => {
+        const html = buildCatalogHtml(createTokens())
+
+        assert.match(html, /var\(--font-size-h1\)/)
+        assert.match(html, /var\(--line-height-h1\)/)
+        assert.match(html, /var\(--font-weight-h1\)/)
+        assert.match(html, /var\(--letter-spacing-h1\)/)
+        assert.match(html, /var\(--font-heading\)/)
+    })
+
+    it("não usa espaçamento de letras para o estilo que não define", () => {
+        const tokens = createTokens({
+            type: {
+                families: { body: "sans-serif" },
+                groups: [
+                    {
+                        name: "Corpo",
+                        family: "body",
+                        styles: [{ name: "body", usage: "x", fontSize: "1rem", lineHeight: "1.65", fontWeight: 400 }]
+                    }
+                ]
+            }
+        })
+
+        assert.doesNotMatch(buildCatalogHtml(tokens), /letter-spacing-body/)
+    })
+
+    it("mostra espaço, raio e sombra", () => {
+        const html = buildCatalogHtml(createTokens())
+
+        assert.match(html, /width: var\(--space-1\)/)
+        assert.match(html, /border-radius: var\(--radius\)/)
+        assert.match(html, /box-shadow: var\(--shadow-modal\)/)
+    })
+
+    it("oferece os três modos de tema: automático, claro e escuro", () => {
+        const html = buildCatalogHtml(createTokens())
+
+        assert.match(html, /data-theme-choice="auto"/)
+        assert.match(html, /data-theme-choice="light"/)
+        assert.match(html, /data-theme-choice="dark"/)
+    })
+
+    it("escapa o texto vindo dos tokens", () => {
+        const tokens = createTokens({
+            color: {
+                tokens: [
+                    {
+                        name: "bg-page",
+                        usage: "<img src=x onerror=alert(1)>",
+                        value: { light: "#fff", dark: "#000" }
+                    }
+                ]
+            }
+        })
+
+        const html = buildCatalogHtml(tokens)
+
+        assert.doesNotMatch(html, /<img src=x/)
+        assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/)
+    })
+
+    it("gera a página sem seções vazias quando não há tokens", () => {
+        const html = buildCatalogHtml({})
+
+        assert.match(html, /<h1/)
+        assert.doesNotMatch(html, /catalog-swatch/)
+    })
+})
+
+describe("catálogo com o tokens.json do design system", () => {
+    it("mostra uma amostra para cada papel de cor", () => {
+        const html = buildCatalogHtml(designSystemTokens as DesignTokens)
+
+        for (const token of designSystemTokens.color.tokens) {
+            assert.ok(html.includes(`--${token.name}`), `falta --${token.name}`)
+        }
+    })
+})
+
+const INJECTED_MARKUP = `"><img src=x onerror=alert(1)><script id="pwn"></script>`
+
+const countScripts = (html: string): number => new JSDOM(html).window.document.querySelectorAll("script").length
+
+const assertNothingInjected = (html: string): void => {
+    const { document } = new JSDOM(html).window
+    assert.equal(document.querySelector("#pwn"), null)
+    assert.equal(document.querySelector("img"), null)
+    assert.equal(document.querySelector("[onerror]"), null)
+    assert.equal(document.querySelectorAll("script").length, countScripts(buildCatalogHtml({})))
+}
+
+describe("buildCatalogHtml com texto malicioso nos tokens", () => {
+    const sections: [string, DesignTokens][] = [
+        [
+            "cores",
+            {
+                color: {
+                    tokens: [
+                        { name: INJECTED_MARKUP, usage: INJECTED_MARKUP, value: { light: INJECTED_MARKUP, dark: INJECTED_MARKUP } }
+                    ]
+                }
+            }
+        ],
+        [
+            "tipografia",
+            {
+                type: {
+                    groups: [
+                        {
+                            name: INJECTED_MARKUP,
+                            family: INJECTED_MARKUP,
+                            styles: [
+                                {
+                                    name: INJECTED_MARKUP,
+                                    usage: INJECTED_MARKUP,
+                                    fontSize: INJECTED_MARKUP,
+                                    lineHeight: INJECTED_MARKUP,
+                                    fontWeight: 400,
+                                    letterSpacing: INJECTED_MARKUP
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        ],
+        ["espaço", { spacing: { tokens: [{ name: INJECTED_MARKUP, value: INJECTED_MARKUP, usage: INJECTED_MARKUP }] } }],
+        ["raio", { radius: { tokens: [{ name: INJECTED_MARKUP, value: INJECTED_MARKUP, usage: INJECTED_MARKUP }] } }],
+        [
+            "sombra",
+            {
+                shadow: {
+                    tokens: [
+                        { name: INJECTED_MARKUP, usage: INJECTED_MARKUP, value: { light: INJECTED_MARKUP, dark: INJECTED_MARKUP } }
+                    ]
+                }
+            }
+        ]
+    ]
+
+    for (const [sectionName, tokens] of sections) {
+        it(`não deixa o texto dos tokens de ${sectionName} virar código na página`, () => {
+            assertNothingInjected(buildCatalogHtml(tokens))
+        })
+    }
+})
+
+describe("buildCatalogHtml com prefixos que coincidem com recursos do JavaScript", () => {
+    it("usa o prefixo como nome do grupo em vez de quebrar", () => {
+        const tokens: DesignTokens = {
+            color: { tokens: [{ name: "constructor-um", usage: "x", value: { light: "#000", dark: "#111" } }] }
+        }
+
+        const html = buildCatalogHtml(tokens)
+
+        assert.match(html, />constructor</)
+    })
+})
+
+describe("script de tema da página gerada", () => {
+    const openPage = (savedChoice?: string): JSDOM => {
+        const html = buildCatalogHtml(createTokens())
+        return new JSDOM(html, {
+            url: "http://localhost/",
+            runScripts: "dangerously",
+            beforeParse(window) {
+                if (savedChoice !== undefined) {
+                    window.localStorage.setItem("ui-kit-catalog-theme", savedChoice)
+                }
+            }
+        })
+    }
+
+    it("aplica a escolha salva ao abrir a página", () => {
+        const { document } = openPage("dark").window
+
+        assert.equal(document.documentElement.getAttribute("data-theme"), "dark")
+        assert.equal(document.querySelector('[data-theme-choice="dark"]')?.getAttribute("aria-pressed"), "true")
+    })
+
+    it("aplica a escolha salva já no cabeçalho, antes de o corpo ser desenhado", () => {
+        const html = buildCatalogHtml(createTokens())
+
+        assert.ok(new JSDOM(html).window.document.head.querySelector("script"))
+    })
+
+    it("troca o tema e lembra a escolha ao clicar em um botão", () => {
+        const { window } = openPage()
+
+        window.document.querySelector<HTMLButtonElement>('[data-theme-choice="light"]')?.click()
+
+        assert.equal(window.document.documentElement.getAttribute("data-theme"), "light")
+        assert.equal(window.localStorage.getItem("ui-kit-catalog-theme"), "light")
+    })
+})
+
+describe("acessibilidade da página do catálogo", () => {
+    it("não tem violações detectadas pelo axe", async () => {
+        const html = buildCatalogHtml(designSystemTokens as DesignTokens)
+        const { window } = new JSDOM(html, { url: "http://localhost/" })
+        const globals = globalThis as Record<string, unknown>
+        const previous = { window: globals["window"], document: globals["document"] }
+        globals["window"] = window
+        globals["document"] = window.document
+
+        try {
+            const results = await axe.run(window.document.documentElement)
+            assert.deepEqual(
+                results.violations.map((violation) => `${violation.id}: ${violation.help}`),
+                []
+            )
+        } finally {
+            for (const [name, value] of Object.entries(previous)) {
+                if (value === undefined) {
+                    delete globals[name]
+                } else {
+                    globals[name] = value
+                }
+            }
+        }
+    })
+})

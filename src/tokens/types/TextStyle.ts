@@ -1,5 +1,6 @@
 interface TextStyle {
     name: string
+    usage?: string
     fontSize: string
     lineHeight: string
     fontWeight: number
