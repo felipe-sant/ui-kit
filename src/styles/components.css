@@ -48,6 +48,23 @@
     animation: none;
 }
 
+.uk-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--text-body);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-chip);
+    line-height: 1.4;
+}
+
+.uk-chip--body {
+    font-family: var(--font-body);
+}
+
 .uk-button {
     display: inline-flex;
     align-items: center;

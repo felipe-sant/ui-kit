@@ -1,4 +1,5 @@
 export { default as Button } from "./components/Button.tsx"
+export { default as Chip } from "./components/Chip.tsx"
 export { default as Icon } from "./components/Icon.tsx"
 export { default as IconButton } from "./components/IconButton.tsx"
 export { default as Spinner } from "./components/Spinner.tsx"
