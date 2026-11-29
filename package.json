@@ -1,8 +1,16 @@
 {
-  "name": "ui-kit",
+  "name": "@felipe-sant/ui-kit",
   "version": "1.0.0",
+  "private": true,
   "description": "",
   "main": "index.js",
+  "files": [
+    "dist/tokens.css",
+    "fonts/"
+  ],
+  "engines": {
+    "node": "^22.22.2 || >=24.15.0"
+  },
   "scripts": {
     "test": "node --test",
     "build:tokens": "node scripts/buildTokens.ts",
@@ -15,7 +23,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/felipe-sant/ui-kit/issues"
   },
