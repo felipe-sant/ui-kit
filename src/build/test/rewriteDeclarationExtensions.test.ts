@@ -18,6 +18,12 @@ describe("rewriteDeclarationExtensions", () => {
         assert.equal(rewriteDeclarationExtensions(declaration), declaration)
     })
 
+    it("não mexe em especificadores que já terminam em .js", () => {
+        const declaration = 'export { z } from "./z.js";\nimport type Y from "../y.js";'
+
+        assert.equal(rewriteDeclarationExtensions(declaration), declaration)
+    })
+
     it("lê import() de tipo", () => {
         assert.equal(
             rewriteDeclarationExtensions('type T = import("./a.ts").A;'),
