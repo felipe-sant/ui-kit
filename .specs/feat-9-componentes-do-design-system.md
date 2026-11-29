@@ -24,6 +24,10 @@ Gerais
 - **RN-06** A lista de propriedades vem do que o portfólio usa hoje, e não só da wiki. A wiki só é atualizada depois da implementação. Fonte: usuário (decisão f).
 - **RN-07** Cada componente tem testes de comportamento, incluindo os casos de vazio, de limite e de erro de uso. Fonte: usuário.
 - **RN-08** Spinner e Skeleton param de se mover quando a pessoa pede menos movimento, sem depender de estilo global de quem usa o kit. Fonte: usuário (achado da orchestrator).
+- **RN-30** O atributo de movimento na raiz da página é contrato do kit, no mesmo modelo do atributo de tema: "reduced" para tudo; sem atributo, vale a preferência do sistema; com o atributo, ele manda. Fonte: usuário (resposta U-01).
+- **RN-31** Com movimento reduzido, Button e IconButton também perdem o encolher ao clicar e as transições. Fonte: usuário (resposta U-02).
+- **RN-32** As cores do Skeleton (base e brilho) e o hover do botão principal viram tokens novos, nos dois temas, com papel e valor próprios: `skeleton-base`, `skeleton-sheen`, `brand-hover-start` e `brand-hover-end`. O hover do botão principal é um degradê vertical (180 graus), igual ao normal, montado no estilo a partir dos dois tokens de hover, no lugar do filtro de brilho. Ícone, indicador e texto seguem em `brand-ink`, sem escurecer além disso. Os demais valores sem token ficam fixos no estilo dos componentes. Fonte: usuário (resposta U-03 e aprovação dos valores).
+- **RN-33** Além dos componentes, a entrada pública exporta os tipos de nome e de tamanho de ícone. Fonte: usuário (resposta U-05).
 
 Tokens
 
@@ -71,7 +75,9 @@ TextField
 - **RN-26** Rótulo obrigatório, com dica, erro, campo de várias linhas (4 linhas por padrão), obrigatório, reserva de espaço para a mensagem e os atributos comuns de campo, como listados nos critérios. Fonte: portfólio e usuário.
 - **RN-27** Com erro, o campo é marcado como inválido, a mensagem é ligada ao campo e anunciada (salvo quando o anúncio é desligado), e a dica some. Fonte: portfólio e usuário.
 - **RN-28** O asterisco de obrigatório fica fora do nome acessível. A borda do campo usa a cor de borda de controle. Fonte: portfólio e usuário.
-- **RN-29** Levar o foco ao campo quando aparece um erro é opcional e vem desligado. Ligado, o foco vai ao campo quando o erro passa de vazio para preenchido. Erro vazio não conta, e o mesmo erro em nova renderização não move o foco. Fonte: usuário.
+- **RN-29** Levar o foco ao campo quando aparece um erro é opcional e vem desligado. Ligado, o foco vai ao campo só quando o erro passa de vazio para preenchido. Erro vazio não conta. O foco não se move quando o mesmo erro aparece em nova renderização, quando o campo já nasce com erro, quando o texto do erro muda nem quando a opção é ligada com um erro já presente. Nenhum uso do portfólio liga a opção hoje (o formulário de contato foca pela referência do campo), então o kit só precisa da opção e da referência do campo. Fonte: usuário e product-owner (resposta P-01).
+- **RN-34** Texto vazio conta como ausente no rótulo do Spinner, no aviso do Skeleton e na dica do TextField, como no erro. Fonte: product-owner (resposta P-02).
+- **RN-35** Button, IconButton, Badge e Chip não se defendem, ao rodar, de texto obrigatório vazio. O tipo exige a propriedade, e a verificação de acessibilidade acusa botão sem nome. Fonte: product-owner (resposta P-03).
 
 ## Critérios de aceite
 
@@ -81,19 +87,23 @@ Gerais
 - **CA-02** QUANDO qualquer componente é renderizado só com as propriedades obrigatórias ENTÃO nenhum texto DEVE aparecer na tela ou no nome acessível além do que foi passado por propriedade. Cobre RN-02.
 - **CA-03** QUANDO cada componente é renderizado no uso correto, em cada variação ENTÃO a verificação de acessibilidade NÃO DEVE acusar violações. Cobre RN-03.
 - **CA-04** QUANDO um projeto consumidor importa o pacote gerado ENTÃO os 8 componentes DEVEM estar disponíveis pela entrada pública, com tipos, e a checagem de tipos do consumidor DEVE passar. Cobre RN-04.
+- **CA-58** QUANDO um projeto consumidor importa os tipos de nome e de tamanho de ícone pela entrada pública ENTÃO a checagem de tipos DEVE aceitá-los e recusar um nome ou tamanho inválido. Cobre RN-33.
 - **CA-05** QUANDO o pacote é gerado ENTÃO ele DEVE trazer os tipos de todos os componentes, sem nenhuma referência a arquivo que o pacote não entrega. Cobre RN-04.
 
 Movimento reduzido
 
 - **CA-06** QUANDO o sistema da pessoa pede menos movimento e a página não escolheu outro modo ENTÃO o giro do Spinner e o brilho do Skeleton DEVEM parar, só com o arquivo de estilos do kit. Cobre RN-08, RN-23, RN-24.
-- **CA-07** QUANDO a página marca o modo de movimento reduzido (o controle da própria pessoa) ENTÃO o giro do Spinner e o brilho do Skeleton DEVEM parar, mesmo que o sistema não peça. Cobre RN-08. Ver Dúvida U-01.
+- **CA-07** QUANDO a página marca o modo de movimento reduzido (o controle da própria pessoa) ENTÃO o giro do Spinner e o brilho do Skeleton DEVEM parar, mesmo que o sistema não peça. Cobre RN-08, RN-30.
+- **CA-55** QUANDO a página marca outro modo de movimento (por exemplo "full") e o sistema pede menos movimento ENTÃO a escolha da página DEVE valer e as animações DEVEM continuar. Cobre RN-30.
+- **CA-56** QUANDO qualquer uma das duas vias de movimento reduzido está ativa ENTÃO Button e IconButton NÃO DEVEM encolher ao clicar nem ter transições. Cobre RN-31.
 - **CA-08** QUANDO nenhuma das duas vias está ativa ENTÃO o Spinner DEVE girar uma volta a cada 700 milissegundos em ritmo constante, e o brilho do Skeleton DEVE correr em ciclos de 1,4 segundo. Cobre RN-23, RN-24.
 
 Tokens
 
 - **CA-09** QUANDO o tema claro está ativo ENTÃO o texto fraco DEVE ter contraste de pelo menos 4,5:1 sobre o fundo da página e sobre a superfície elevada, e contraste menor que o do texto corrido. Cobre RN-09.
 - **CA-10** QUANDO o tema escuro está ativo ENTÃO a borda forte DEVE ter contraste de pelo menos 3:1 sobre o fundo da página e ser diferente da borda suave. Cobre RN-10.
-- **CA-11** QUANDO o histórico da branch é lido ENTÃO a mudança dos dois tons DEVE estar em um commit só de tokens, anterior aos commits de componente. Cobre RN-11.
+- **CA-11** QUANDO o histórico da branch é lido ENTÃO a mudança dos dois tons e os quatro tokens novos DEVEM estar em um commit só de tokens, anterior aos commits de componente. Cobre RN-11, RN-32.
+- **CA-57** QUANDO o tokens.css é gerado ENTÃO DEVEM existir, nos dois temas, `skeleton-base`, `skeleton-sheen`, `brand-hover-start` e `brand-hover-end` com os valores aprovados. O Skeleton DEVE usar os dois primeiros, e o hover do botão principal DEVE ser o degradê vertical dos dois últimos, sem filtro de brilho e com o texto em `brand-ink`. Cobre RN-32.
 
 Icon
 
@@ -106,7 +116,7 @@ Spinner
 
 - **CA-16** QUANDO o Spinner é renderizado sem rótulo ENTÃO ele DEVE ser escondido do leitor de tela e medir 14 pixels. Cobre RN-23.
 - **CA-17** QUANDO o Spinner recebe um rótulo ENTÃO ele DEVE virar uma região de status e o rótulo DEVE ser lido pelo leitor de tela, sem aparecer na tela. Cobre RN-23.
-- **CA-18** QUANDO o Spinner recebe rótulo vazio ENTÃO ele DEVE se comportar como sem rótulo. Cobre RN-23. Proposta, ver Dúvida P-02.
+- **CA-18** QUANDO o Spinner recebe rótulo vazio ENTÃO ele DEVE se comportar como sem rótulo. Cobre RN-23, RN-34. É uma divergência intencional do portfólio, onde o rótulo vazio vira uma região de status vazia.
 
 Button
 
@@ -116,7 +126,7 @@ Button
 - **CA-22** QUANDO o Button está carregando ENTÃO o indicador giratório DEVE ocupar o lugar do ícone (ou a posição do ícone, se não houver ícone), o botão DEVE ser marcado como ocupado e indisponível, continuar recebendo foco, e o clique NÃO DEVE chamar a ação. Cobre RN-17.
 - **CA-23** QUANDO o Button está desabilitado e é clicado ENTÃO a ação NÃO DEVE ser chamada. Cobre RN-17.
 - **CA-24** QUANDO o Button recebe tipo "enviar", referência, atributos de acessibilidade ou outros atributos de botão ENTÃO eles DEVEM chegar ao botão, e a referência DEVE apontar para ele. Cobre RN-18.
-- **CA-25** QUANDO alguém escreve um Button sem texto ENTÃO a checagem de tipos DEVE recusar. QUANDO o texto é vazio ENTÃO a verificação de acessibilidade DEVE acusar botão sem nome. Cobre RN-16. Ver Dúvida P-03.
+- **CA-25** QUANDO alguém escreve um Button sem texto ENTÃO a checagem de tipos DEVE recusar. QUANDO o texto é vazio ENTÃO a verificação de acessibilidade DEVE acusar botão sem nome. Cobre RN-16, RN-35.
 
 IconButton
 
@@ -137,7 +147,7 @@ Skeleton
 
 - **CA-32** QUANDO o Skeleton é renderizado sem propriedades ENTÃO ele DEVE ser uma linha de largura total, escondida do leitor de tela, sem região de status. Cobre RN-24, RN-25.
 - **CA-33** QUANDO cada forma e cada largura são escolhidas ENTÃO a classe correspondente DEVE ser aplicada. Cobre RN-24.
-- **CA-34** QUANDO o Skeleton recebe o texto de aviso ENTÃO DEVE existir uma região de status com esse texto, lida só pelo leitor de tela. QUANDO o texto é vazio ENTÃO não DEVE haver região. Cobre RN-02, RN-25. O caso vazio é proposta, ver Dúvida P-02.
+- **CA-34** QUANDO o Skeleton recebe o texto de aviso ENTÃO DEVE existir uma região de status com esse texto, lida só pelo leitor de tela. QUANDO o texto é vazio ENTÃO não DEVE haver região. Cobre RN-02, RN-25, RN-34.
 
 TextField
 
@@ -145,6 +155,7 @@ TextField
 - **CA-36** QUANDO o campo de várias linhas é pedido ENTÃO DEVE aparecer uma área de texto com 4 linhas, ou com o número de linhas pedido. Cobre RN-26.
 - **CA-37** QUANDO nome, valor, valor inicial, texto de exemplo, tamanho máximo, desabilitado, autopreenchimento, tipo de teclado, ação de mudança e ação de saída do campo são passados ENTÃO eles DEVEM chegar ao campo e as ações DEVEM ser chamadas. Cobre RN-26.
 - **CA-38** QUANDO há dica e não há erro ENTÃO a dica DEVE aparecer e descrever o campo. Cobre RN-26.
+- **CA-59** QUANDO a dica é texto vazio e não há erro ENTÃO o campo DEVE se comportar como sem dica: sem mensagem e sem descrição pela mensagem. Cobre RN-34.
 - **CA-39** QUANDO há erro ENTÃO o campo DEVE ser marcado como inválido, a mensagem DEVE descrever o campo e ser anunciada como alerta, e a dica NÃO DEVE aparecer. Cobre RN-27.
 - **CA-40** QUANDO há erro e o anúncio está desligado ENTÃO a mensagem DEVE descrever o campo sem ser alerta. Cobre RN-27.
 - **CA-41** QUANDO o erro é vazio ENTÃO o campo DEVE se comportar como sem erro (dica visível, sem marca de inválido). Cobre RN-27, RN-29.
@@ -157,12 +168,12 @@ TextField
 - **CA-48** QUANDO a opção está desligada (o padrão) e o erro aparece, por exemplo numa validação ao sair do campo ENTÃO o foco NÃO DEVE mudar. Cobre RN-29.
 - **CA-49** QUANDO o campo é renderizado de novo com o mesmo erro ENTÃO o foco NÃO DEVE voltar a ele. Cobre RN-29.
 - **CA-50** QUANDO o erro passa a ser texto vazio ENTÃO o foco NÃO DEVE mudar. Cobre RN-29.
-- **CA-51** QUANDO o erro troca de um texto para outro, quando o campo já nasce com erro, ou quando a opção é ligada com um erro já presente ENTÃO o foco NÃO DEVE mudar. Cobre RN-29. Proposta, ver Dúvida P-01.
+- **CA-51** QUANDO o erro troca de um texto para outro, quando o campo já nasce com erro, ou quando a opção é ligada com um erro já presente ENTÃO o foco NÃO DEVE mudar. Cobre RN-29.
 
 Tela
 
 - **CA-52** QUANDO os controles (Button, IconButton e TextField) aparecem no celular ENTÃO a área de toque DEVE ter pelo menos a altura mínima de toque do kit (2,75rem), e o texto do campo DEVE ter pelo menos 16 pixels, para o celular não aproximar a tela ao tocar.
-- **CA-53** QUANDO os componentes aparecem em tela de computador ENTÃO a aparência DEVE ser a mesma do portfólio hoje, salvo os dois tons novos e os ajustes de tipografia que vêm dos tokens do kit. Verificado por QA e Designer.
+- **CA-53** QUANDO os componentes aparecem em tela de computador ENTÃO a aparência DEVE ser a mesma do portfólio hoje, salvo os dois tons novos, os tokens novos e os ajustes de tipografia que vêm dos tokens do kit. Verificado por QA e Designer.
 - **CA-54** QUANDO um controle recebe foco pelo teclado ENTÃO DEVE aparecer o contorno de foco de 2 pixels na cor de foco, afastado 2 pixels, sem depender de estilo global de quem usa o kit.
 
 ## Critérios de sucesso
@@ -192,9 +203,9 @@ Tela
 | Pasta dos componentes | Um arquivo por componente, um símbolo com `export default` | Proposta: `src/components/<Nome>.tsx`, testes em `src/components/test/<Nome>.test.tsx`, apoio dos ícones em `src/components/icon/` |
 | Contrato dos ícones (T2) | Fixa os nomes e os tamanhos antes do Icon | `iconNames.ts` (lista dos 23 nomes, `as const`), `IconName.ts` (tipo derivado da lista), `IconSize.ts` (`12 \| 13 \| ... \| 20`). Cada um com `export default` |
 | Texto só para leitor de tela (T2) | Usado por Spinner e Skeleton | Classe `uk-visually-hidden` no `components.css`, com as mesmas regras do apoio do portfólio. Não é exportada como componente |
-| Entrada pública | `src/index.ts` | Uma linha `export { default as <Nome> } from "./components/<Nome>.tsx"` por componente, em ordem alfabética. Sem tipos exportados até a resposta da Dúvida U-05 |
+| Entrada pública | `src/index.ts` | Uma linha `export { default as <Nome> } from "./components/<Nome>.tsx"` por componente, em ordem alfabética, mais as linhas `export type { default as IconName }` e `export type { default as IconSize }` (RN-33) |
 | Arquivo de estilos | `src/styles/components.css` | A regra de `box-sizing` atual e, depois, um bloco de regras por componente, sem comentários, na ordem: utilitário de texto escondido, Icon, Spinner, Chip, Badge, Skeleton, Button, IconButton, TextField |
-| Movimento reduzido | Para Spinner e Skeleton (e, se a Dúvida U-02 confirmar, as transições e o encolher ao clicar de Button e IconButton) | Dentro de `@media (prefers-reduced-motion: reduce)`, com o seletor `:root:not([data-motion])` antes da classe, e fora dela com `:root[data-motion="reduced"]` antes da classe, ambos com `animation: none`. Mesmo modelo do `data-theme` do kit: o atributo manda; sem ele, vale o sistema |
+| Movimento reduzido | Para Spinner e Skeleton (animação) e Button e IconButton (transições e encolher ao clicar) | Dentro de `@media (prefers-reduced-motion: reduce)`, com o seletor `:root:not([data-motion])` antes da classe, e fora dela com `:root[data-motion="reduced"]` antes da classe. Spinner e Skeleton com `animation: none`; Button e IconButton com `transition: none` e sem `transform` ao clicar. Mesmo modelo do `data-theme` do kit: o atributo manda; sem ele, vale o sistema (RN-30, RN-31) |
 | Tipos entregues (T1) | Vários `.d.ts` no pacote | Nenhum `#src/` nem `.ts` nos `.d.ts`. Todos os `.d.ts` gerados entram no pacote |
 
 ### Nomes das classes
@@ -210,14 +221,14 @@ O portfólio usa variáveis que o `tokens.css` do kit não tem. Mapa proposto:
 | `--text-body-md`, `--text-body-sm`, `--text-caption`, `--text-label-sm`, `--text-chip` | `--font-size-body`, `--font-size-body-sm`, `--font-size-caption`, `--font-size-label`, `--font-size-chip` | O Chip passa de 12 para 11 pixels, o valor dos tokens do kit, que são a fonte de verdade |
 | `--font-body`, `--font-mono`, cores, espaço, raio, `--hit-min` | Mesmo nome | |
 | `--brand-gradient` | Composto no estilo: degradê de 180 graus de `--brand-primary` para `--brand-variant` | Não muda por tema |
-| `--border-width`, `--weight-medium`, `--weight-semibold`, `--ratio-media`, `--press-scale`, `--ease`, `--dur-fast`, `--dur-spin`, `--dur-shimmer` | Valor fixo no estilo: 1px, 500, 600, 16/9, 0.97, `cubic-bezier(0.2, 0, 0.2, 1)`, 120ms, 700ms, 1.4s | Não mudam por tema. Ver Dúvida U-03 |
-| `--brand-hover-brightness` (0.94 claro, 0.82 escuro) | A decidir | Muda por tema. Ver Dúvida U-03 |
-| `--skeleton-base` e `--skeleton-sheen` | A decidir | Mudam por tema, e o brilho do escuro (`#302f2c`) não existe nos tokens. Ver Dúvida U-03 |
+| `--border-width`, `--weight-medium`, `--weight-semibold`, `--ratio-media`, `--press-scale`, `--ease`, `--dur-fast`, `--dur-spin`, `--dur-shimmer` | Valor fixo no estilo: 1px, 500, 600, 16/9, 0.97, `cubic-bezier(0.2, 0, 0.2, 1)`, 120ms, 700ms, 1.4s | Não mudam por tema. Ficam fixos (RN-32) |
+| `--brand-hover-brightness` (0.94 claro, 0.82 escuro) | `--brand-hover-start` e `--brand-hover-end` (T3), num degradê de 180 graus | Substituem o filtro de brilho (RN-32) |
+| `--skeleton-base` e `--skeleton-sheen` | `--skeleton-base` e `--skeleton-sheen` (T3) | Valor próprio, sem apontar para `bg-placeholder` (RN-32) |
 | Foco global `:focus-visible` | Regra própria em Button, IconButton e TextField | 2px em `--focus-ring`, afastamento 2px |
 
 ### Testes de tipo sem comentários
 
-A regra do projeto proíbe qualquer comentário, inclusive diretivas como `@ts-expect-error`. Os critérios de "não compila" (CA-14, CA-25, CA-27, CA-31) usam o `expectTypeOf` do Vitest dentro dos `.test.tsx`, que o `npm run typecheck` confere, por exemplo `expectTypeOf<{ icon: "close" }>().not.toExtend<ComponentProps<typeof IconButton>>()`. O vermelho é provado afrouxando o tipo (por exemplo, rótulo opcional) e vendo o typecheck falhar. Se o `expectTypeOf` da versão instalada não servir, a alternativa é um tipo condicional em arquivo de teste, também sem comentário.
+A regra do projeto proíbe qualquer comentário. Por decisão do usuário, até o claude-kit esclarecer, diretivas como `@ts-expect-error` contam como comentário proibido. Os critérios de "não compila" (CA-14, CA-25, CA-27, CA-31) usam o `expectTypeOf` do Vitest dentro dos `.test.tsx`, que o `npm run typecheck` confere, por exemplo `expectTypeOf<{ icon: "close" }>().not.toExtend<ComponentProps<typeof IconButton>>()`. O vermelho é provado afrouxando o tipo (por exemplo, rótulo opcional) e vendo o typecheck falhar. Se o `expectTypeOf` da versão instalada não servir, a alternativa é um tipo condicional em arquivo de teste, também sem comentário.
 
 ### Movimento reduzido nos testes
 
@@ -239,7 +250,7 @@ Linha de base: `npm test` com 101 testes `node:test` e 4 Vitest passando.
 
 ### Protocolo de arquivo compartilhado (mesma worktree)
 
-Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/components.css` e `src/index.ts`. Um commit com caminho leva o arquivo inteiro, inclusive a parte não commitada do outro dev. Na mesma worktree não há o que rebasear, então a decisão d ("rebase quando houver conflito") só vale se cada dev tiver a própria worktree (Dúvida U-06). Até lá:
+Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/components.css` e `src/index.ts`. Um commit com caminho leva o arquivo inteiro, inclusive a parte não commitada do outro dev. Por decisão do usuário (resposta U-06), os dois devs ficam na mesma worktree; o rebase da decisão d é só o da branch depois da mesclagem do PR #11 (T13). Entre os devs vale este protocolo:
 
 1. Antes de editar um arquivo compartilhado, rode `git diff HEAD -- <arquivo>`. Se houver mudança do outro dev, espere ele commitar.
 2. Edite o arquivo compartilhado no fim da tarefa, já com o resto pronto, e commite em seguida, no mesmo passo.
@@ -248,11 +259,10 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 
 ### Fases
 
-- **Fase 1 (paralelo):** T1 [P] (Dev A), T2 [P] (Dev B), T3 [P] (o dev que estiver livre; proposta: Dev B). Os valores da T3 já estão aprovados, e ela começa quando a especificação for aprovada.
+- **Fase 1 (paralelo):** T1 [P] (Dev A), T2 [P] (Dev B), T3 [P] (o dev que estiver livre; proposta: Dev B). Tudo começa quando a especificação for aprovada.
   - Cada dev faz as próprias tarefas na ordem listada no plano; o campo Dev já define essa sequência, sem dependência artificial entre elas.
   - Gate de fase: `npm run build`, `npm test`, `npm run typecheck` e `npm pack --dry-run`.
-- **Fase 2 (paralelo entre devs):** Dev A: T4 [P], depois T5 [P]. Dev B: T6 [P], T7 [P], T8 [P].
-  - Todas dependem da T3 pela decisão e (tokens antes dos componentes). Ver Dúvida U-04.
+- **Fase 2 (paralelo entre devs, depois do commit de tokens da T3):** Dev A: T4 [P], depois T5 [P]. Dev B: T6 [P], T7 [P], depois T8 [P].
   - Gate de fase: `npm run build`, `npm test`, `npm run typecheck` e `npm pack --dry-run`.
 - **Fase 3 (paralelo entre devs):** Dev A: T9 [P], depois T10 [P]. Dev B: T11 [P].
   - Gate de fase: `npm run build`, `npm test`, `npm run typecheck` e `npm pack --dry-run`.
@@ -275,7 +285,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Atende:** RN-04, CA-04, CA-05.
 - **Pronto quando:**
   - Um conjunto de prova em pasta temporária, com um componente em subpasta que importa outro por `#src/...`, gera `index.js` sem `#src` e `.d.ts` sem `#src/` nem `.ts`, com os caminhos relativos certos (proposta: o build troca `#src/x.ts` pelo caminho relativo `.js` equivalente).
-  - O build usa a mesma entrada para o JavaScript e para os tipos (sugestão adiada da #8), ou a orchestrator registra por que não.
+  - O build usa a mesma entrada para o JavaScript e para os tipos (sugestão adiada da #8, confirmada pelo usuário na resposta U-07), com teste que gera os tipos a partir de uma entrada diferente da pública.
   - `files` passa a incluir os `.d.ts` das subpastas da saída, sem incluir o catálogo. Mudança de regra do teste de conteúdo do pacote da #4/#8, justificada pela entrega de vários componentes.
   - Um consumidor de teste instalado a partir do `npm pack` importa o componente de prova e passa na checagem de tipos.
   - Não mexe em `src/index.ts` nem em `components.css`.
@@ -304,28 +314,40 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Modelo:** economico.
 - **Status:** pendente.
 
-### T3 [P] Ajustar o texto fraco do claro e a borda forte do escuro
+### T3 [P] Ajustar o texto fraco do claro e a borda forte do escuro e criar os tokens do Skeleton e do hover
 
-- **O quê:** aplicar os dois tons aprovados pelo usuário e corrigir o texto de uso do `neutral-700`, em um commit só de tokens, com teste primeiro.
+- **O quê:** aplicar os dois tons aprovados, criar os tokens novos do Skeleton (base e brilho) e do hover do botão principal nos dois temas, e corrigir o texto de uso do `neutral-700`, em um commit só de tokens, com teste primeiro.
 - **Valores aprovados pelo usuário:**
   - `text-weak` no claro: de `#4a4643` para `#565250` (7,35:1 sobre `bg-page` claro; 6,79:1 sobre `bg-raised` claro, conferido no cálculo).
   - `border-strong` no escuro: de `#3a3a38` para `#69655f` (3,04:1 sobre `bg-page` escuro).
   - O Badge usa os pares `warning-*` e `danger-*` que já existem (superfície e tinta, nos dois temas), sem token novo.
-- **Onde:** `tokens/tokens.json` (`text-weak` claro, `border-strong` escuro, o texto de uso de cada um e o texto de uso do `neutral-700`, que diz "texto secundario" e ficou desatualizado), teste em `src/tokens/test/` (sobre o JSON ou o `tokens.css` gerado), com uma função de cálculo de contraste se o teste precisar.
+  - Tokens novos (RN-32), nos dois temas, cada um com papel e valor próprios:
+
+    | Token | Claro | Escuro |
+    | --- | --- | --- |
+    | `skeleton-base` | `#eae6df` | `#242422` |
+    | `skeleton-sheen` | `#f3f0ea` | `#302f2c` |
+    | `brand-hover-start` | `#f0c000` | `#d1a700` |
+    | `brand-hover-end` | `#e38800` | `#c67700` |
+
+  - Contraste do texto `#202020` (`brand-ink`) sobre o hover, conferido no cálculo: claro 9,50:1 no topo e 6,04:1 na base; escuro 7,17:1 no topo e 4,69:1 na base.
+- **Onde:** `tokens/tokens.json` (`text-weak` claro, `border-strong` escuro, os quatro tokens novos com texto de uso, o texto de uso dos dois tons alterados e o do `neutral-700`, que diz "texto secundario" e ficou desatualizado), teste em `src/tokens/test/` (sobre o JSON ou o `tokens.css` gerado), com uma função de cálculo de contraste se o teste precisar.
 - **Dev:** o dev livre quando a especificação for aprovada (proposta: Dev B).
 - **Depende de:** a aprovação da especificação pelo usuário. Não mexe em arquivo compartilhado.
 - **Reaproveita:** o arquivo de tokens, a geração do `tokens.css` e o bloco "tokens.json do design system" do teste de tokens.
-- **Atende:** RN-09, RN-10, RN-11, CA-09, CA-10, CA-11.
+- **Atende:** RN-09, RN-10, RN-11, RN-32, CA-09, CA-10, CA-11, CA-57.
 - **Pronto quando:**
   - O teste confere os valores aprovados: o texto fraco do claro tem 4,5:1 ou mais sobre `bg-page` e `bg-raised` claros e contraste menor que o do `text-body`; a borda forte do escuro tem 3:1 ou mais sobre `bg-page` escuro e é diferente da `border-subtle`.
+  - O teste do JSON confere os quatro tokens novos com os valores aprovados, e o teste do `tokens.css` gerado confere que eles aparecem no tema claro, no escuro pelo atributo e no escuro pela preferência do sistema.
+  - O teste de contraste confere `brand-ink` com 4,5:1 ou mais sobre `brand-hover-start` e `brand-hover-end`, nos dois temas.
   - O texto de uso do `neutral-700` deixa de dizer que é o tom do texto secundário. O `text-weak` do claro passa a usar `#565250`, que não está na escala neutra. A redação é conferida com o Designer.
   - Catálogo conferido: nenhum teste de `src/catalog` nem de `src/tokens` depende dos valores antigos. O `#4a4643` do teste do catálogo é um dado de exemplo do `text-body`, que não muda, e os testes sobre o arquivo de tokens real não conferem esses dois valores. Nenhum ajuste de teste do catálogo é previsto. Se algum aparecer, ele é relatado na entrega.
   - O commit só tem tokens e o teste, e vem antes de qualquer commit de componente.
   - Commit: `Feat :sparkles: [#9] Ajusta o texto fraco do tema claro e a borda forte do tema escuro`.
-- **Teste:** unitário (`node:test`). Deve falhar primeiro, com os valores de hoje: "o texto fraco do claro tem contraste menor que o texto corrido" (hoje os dois são iguais) e "a borda forte do escuro tem 3:1 sobre o fundo da página" (hoje 1,54:1). O vermelho vai na entrega.
+- **Teste:** unitário (`node:test`). Deve falhar primeiro, com os valores de hoje: "o texto fraco do claro tem contraste menor que o texto corrido" (hoje os dois são iguais) e "a borda forte do escuro tem 3:1 sobre o fundo da página" (hoje 1,54:1), mais "os tokens do Skeleton e do hover existem nos dois temas com os valores aprovados" (no JSON e no CSS gerado). O vermelho vai na entrega.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente (valores aprovados; aguarda a aprovação da especificação).
+- **Status:** pendente (todos os valores aprovados; começa quando a especificação for aprovada).
 
 ### T4 [P] Portar o Icon
 
@@ -334,10 +356,10 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Dev:** Dev A.
 - **Depende de:** T1, T2, T3.
 - **Reaproveita:** os desenhos do Icon do portfólio (sem os de marca) e o contrato da T2.
-- **Atende:** RN-02, RN-03, RN-04, RN-12, RN-13, RN-14, CA-01, CA-02, CA-03, CA-12, CA-13, CA-14, CA-15.
+- **Atende:** RN-02, RN-03, RN-04, RN-12, RN-13, RN-14, RN-33, CA-58, CA-01, CA-02, CA-03, CA-12, CA-13, CA-14, CA-15.
 - **Pronto quando:**
   - Os testes cobrem: atributos de decorativo, sem foco, cor do texto e traço 2; 16 pixels por padrão; 12 e 20 nos limites; cada um dos 23 nomes desenha algo; só a estrela é preenchida; nome e tamanho inválidos recusados pelo tipo; axe sem violação dentro de um botão com nome.
-  - Exportado em `src/index.ts`. Segue o protocolo de arquivo compartilhado.
+  - Exportado em `src/index.ts`, junto com as linhas `export type` de `IconName` e `IconSize` (RN-33), com teste de tipo que os importa pela entrada pública. Segue o protocolo de arquivo compartilhado.
   - Commit: `Feat :sparkles: [#9] Adiciona o componente Icon`.
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "o ícone é escondido do leitor de tela e não recebe foco".
 - **Gate:** `npm run typecheck`, o teste do Icon, `npm test`. Formatação e lint não se aplicam.
@@ -351,9 +373,9 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Dev:** Dev A.
 - **Depende de:** T4.
 - **Reaproveita:** Icon (`spinner`), `uk-visually-hidden` da T2, o Spinner do portfólio.
-- **Atende:** RN-02, RN-03, RN-04, RN-08, RN-23, CA-01, CA-03, CA-06, CA-07, CA-08, CA-16, CA-17, CA-18.
+- **Atende:** RN-02, RN-03, RN-04, RN-08, RN-23, RN-30, CA-01, CA-03, CA-06, CA-07, CA-08, CA-16, CA-17, CA-18, CA-55.
 - **Pronto quando:**
-  - Os testes cobrem: sem rótulo escondido e com 14 pixels; com rótulo vira status e o texto é lido; rótulo vazio igual a sem rótulo (se a Dúvida P-02 confirmar); 12 e 20 nos limites; axe sem violação nos dois casos.
+  - Os testes cobrem: sem rótulo escondido e com 14 pixels; com rótulo vira status e o texto é lido; rótulo vazio igual a sem rótulo, sem região de status (RN-34); 12 e 20 nos limites; axe sem violação nos dois casos.
   - O teste de estilo confere `uk-spin` em 700ms linear infinito, e `animation: none` na via do sistema e na via do atributo.
   - Exportado em `src/index.ts`. Segue o protocolo de arquivo compartilhado.
   - Commit: `Feat :sparkles: [#9] Adiciona o componente Spinner`.
@@ -371,7 +393,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Reaproveita:** o Chip e os testes do portfólio.
 - **Atende:** RN-02, RN-03, RN-04, RN-21, CA-01, CA-02, CA-03, CA-29.
 - **Pronto quando:**
-  - Os testes cobrem: conteúdo mostrado; mono por padrão e corpo quando pedido; sem foco e sem papel de controle; conteúdo vazio (comportamento da Dúvida P-03); axe sem violação numa lista de chips.
+  - Os testes cobrem: conteúdo mostrado; mono por padrão e corpo quando pedido; sem foco e sem papel de controle; conteúdo vazio renderiza sem defesa (RN-35); axe sem violação numa lista de chips.
   - Exportado em `src/index.ts`. Segue o protocolo de arquivo compartilhado.
   - Commit: `Feat :sparkles: [#9] Adiciona o componente Chip`.
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "usa fonte do corpo quando pedido".
@@ -388,7 +410,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Reaproveita:** o selo de disponibilidade do portfólio e os tokens de superfície e tinta dos três tons.
 - **Atende:** RN-02, RN-03, RN-04, RN-22, CA-01, CA-02, CA-03, CA-30, CA-31.
 - **Pronto quando:**
-  - Os testes cobrem: sucesso por padrão; aviso e perigo com a classe certa; rótulo visível; ponto escondido; tom inválido e falta de rótulo recusados pelo tipo; rótulo vazio (Dúvida P-03); axe sem violação nos três tons.
+  - Os testes cobrem: sucesso por padrão; aviso e perigo com a classe certa; rótulo visível; ponto escondido; tom inválido e falta de rótulo recusados pelo tipo; rótulo vazio renderiza sem defesa (RN-35); axe sem violação nos três tons.
   - Exportado em `src/index.ts`. Segue o protocolo de arquivo compartilhado.
   - Commit: `Feat :sparkles: [#9] Adiciona o componente Badge com os tons de sucesso, aviso e perigo`.
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "usa o tom de aviso quando pedido".
@@ -403,11 +425,11 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Dev:** Dev B.
 - **Depende de:** T1, T2, T3.
 - **Reaproveita:** `uk-visually-hidden` da T2 e o Skeleton do portfólio, trocando o texto traduzido pelo texto recebido.
-- **Atende:** RN-02, RN-03, RN-04, RN-08, RN-24, RN-25, CA-01, CA-03, CA-06, CA-07, CA-08, CA-32, CA-33, CA-34.
+- **Atende:** RN-02, RN-03, RN-04, RN-08, RN-24, RN-25, RN-30, RN-32, CA-01, CA-03, CA-06, CA-07, CA-08, CA-32, CA-33, CA-34, CA-55, CA-57.
 - **Pronto quando:**
-  - Os testes cobrem: linha e largura total por padrão; cada forma e largura; escondido do leitor de tela; sem região de status sem aviso; com aviso, região de status com o texto; aviso vazio sem região (Dúvida P-02); axe sem violação com e sem aviso.
+  - Os testes cobrem: linha e largura total por padrão; cada forma e largura; escondido do leitor de tela; sem região de status sem aviso; com aviso, região de status com o texto; aviso vazio sem região (RN-34); axe sem violação com e sem aviso.
   - O teste de estilo confere `uk-shimmer` em ciclos de 1,4s, e `animation: none` nas duas vias.
-  - As cores seguem a resposta da Dúvida U-03.
+  - A base e o brilho usam os tokens novos da T3 (RN-32).
   - Exportado em `src/index.ts`. Segue o protocolo de arquivo compartilhado.
   - Commit: `Feat :sparkles: [#9] Adiciona o componente Skeleton`.
 - **Teste:** unitário (Vitest) e `node:test` do estilo. Devem falhar primeiro: "anuncia o texto de aviso numa região de status" e "o brilho para com movimento reduzido marcado pela página".
@@ -420,12 +442,13 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **O quê:** criar o Button com variações, tamanhos, largura total, ícone, carregando e repasse de atributos.
 - **Onde:** `src/components/Button.tsx`, `src/components/test/Button.test.tsx`, `src/styles/components.css` (bloco do Button), `src/index.ts`.
 - **Dev:** Dev A.
-- **Depende de:** T1, T5.
+- **Depende de:** T1, T3, T5.
 - **Reaproveita:** Icon, Spinner e o Button do portfólio.
-- **Atende:** RN-02, RN-03, RN-04, RN-15, RN-16, RN-17, RN-18, CA-01, CA-02, CA-03, CA-19 a CA-25, CA-52, CA-54.
+- **Atende:** RN-02, RN-03, RN-04, RN-15, RN-16, RN-17, RN-18, RN-31, RN-32, CA-56, CA-57, CA-01, CA-02, CA-03, CA-19 a CA-25, CA-52, CA-54.
 - **Pronto quando:**
   - Os testes cobrem: padrões (principal, médio, tipo "botão"); cada variação, tamanho e largura total; classe extra mantida; ícone no início e no fim e fora do nome; carregando com indicador na posição do ícone, ocupado, indisponível, focável e sem chamar a ação; desabilitado sem chamar a ação; tipo "enviar", referência e atributos repassados; falta de texto recusada pelo tipo; texto vazio acusado pelo axe; axe sem violação em cada variação e carregando.
-  - O estilo tem altura mínima de toque, contorno de foco próprio e, se a Dúvida U-02 confirmar, sem encolher nem transição com movimento reduzido.
+  - O estilo tem altura mínima de toque e contorno de foco próprio. O hover do principal é o degradê de 180 graus de `--brand-hover-start` para `--brand-hover-end`, sem `filter`, com ícone, indicador e texto em `--brand-ink`. Um teste de estilo (`node:test`) confere isso.
+  - Teste de estilo (`node:test`, proposta: `buttonMotion.test.ts`) confere que, nas duas vias de movimento reduzido, o Button fica sem transição e sem encolher ao clicar (RN-31).
   - Exportado em `src/index.ts`. Segue o protocolo de arquivo compartilhado.
   - Commit: `Feat :sparkles: [#9] Adiciona o componente Button`.
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "carregando, o clique não chama a ação".
@@ -438,10 +461,11 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **O quê:** criar o IconButton com rótulo obrigatório como nome acessível e repasse de atributos.
 - **Onde:** `src/components/IconButton.tsx`, `src/components/test/IconButton.test.tsx`, `src/styles/components.css` (bloco do IconButton), `src/index.ts`.
 - **Dev:** Dev A.
-- **Depende de:** T1, T4.
+- **Depende de:** T1, T3, T4.
 - **Reaproveita:** Icon e o IconButton do portfólio.
-- **Atende:** RN-02, RN-03, RN-04, RN-19, RN-20, CA-01, CA-02, CA-03, CA-26, CA-27, CA-28, CA-52, CA-54.
+- **Atende:** RN-02, RN-03, RN-04, RN-19, RN-20, RN-31, CA-56, CA-01, CA-02, CA-03, CA-26, CA-27, CA-28, CA-52, CA-54.
 - **Pronto quando:**
+  - Teste de estilo (`node:test`, proposta: `iconButtonMotion.test.ts`) confere que, nas duas vias de movimento reduzido, o IconButton fica sem transição e sem encolher ao clicar (RN-31).
   - Os testes cobrem: nome acessível igual ao rótulo; tipo "botão"; ícone de 20 pixels escondido; falta de rótulo e conteúdo interno recusados pelo tipo; referência, classe extra, pressionado, expandido, controla, clique e desabilitado repassados; desabilitado sem chamar a ação; rótulo vazio acusado pelo axe; axe sem violação no uso correto.
   - Exportado em `src/index.ts`. Segue o protocolo de arquivo compartilhado.
   - Commit: `Feat :sparkles: [#9] Adiciona o componente IconButton`.
@@ -455,11 +479,11 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **O quê:** criar o TextField com rótulo, dica, erro, várias linhas, obrigatório, reserva de espaço, repasse dos atributos de campo e a opção de focar no erro.
 - **Onde:** `src/components/TextField.tsx`, o efeito do foco em arquivo próprio (proposta: `src/components/textField/useFocusOnError.ts`), `src/components/test/TextField.test.tsx`, `src/styles/components.css` (bloco do TextField), `src/index.ts`.
 - **Dev:** Dev B.
-- **Depende de:** T1, T4.
+- **Depende de:** T1, T3, T4.
 - **Reaproveita:** Icon (`alert`), o TextField e os testes do portfólio. O efeito de foco do portfólio não serve como está: ele foca a cada troca de erro.
-- **Atende:** RN-02, RN-03, RN-04, RN-26 a RN-29, CA-01, CA-02, CA-03, CA-35 a CA-51, CA-52, CA-54.
+- **Atende:** RN-02, RN-03, RN-04, RN-26 a RN-29, RN-34, CA-59, CA-01, CA-02, CA-03, CA-35 a CA-51, CA-52, CA-54.
 - **Pronto quando:**
-  - Os testes cobrem cada critério de CA-35 a CA-51, incluindo erro vazio, mesmo erro em nova renderização e as transições da Dúvida P-01.
+  - Os testes cobrem cada critério de CA-35 a CA-51, incluindo erro vazio, dica vazia (CA-59), mesmo erro em nova renderização e os casos sem foco do CA-51.
   - O nome acessível com obrigatório é só o rótulo (asterisco desenhado pelo estilo, fora do nome).
   - O estilo usa `border-control` na borda, texto de 16 pixels, altura mínima de toque e contorno de foco próprio.
   - axe sem violação com dica, com erro, obrigatório e de várias linhas.
@@ -480,7 +504,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Atende:** RN-04, CA-04, CA-05.
 - **Pronto quando:**
   - A biblioteca gerada exporta exatamente os 8 nomes, e nada do apoio a testes.
-  - O consumidor usa os 8 componentes e passa na checagem de tipos.
+  - O consumidor usa os 8 componentes e os tipos `IconName` e `IconSize`, e passa na checagem de tipos.
   - Os `.d.ts` não têm `#src/` nem `.ts`, e o React continua fora da biblioteca.
   - Commit: `Test :test_tube: [#9] Confere os 8 componentes no pacote gerado`.
 - **Teste:** integração (`node:test`). Deve falhar primeiro: "a biblioteca exporta os 8 componentes", antes de ajustar a lista esperada.
@@ -509,16 +533,17 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 ### T14 Atualizar a wiki com os componentes do kit
 
 - **O quê:** atualizar as páginas dos 8 componentes e o roadmap com o que foi implementado.
-- **Onde:** repositório da wiki: páginas `Componente-*.md` (a do selo de disponibilidade vira a do Badge), `Componentes.md`, `Roadmap-do-pacote-npm.md`, `Pontos-a-revisar.md`, as páginas com tabelas de cor (como `Fundamentos-Cor.md`) e `_Sidebar.md`.
+- **Onde:** repositório da wiki: páginas `Componente-*.md` (inclusive `Componente-Skeleton.md` e `Componente-Button.md`) (a do selo de disponibilidade vira a do Badge), `Componentes.md`, `Roadmap-do-pacote-npm.md`, `Pontos-a-revisar.md`, as páginas com tabelas de cor (como `Fundamentos-Cor.md`) e `_Sidebar.md`.
 - **Dev:** dev-doc.
 - **Depende de:** T12 e o aviso da orchestrator.
 - **Reaproveita:** as páginas atuais.
 - **Atende:** RN-06, RN-09, RN-10.
 - **Pronto quando:**
   - Cada página traz as propriedades, os padrões e as regras de acessibilidade como implementados, com as classes `uk-`.
+  - O Button descreve o hover do principal como o degradê dos tokens de hover, e não mais como brilho de 0,94 e 0,82. O Skeleton cita os tokens `skeleton-base` e `skeleton-sheen`.
   - Icon lista os 23 nomes. Badge traz os três tons. Skeleton traz o texto de aviso por propriedade. TextField traz a opção de focar no erro e retira "O que esta versão não tem".
   - As tabelas de cor da wiki trazem os valores novos de `text-weak` (claro) e `border-strong` (escuro), e os itens 1, 2 e 11 de `Pontos-a-revisar.md` são atualizados.
-  - O roadmap registra o Badge com tons, o movimento reduzido pelo atributo e pela preferência do sistema, e marca os componentes como portados.
+  - O roadmap registra o Badge com tons, o atributo de movimento como contrato do kit (com a preferência do sistema quando não há atributo), os tokens novos do Skeleton e do hover, os tipos públicos de ícone, e marca os componentes como portados. "Movimento nos tokens" segue aberta.
   - Commit local, sem push: `Docs :bulb: [#9] Documenta os 8 componentes do kit`.
 - **Teste:** nenhum.
 - **Gate:** releitura das páginas e conferência dos links.
@@ -529,16 +554,24 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 
 ### Para o usuário
 
-- **U-01 Atributo de movimento como contrato do kit.** Proposta: o kit adota o atributo de movimento na raiz, como faz com o tema. "reduced" para tudo. Qualquer valor no atributo (por exemplo "full") faz o kit ignorar a preferência do sistema, como o portfólio faz hoje. Confirma?
-- **U-02 Outros movimentos com movimento reduzido.** O portfólio também tira o encolher ao clicar e as transições de cor de Button e IconButton. O kit faz o mesmo, pelas mesmas duas vias?
-- **U-03 Valores de estilo que o kit não tem nos tokens.** Proposta: os que não mudam por tema ficam fixos no estilo (tabela do Desenho), sem antecipar a decisão "Movimento nos tokens". Os que mudam por tema (cores do Skeleton e escurecimento do hover do botão principal) entram como tokens novos no commit de tokens da T3, com valores propostos pelo Designer. A alternativa é usar só tokens existentes (por exemplo, `bg-placeholder` e `bg-raised` no Skeleton), mas no escuro isso inverte base e brilho. Qual caminho?
-- **U-04 Tokens antes de todos os componentes?** Lida ao pé da letra, a decisão e faz a Fase 2 inteira esperar os valores do Designer. Pode valer só para os componentes que usam os dois tons (Button secundário e TextField), liberando Icon, Spinner, Chip, Badge e Skeleton antes?
-- **U-05 Tipos públicos.** Quem usa o Button precisa do tipo dos nomes de ícone. Proposta: não exportar tipos agora (quem precisar usa os tipos das propriedades do próprio componente). Ou exportar os tipos de nome e de tamanho de ícone em linhas extras da entrada pública?
-- **U-06 Uma worktree por dev?** A decisão d fala em rebase, que só funciona com uma worktree por dev. Com a mesma worktree, vale o protocolo de arquivo compartilhado do plano. Mantém a mesma worktree?
-- **U-07 Sugestão adiada da #8.** Foi adiada "para o primeiro componente" e entrou na T1. Confirma que entra nesta issue?
+Nenhuma em aberto.
+
+Respondidas pelo usuário:
+
+- **U-01:** sim. O atributo de movimento é contrato do kit, no modelo do atributo de tema. Ver RN-30.
+- **U-02:** sim. Button e IconButton perdem o encolher e as transições com movimento reduzido. Ver RN-31.
+- **U-03:** sim. São quatro tokens novos, nos dois temas: `skeleton-base`, `skeleton-sheen`, `brand-hover-start` e `brand-hover-end`, com os valores aprovados na T3. Os demais valores sem token ficam fixos no estilo. Ver RN-32 e T3.
+- **U-04:** não se aplica mais. Todos os valores de tokens estão aprovados. A Fase 2 inteira espera só a aprovação da especificação e o commit de tokens (T3).
+- **U-08 (levantada nesta revisão):** resolvida com a aprovação de todos os valores. O commit único de tokens vem antes dos componentes, como manda a decisão e.
+- **U-05:** sim. A entrada pública exporta os tipos `IconName` e `IconSize`. Ver RN-33.
+- **U-06:** mesma worktree para os dois devs, com o protocolo de arquivo compartilhado. O rebase é só o da T13.
+- **U-07:** sim. A sugestão adiada da #8 entra na T1.
+- **Diretivas de compilador:** até o claude-kit esclarecer, `@ts-expect-error` conta como comentário proibido. Os testes de tipo usam `expectTypeOf`.
 
 ### Para o product-owner
 
-- **P-01 Foco no erro, casos fora da regra.** O portfólio foca também quando o erro troca de texto, quando o campo já nasce com erro e quando a opção é ligada com erro presente. Proposta, pela regra recebida: nenhum desses casos move o foco, só a passagem de vazio para preenchido (CA-51). Confirma?
-- **P-02 Texto vazio nas propriedades opcionais.** Proposta: rótulo do Spinner, aviso do Skeleton e dica do TextField vazios contam como ausentes, como o erro vazio. Confirma?
-- **P-03 Texto vazio nas propriedades obrigatórias.** Proposta: Button, IconButton, Badge e Chip não se defendem de texto vazio. Os testes registram o resultado, e no Button e no IconButton a verificação de acessibilidade acusa botão sem nome. Confirma, ou o componente deve deixar de renderizar?
+Nenhuma em aberto. Respondidas:
+
+- **P-01:** o foco vai ao campo só quando o erro passa de vazio para preenchido. Não vai quando o campo nasce com erro nem quando o texto do erro muda. Resposta confirmada pelo usuário. Ver RN-29 e CA-51.
+- **P-02:** texto vazio conta como ausente no rótulo do Spinner, no aviso do Skeleton e na dica do TextField. É uma divergência intencional do portfólio, coberta por teste. Ver RN-34.
+- **P-03:** Button, IconButton, Badge e Chip não se defendem de texto obrigatório vazio. Ver RN-35.
