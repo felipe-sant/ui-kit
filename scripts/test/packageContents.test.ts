@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { readdirSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 
@@ -28,5 +28,15 @@ describe("conteúdo do pacote", () => {
         const expected = ["LICENSE", "package.json", "dist/tokens.css", ...listFontFiles()].sort()
 
         assert.deepStrictEqual(listPackedFiles(), expected)
+    })
+
+    it("fica marcado como privado, com nome, licença e versão mínima do Node definidos", () => {
+        const manifest = JSON.parse(readFileSync(join(repositoryRoot, "package.json"), "utf8"))
+
+        assert.equal(manifest.private, true)
+        assert.equal(manifest.name, "@felipe-sant/ui-kit")
+        assert.equal(manifest.version, "1.0.0")
+        assert.equal(manifest.license, "MIT")
+        assert.equal(manifest.engines.node, "^22.22.2 || >=24.15.0")
     })
 })
