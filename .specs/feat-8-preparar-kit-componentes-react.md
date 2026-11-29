@@ -30,13 +30,13 @@ Nenhum componente real é portado aqui. Um componente de exemplo, usado só nos 
 ## Critérios de aceite
 
 - **CA-01** QUANDO alguém olha as dependências declaradas do pacote ENTÃO o sistema DEVE exigir `react` e `react-dom` na faixa 19 como dependência de quem instala, e não como dependência própria do pacote. Cobre RN-01.
-- **CA-02** QUANDO o build gera a biblioteca a partir de um código que usa React ENTÃO o resultado DEVE continuar importando o React de fora (incluindo a parte que transforma JSX), sem copiar o React para dentro. Cobre RN-01.
+- **CA-02** QUANDO o build gera a biblioteca a partir de um código que usa React ENTÃO o React DEVE continuar vindo do projeto que instala o pacote, sem ser copiado para dentro do que o pacote entrega. Cobre RN-01.
 - **CA-03** QUANDO o comando de build roda ENTÃO o sistema DEVE gerar, na pasta de saída, a biblioteca em formato ESM, os arquivos de tipos, o `tokens.css` e o `components.css`. Cobre RN-02 e RN-03.
 - **CA-04** QUANDO o build termina ENTÃO a biblioteca gerada DEVE estar só em formato ESM, sem versão CommonJS. Cobre RN-02.
-- **CA-05** QUANDO um projeto consumidor de teste importa o pacote a partir do que o build gerou ENTÃO a checagem de tipos desse consumidor DEVE passar, e os tipos gerados não podem apontar para arquivos de código-fonte nem para apelidos internos do repositório. Cobre RN-02.
+- **CA-05** QUANDO um projeto consumidor de teste importa o pacote a partir do que o build gerou ENTÃO a checagem de tipos desse consumidor DEVE passar, sem depender de nada que fica fora do pacote entregue. Cobre RN-02.
 - **CA-06** QUANDO um consumidor quer os estilos ENTÃO ele DEVE conseguir importar `tokens.css` e `components.css` separadamente, pelos caminhos públicos do pacote. Cobre RN-03.
 - **CA-07** QUANDO o arquivo de estilos entregue tem alguma classe sem o prefixo `uk-` ENTÃO a verificação automática DEVE falhar e dizer qual classe está errada. Cobre RN-04.
-- **CA-08** QUANDO a verificação de prefixo lê um CSS com valores como `.5rem`, endereços de arquivo (por exemplo, fontes) ou números decimais ENTÃO ela NÃO DEVE acusar esses valores como classe. Cobre RN-04.
+- **CA-08** QUANDO a verificação de prefixo lê um arquivo de estilo que tem valores de tamanho e endereços de fonte dentro das regras ENTÃO ela NÃO DEVE confundir esses valores com classes. Cobre RN-04.
 - **CA-09** QUANDO a verificação de prefixo roda sobre os arquivos de estilo que o build entrega ENTÃO ela DEVE passar. Cobre RN-04 e RN-05.
 - **CA-10** QUANDO o componente de exemplo é renderizado com um botão que tem nome ENTÃO o teste de acessibilidade DEVE passar sem violações. Cobre RN-06.
 - **CA-11** QUANDO o componente de exemplo é renderizado com um botão sem nome ENTÃO o teste de acessibilidade DEVE acusar a violação (prova de que a verificação funciona). Cobre RN-06.
@@ -156,7 +156,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
   - `npm view` confirma, para cada pacote, versão recente e nenhum aviso de obsoleto: `vite`, `vitest`, `@testing-library/react`, `@testing-library/dom`, `react`, `react-dom`, `@types/react`, `@types/react-dom`.
   - `@vitejs/plugin-react` só entra se um arquivo `.tsx` de prova não compilar com o Vite sem ele. A evidência fica no relatório.
   - O `npm install` termina sem aviso de par não atendido, e o `npm audit` mostra 0 vulnerabilidades.
-  - Uma prova descartável confirma que o `tsc` 7 gera `.d.ts` a partir de `.ts`/`.tsx` com `emitDeclarationOnly` e `rewriteRelativeImportExtensions`. A prova não é commitada.
+  - Uma prova descartável confirma que o `tsc` 7 gera `.d.ts` a partir de `.ts`/`.tsx` com `noEmit: false`, `emitDeclarationOnly` e `rewriteRelativeImportExtensions`. A entrada da prova reexporta um arquivo vizinho importado como `./x.ts`, e o `.d.ts` gerado precisa apontar para `./x.js`. Se o `tsc` 7 não reescrever a extensão nos tipos, parar e relatar à orchestrator. A prova não é commitada.
   - O tamanho do `node_modules` antes e depois e o resultado de cada pacote vão no relatório para a orchestrator, que pede o registro nesta especificação.
   - `peerDependencies` com `react` e `react-dom` em `^19`. Os dois também nas `devDependencies`. Nada em `dependencies`.
   - Se algum pacote tiver problema grave, parar antes de instalar e pedir a decisão do dono.
@@ -169,7 +169,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 ### T2 Separar as duas suítes e criar o componente de exemplo
 
 - **O quê:** fixar a convenção dos dois executores, configurar o Vitest com jsdom e criar o componente de exemplo, só de teste, com um primeiro teste de renderização.
-- **Onde:** `package.json` (`scripts`: `test`, `test:node`, `test:components`), configuração do Vitest (em `vitest.config.ts` ou no `vite.config.ts`, à escolha do dev, desde que a T5 não precise mexer no mesmo bloco), `tsconfig.json` (`jsx: "react-jsx"`, `include` com os arquivos de configuração), componente de exemplo (proposta: `src/testing/ExampleButton.tsx`) e o teste dele em `.test.tsx`.
+- **Onde:** `package.json` (`scripts`: `test`, `test:node`, `test:components`), `vitest.config.ts` próprio (o Vitest o prefere ao `vite.config.ts`, que é só da T5), `tsconfig.json` (`jsx: "react-jsx"`, `include` com os arquivos de configuração), componente de exemplo (proposta: `src/testing/ExampleButton.tsx`) e o teste dele em `.test.tsx`.
 - **Dev:** dev-frontend.
 - **Depende de:** T1.
 - **Reaproveita:** o padrão de nomes de teste em português e a pasta `test/` ao lado do código.
@@ -232,7 +232,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 ### T5 [P] Gerar a biblioteca e os tipos com o comando de build
 
 - **O quê:** configurar o Vite em modo biblioteca, a geração de tipos pelo `tsc` e o comando `npm run build`, que gera tokens, biblioteca e tipos sem apagar a pasta de saída.
-- **Onde:** `vite.config.ts` (bloco de build), `tsconfig.build.json`, `src/index.ts`, script de build em `scripts/` e o teste dele em `scripts/test/`, e `package.json` (só o script `build`).
+- **Onde:** `vite.config.ts`, `tsconfig.build.json` (com `noEmit: false`, porque o principal tem `noEmit: true`), `src/index.ts`, script de build em `scripts/` e o teste dele em `scripts/test/`, e `package.json` (só o script `build`).
 - **Dev:** dev-frontend.
 - **Depende de:** T2.
 - **Reaproveita:** o `buildTokensCss` e o padrão dos comandos atuais (pasta de saída opcional por argumento, teste em pasta temporária).
@@ -293,7 +293,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 
 - **O quê:** mover para "Decisões tomadas" as decisões desta issue e atualizar o "Estado atual".
 - **Onde:** repositório da wiki, `Roadmap-do-pacote-npm.md`.
-- **Dev:** dev-frontend.
+- **Dev:** dev-doc.
 - **Depende de:** T6 e o aviso da orchestrator.
 - **Reaproveita:** a tabela de decisões existente.
 - **Atende:** RN-06, RN-11, CA-18.
@@ -311,7 +311,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 
 - **O quê:** atualizar comandos, estrutura, testes, a regra de TypeScript sem compilar e a tabela de dependências.
 - **Onde:** repositório da wiki, `Desenvolvimento.md`.
-- **Dev:** dev-frontend.
+- **Dev:** dev-doc.
 - **Depende de:** T6 e o aviso da orchestrator.
 - **Reaproveita:** as seções existentes.
 - **Atende:** RN-06, RN-07, RN-11, CA-18.
