@@ -1,3 +1,4 @@
+export { default as Badge } from "./components/Badge.tsx"
 export { default as Button } from "./components/Button.tsx"
 export { default as Chip } from "./components/Chip.tsx"
 export { default as Icon } from "./components/Icon.tsx"

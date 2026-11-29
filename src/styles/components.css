@@ -65,6 +65,37 @@
     font-family: var(--font-body);
 }
 
+.uk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius);
+    background-color: var(--success-surface);
+    color: var(--success-ink);
+    font-size: var(--font-size-body-sm);
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.uk-badge--warning {
+    background-color: var(--warning-surface);
+    color: var(--warning-ink);
+}
+
+.uk-badge--danger {
+    background-color: var(--danger-surface);
+    color: var(--danger-ink);
+}
+
+.uk-badge__dot {
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
 .uk-button {
     display: inline-flex;
     align-items: center;
