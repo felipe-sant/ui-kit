@@ -106,6 +106,14 @@ O `catalog/` só existe se o comando de catálogo foi rodado antes, e o build n�
 - O jsdom não calcula layout: o axe não confere contraste nem tamanho de alvo nele. Isso fica registrado na wiki como limitação.
 - Com a entrada pública vazia, o build sozinho não prova que o React fica de fora. Por isso o teste de build também compila o componente de exemplo, com a mesma configuração, em uma pasta temporária.
 
+### Divergências da implementação
+
+Relatadas pelo Dev Front na entrega da T5 e da T6:
+
+- Não foi criado `vite.config.ts`. O Vite roda com a configuração em código de `createLibraryConfig`, com `configFile: false`. O `vitest.config.ts` serve só ao Vitest.
+- A reescrita das extensões ficou em `src/build/rewriteDeclarationExtensions.ts`, com teste, em vez do nome proposto na T5.
+- A entrada vazia gera um `index.js` de 0 bytes, sem aviso do build.
+
 ### Conferência de dependências novas (prévia, a confirmar na T1)
 
 Consulta ao registro do npm em 2026-11-29. Node do projeto: 22.23.5. `npm audit` atual: 0 vulnerabilidades.
@@ -168,7 +176,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** nenhum novo. A suíte atual continua com 59 passando.
 - **Gate:** `npm run typecheck`, `npm test`, `npm audit`. Formatação e lint não se aplicam (o projeto não tem).
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 439182a). React `^19` em `peerDependencies` e `devDependencies`; vite 8.4.0, vitest 5.1.2, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, react e react-dom 19.3.1, tipos do React 19; `npm audit` com 0 vulnerabilidades; `node_modules` de 61 para 149 MB; a prova mostrou que o `tsc` 7.0.2 não reescreve a extensão nos `.d.ts` (ver RN-15); typecheck ok e 59 testes passando.
 
 ### T2 Separar as duas suítes e criar o componente de exemplo
 
@@ -189,7 +197,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** unitário (Vitest). O teste de renderização deve falhar primeiro, com o componente ainda inexistente.
 - **Gate:** `npm run typecheck`, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit a5a9c11). `npm test` roda `test:node` e `test:components` com `&&`; `vitest.config.ts` e `ExampleButton`; vermelho inicial "Failed to resolve import ../ExampleButton.tsx"; quebra proposital em cada suíte faz o `npm test` falhar.
 
 ### T3 [P] Verificar a acessibilidade de componentes com o axe
 
@@ -208,7 +216,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** unitário (Vitest). O teste do botão sem nome deve falhar primeiro, antes de existir a função que roda o axe.
 - **Gate:** `npm run typecheck`, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 73df660). `runAxe` e dois testes: botão com nome passa, botão sem nome acusa `button-name`; vermelho inicial "Failed to resolve import ../runAxe.ts".
 
 ### T4 [P] Criar o CSS base dos componentes e a verificação de prefixo
 
@@ -231,7 +239,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** unitário (`node:test`). O teste que acusa uma classe sem prefixo deve falhar primeiro.
 - **Gate:** `npm run typecheck`, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 6f0befd). `components.css` só com `box-sizing` nas classes `uk-`; `findUnprefixedClasses` com 10 testes; mutação com `.bad` no CSS faz o teste falhar.
 
 ### T5 [P] Gerar a biblioteca e os tipos com o comando de build
 
@@ -256,7 +264,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** integração (`node:test`, rodando o comando de verdade). O teste que confere os arquivos gerados deve falhar primeiro. Mais um unitário (`node:test`) da reescrita, que deve falhar primeiro com `./x.ts` ainda sem reescrita.
 - **Gate:** `npm run typecheck`, o teste do build, o teste da reescrita, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit c510473). `scripts/build.ts` gera tokens, biblioteca ESM pelo Vite com `emptyOutDir: false`, tipos pelo `tsc` e reescreve `.ts` para `.js` nos `.d.ts`; `src/index.ts` com `export {}`; `tsconfig.build.json`; mutação com a lista de externos vazia faz falhar o teste de React fora do pacote. Divergências registradas no Desenho.
 
 ### T6 Entregar o components.css e expor os caminhos públicos
 
@@ -277,7 +285,7 @@ Linha de base: `npm test` com 59 testes passando, 0 falhas.
 - **Teste:** integração (`node:test`). O teste "o build entrega o components.css" deve falhar primeiro.
 - **Gate:** `npm run typecheck`, o teste do build, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 87300dc). O build copia o `components.css`; `main`, `types` e `exports` apontam para `./dist/...`; o consumidor de teste confere os CSS e os tipos; vermelho inicial com 5 testes. Gate de fase: build, `npm test` (83 `node:test` e 4 Vitest) e typecheck passando.
 
 ### T7 Incluir as saídas novas na lista de arquivos do pacote
 
