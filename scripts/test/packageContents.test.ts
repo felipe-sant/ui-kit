@@ -5,11 +5,12 @@ import { join } from "node:path"
 import { describe, it } from "node:test"
 
 const repositoryRoot = join(import.meta.dirname, "..", "..")
+const filesIgnoredByNpm = [".DS_Store"]
 
 function listFontFiles(): string[] {
     return readdirSync(join(repositoryRoot, "fonts"), { recursive: true, withFileTypes: true })
-        .filter((entry) => entry.isFile())
-        .map((entry) => `${join(entry.parentPath, entry.name).slice(repositoryRoot.length + 1)}`)
+        .filter((entry) => entry.isFile() && !filesIgnoredByNpm.includes(entry.name))
+        .map((entry) => join(entry.parentPath, entry.name).slice(repositoryRoot.length + 1))
 }
 
 function listPackedFiles(): string[] {
@@ -30,13 +31,25 @@ describe("conteúdo do pacote", () => {
         assert.deepStrictEqual(listPackedFiles(), expected)
     })
 
-    it("fica marcado como privado, com nome, licença e versão mínima do Node definidos", () => {
-        const manifest = JSON.parse(readFileSync(join(repositoryRoot, "package.json"), "utf8"))
+    const manifest = JSON.parse(readFileSync(join(repositoryRoot, "package.json"), "utf8"))
 
+    it("fica marcado como privado", () => {
         assert.equal(manifest.private, true)
+    })
+
+    it("usa o nome do pacote com escopo", () => {
         assert.equal(manifest.name, "@felipe-sant/ui-kit")
+    })
+
+    it("mantém a versão atual", () => {
         assert.equal(manifest.version, "1.0.0")
+    })
+
+    it("declara a licença MIT", () => {
         assert.equal(manifest.license, "MIT")
+    })
+
+    it("declara a versão mínima do Node do desenvolvimento", () => {
         assert.equal(manifest.engines.node, "^22.22.2 || >=24.15.0")
     })
 })
