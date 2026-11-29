@@ -1,0 +1,28 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import { describe, it } from "node:test"
+
+const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf8")
+
+describe("movimento do Spinner no components.css", () => {
+    it("gira uma volta a cada 700 ms em ritmo constante e sem fim", () => {
+        assert.match(css, /@keyframes uk-spin\s*\{[^}]*\{[^}]*rotate\(360deg\)/)
+        assert.match(css, /\.uk-spinner__arc\s*\{[^}]*animation:\s*uk-spin 700ms linear infinite/)
+    })
+
+    it("para o giro quando o sistema pede menos movimento e a página não escolheu outro modo", () => {
+        assert.match(
+            css,
+            /@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*:root:not\(\[data-motion\]\) \.uk-spinner__arc\s*\{\s*animation:\s*none/
+        )
+    })
+
+    it("para o giro quando a página marca o movimento reduzido", () => {
+        assert.match(css, /:root\[data-motion="reduced"\] \.uk-spinner__arc\s*\{\s*animation:\s*none/)
+    })
+
+    it("não para o giro fora das duas vias, para o modo escolhido pela página valer sobre o sistema", () => {
+        assert.doesNotMatch(css, /(^|\n)\s*\.uk-spinner__arc\s*\{[^}]*animation:\s*none/)
+    })
+})

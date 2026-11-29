@@ -20,3 +20,30 @@
     flex-shrink: 0;
     vertical-align: middle;
 }
+
+@keyframes uk-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.uk-spinner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.uk-spinner__arc {
+    display: inline-flex;
+    animation: uk-spin 700ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) .uk-spinner__arc {
+        animation: none;
+    }
+}
+
+:root[data-motion="reduced"] .uk-spinner__arc {
+    animation: none;
+}
