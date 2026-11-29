@@ -1,6 +1,6 @@
 # Preparar o kit para entregar componentes React
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/8-preparar-kit-componentes-react
@@ -181,7 +181,12 @@ Suíte depois desse bloqueio: 99 testes `node:test` e 4 Vitest passando. O revie
 - Achado: voltar o build a chamar o Vite direto, sem passar por `buildLibrary`, não fazia nenhum teste falhar.
 - `863c250`, Refactor: o corpo do build passa para `src/build/buildPackage.ts`, e `scripts/build.ts` só chama essa função. O teste `buildPackage.test.ts` gera o `ExampleButton` a partir de outra pasta.
 - Vermelho provado: com `buildPackage` chamando o Vite direto, sem `buildLibrary`, falhou "não deixa caminho absoluto...".
-- A reconferência desse commit pelo reviewer-2 está em andamento.
+- O reviewer-2 reconferiu `863c250` e manteve a aprovação, sem achado em aberto.
+
+### Sugestão adiada
+
+- O parâmetro `entry` do `buildPackage` só vale para o JavaScript. Os tipos continuam vindo do `tsconfig.build.json`, que está fixo em `src/index.ts`.
+- Adiada por decisão do usuário para o primeiro componente.
 
 Suíte final: 101 testes `node:test` e 4 Vitest passando, typecheck ok.
 
