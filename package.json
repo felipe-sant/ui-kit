@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "",
-  "main": "index.js",
+  "main": "./dist/index.js",
   "files": [
     "dist/tokens.css",
     "fonts/"
@@ -55,5 +55,14 @@
   "peerDependencies": {
     "react": "^19",
     "react-dom": "^19"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./components.css": "./dist/components.css"
   }
 }
