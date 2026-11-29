@@ -192,3 +192,100 @@ describe("tokens.json do design system", () => {
         assert.deepEqual(Object.keys(tokens.type.families).sort(), ["body", "heading", "mono"])
     })
 })
+
+const findColorToken = (name: string) => {
+    const token = designSystemTokens.color.tokens.find((candidate) => candidate.name === name)
+    assert.ok(token, `falta o token ${name}`)
+    return token
+}
+
+const luminanceOf = (hex: string): number => {
+    const channels = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255)
+    const [red, green, blue] = channels.map((channel) =>
+        channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    ) as [number, number, number]
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+const contrastBetween = (first: string, second: string): number => {
+    const [lighter, darker] = [luminanceOf(first), luminanceOf(second)].sort((a, b) => b - a) as [number, number]
+    return (lighter + 0.05) / (darker + 0.05)
+}
+
+const MINIMUM_TEXT_CONTRAST = 4.5
+const MINIMUM_CONTROL_CONTRAST = 3
+
+describe("tons de texto fraco e borda forte", () => {
+    it("o texto fraco do claro passa 4,5:1 sobre o fundo da página e sobre a superfície elevada", () => {
+        const weak = findColorToken("text-weak").value.light
+
+        assert.ok(contrastBetween(weak, findColorToken("bg-page").value.light) >= MINIMUM_TEXT_CONTRAST)
+        assert.ok(contrastBetween(weak, findColorToken("bg-raised").value.light) >= MINIMUM_TEXT_CONTRAST)
+    })
+
+    it("o texto fraco do claro é mais fraco que o texto corrido", () => {
+        const page = findColorToken("bg-page").value.light
+        const weak = contrastBetween(findColorToken("text-weak").value.light, page)
+        const body = contrastBetween(findColorToken("text-body").value.light, page)
+
+        assert.ok(weak < body)
+    })
+
+    it("o texto fraco do claro usa o tom aprovado", () => {
+        assert.equal(findColorToken("text-weak").value.light, "#565250")
+    })
+
+    it("a borda forte do escuro passa 3:1 sobre o fundo da página", () => {
+        const strong = findColorToken("border-strong").value.dark
+
+        assert.ok(contrastBetween(strong, findColorToken("bg-page").value.dark) >= MINIMUM_CONTROL_CONTRAST)
+    })
+
+    it("a borda forte do escuro é diferente da borda suave", () => {
+        assert.notEqual(findColorToken("border-strong").value.dark, findColorToken("border-subtle").value.dark)
+    })
+
+    it("a borda forte do escuro usa o tom aprovado", () => {
+        assert.equal(findColorToken("border-strong").value.dark, "#69655f")
+    })
+
+    it("o texto de uso do neutral-700 não diz mais que é o texto secundário", () => {
+        assert.doesNotMatch(findColorToken("neutral-700").usage, /texto secundario/i)
+    })
+})
+
+describe("tokens do Skeleton e do hover do botão principal", () => {
+    const approvedValues = {
+        "skeleton-base": { light: "#eae6df", dark: "#242422" },
+        "skeleton-sheen": { light: "#f3f0ea", dark: "#302f2c" },
+        "brand-hover-start": { light: "#f0c000", dark: "#d1a700" },
+        "brand-hover-end": { light: "#e38800", dark: "#c67700" }
+    }
+
+    for (const [name, value] of Object.entries(approvedValues)) {
+        it(`${name} existe nos dois temas com os valores aprovados`, () => {
+            assert.deepEqual(findColorToken(name).value, value)
+        })
+
+        it(`${name} aparece no tema claro, no escuro pelo atributo e no escuro pela preferência do sistema`, () => {
+            const css = buildTokensCss(designSystemTokens)
+            const [lightBlock, ...darkBlocks] = css.split(/\n(?=:root\[data-theme="dark"\]|@media)/)
+
+            assert.ok(lightBlock!.includes(`--${name}: ${value.light};`))
+            assert.equal(darkBlocks.length, 2)
+            for (const block of darkBlocks) {
+                assert.ok(block.includes(`--${name}: ${value.dark};`), block)
+            }
+        })
+    }
+
+    it("o texto sobre o hover do botão principal passa 4,5:1 nos dois temas", () => {
+        const ink = findColorToken("brand-ink").value
+
+        for (const theme of ["light", "dark"] as const) {
+            for (const name of ["brand-hover-start", "brand-hover-end"]) {
+                assert.ok(contrastBetween(ink[theme], findColorToken(name).value[theme]) >= MINIMUM_TEXT_CONTRAST, `${name} ${theme}`)
+            }
+        }
+    })
+})
