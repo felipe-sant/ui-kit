@@ -96,6 +96,77 @@
     background-color: currentColor;
 }
 
+@keyframes uk-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.uk-skeleton {
+    display: block;
+    border-radius: var(--radius);
+    background-image: linear-gradient(
+        90deg,
+        var(--skeleton-base) 25%,
+        var(--skeleton-sheen) 50%,
+        var(--skeleton-base) 75%
+    );
+    background-size: 200% 100%;
+    animation: uk-shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) .uk-skeleton {
+        animation: none;
+    }
+}
+
+:root[data-motion="reduced"] .uk-skeleton {
+    animation: none;
+}
+
+.uk-skeleton--line {
+    height: var(--space-4);
+}
+
+.uk-skeleton--title {
+    height: var(--space-8);
+}
+
+.uk-skeleton--fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.uk-skeleton--media {
+    aspect-ratio: 16 / 9;
+}
+
+.uk-skeleton--photo {
+    aspect-ratio: 1 / 1;
+}
+
+.uk-skeleton--card {
+    height: 6.5rem;
+}
+
+.uk-skeleton--full {
+    width: 100%;
+}
+
+.uk-skeleton--medium {
+    width: 60%;
+}
+
+.uk-skeleton--short {
+    width: 30%;
+}
+
 .uk-button {
     display: inline-flex;
     align-items: center;
