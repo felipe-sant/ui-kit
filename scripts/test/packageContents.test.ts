@@ -14,7 +14,7 @@ function listFontFiles(): string[] {
 }
 
 function listPackedFiles(): string[] {
-    execFileSync("node", ["scripts/buildTokens.ts"], { cwd: repositoryRoot })
+    execFileSync("node", ["scripts/build.ts"], { cwd: repositoryRoot })
     const output = execFileSync("npm", ["pack", "--dry-run", "--json"], {
         cwd: repositoryRoot,
         encoding: "utf8",
@@ -25,8 +25,16 @@ function listPackedFiles(): string[] {
 }
 
 describe("conteúdo do pacote", () => {
-    it("publica só a licença, os estilos dos tokens e as fontes com suas licenças", () => {
-        const expected = ["LICENSE", "package.json", "dist/tokens.css", ...listFontFiles()].sort()
+    it("publica a licença, a biblioteca, os tipos, os estilos e as fontes com suas licenças", () => {
+        const expected = [
+            "LICENSE",
+            "package.json",
+            "dist/index.js",
+            "dist/index.d.ts",
+            "dist/components.css",
+            "dist/tokens.css",
+            ...listFontFiles(),
+        ].sort()
 
         assert.deepStrictEqual(listPackedFiles(), expected)
     })
