@@ -563,7 +563,7 @@ Observações: Chip, Badge e TextField não têm teste de CSS próprio além da 
 - **Teste:** nenhum.
 - **Gate:** releitura das páginas e conferência dos links.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit local d2ba6a3 no clone da wiki, sem push, em cima do eed54d5). A página do selo de disponibilidade virou `Componente-Badge` (tone e label, 3 tons, ponto escondido), com links atualizados em Home, Sidebar, Componentes, Acessibilidade, Conteúdo e Voz e Espaço/Forma. Páginas atualizadas: Button (hover em degradê de `brand-hover-*`, carregando, sem encolher com movimento reduzido), Chip (fonte mono ou do corpo), Icon (23 ícones sem `github` e `linkedin`, `IconName` e `IconSize` de 12 a 20), IconButton, Skeleton (`announceLabel`, forma preencher, vazio conta como ausente), Spinner, TextField (`focusOnError` só na passagem de vazio para preenchido, `announceError`, `describedBy`, `labelAddon`, `inputRef`, `autoComplete`, `inputMode`). Componentes passa a usar o prefixo `uk-` no lugar de `pf-`, com a lista atualizada. Componentes-que-faltam: faltam só `github` e `linkedin`, o Badge saiu da lista e o Banner continua. Fundamentos-Cor: `text-weak` claro `#565250`, `border-strong` escuro `#69655f`, `skeleton-base`, `skeleton-sheen`, `brand-hover-start` e `brand-hover-end`. Movimento-e-Estados: `data-motion` "reduced" manda e, sem atributo, vale o sistema. Pontos-a-revisar: itens 1, 2, 8 e 11 marcados como resolvidos pela #9, em revisão. Roadmap e Desenvolvimento: #9 "em revisão", sem nada dizendo "pronta". Não verificado: sombra e outros tokens.
 
 ## Dúvidas
 
