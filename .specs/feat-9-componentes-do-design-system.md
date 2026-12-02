@@ -543,6 +543,13 @@ Sugestões da revisão final:
 - **S2:** o estilo do Chip, dos tons do Badge e do TextField (texto de 16 pixels, altura mínima de toque, contorno de foco, borda forte e de controle, CA-52 e CA-54) não tem teste de CSS próprio. Fica com o QA e o Designer, na validação visual.
 - **S4:** os hovers do IconButton e do botão discreto não excluem o estado desabilitado, e o IconButton não tem estilo de desabilitado. Fica com o Designer. Tratada no commit 2714779 (dev-front-2): o hover do IconButton exclui `:disabled` e `[aria-disabled="true"]` dentro do `@media (hover: hover)`; o IconButton desabilitado fica com `opacity: 0.5` e `cursor: not-allowed`; o hover do Button discreto (`ghost`) passa para dentro do `@media (hover: hover)`, com a mesma dupla exclusão. Vermelho antes do CSS, 3 testes: "hover do Button ghost: só se aplica a um botão disponível e só onde há ponteiro", "IconButton: o hover só se aplica a um botão que está disponível, e só onde há ponteiro" e "IconButton: desabilitado fica com metade da opacidade e cursor de não permitido". Helper novo `src/styles/test/extractMediaBlocks.ts`. Gate: typecheck e build ok, 162 `node:test` e 136 Vitest passando.
 
+Sugestões do reviewer sobre a correção da S4:
+
+- **s1** (commit deb14b1, Refactor): novo helper `src/styles/test/findBlockEnd.ts`, usado por `cssOutsideMedia.ts` e `extractMediaBlocks.ts`. O reviewer conferiu saídas idênticas em 6 entradas de borda.
+- **s2 e s3** (commit 3c37179, Test): novo helper `src/styles/test/findRules.ts`. O teste de desabilitado junta as declarações de toda regra com o seletor, combinada ou separada. Todo hover do IconButton e do ghost dentro do `@media (hover: hover)` exige as duas exclusões (`:not`), e nenhum hover pode ficar fora do media. Divergência: s2 e s3 ficaram num commit só, porque reescrevem o mesmo bloco de testes e usam o mesmo helper novo; o reviewer aceitou.
+- Evidência: as mutações do dev e do reviewer (hover sem `:not` no media, opacidade, cursor, ghost fora do `@media` e outras) derrubam teste. Gate: typecheck e build ok, 164 `node:test` e 136 Vitest passando.
+- **s4** e **s5**, não tratadas: casos improváveis, a confirmar com o dono (ver Dúvidas).
+
 ### Validação do Designer
 
 - Nenhum bloqueio.
@@ -552,6 +559,14 @@ Sugestões da revisão final:
 - Pendentes, para decisão do dono:
   - **N1:** a borda do botão secundário usa `border-strong`, com 1,76:1 no tema claro.
   - **N2:** o Chip fica com 11 pixels.
+
+### Relatório do QA
+
+- Nenhum bloqueio.
+- Passou: consumidor fora do repositório instalado pelo pacote gerado; tipos recusando usos errados; verificação de acessibilidade sem violação nos dois temas; teclado e foco; Button carregando; TextField; movimento reduzido; tela de 375 pixels; tokens; wiki.
+- Esclarecimento 1: o asterisco de obrigatório, desenhado pelo estilo e fora do nome acessível, está conforme a RN-28 e o CA-02.
+- Não verificado: leitor de tela real, celular físico, hover real com mouse, Safari, Firefox, zoom de 200%, contraste calculado e publicação no npm.
+- Sugestões S-1 a S-8: aguardam decisão do dono sobre o que entra na #9 (ver Dúvidas).
 
 ### T13 Atualizar a branch depois da mesclagem do PR #11
 
@@ -595,7 +610,7 @@ Sugestões da revisão final:
 
 ### Para o usuário
 
-Em aberto: N1 e N2, logo abaixo das respondidas.
+Em aberto: N1 e N2 (Designer), s4 e s5 (reviewer) e S-1 a S-8 (QA), logo abaixo das respondidas.
 
 Respondidas pelo usuário:
 
@@ -613,6 +628,22 @@ Em aberto, levantadas pelo Designer na validação (decisão do dono):
 
 - **N1:** a borda do botão secundário usa `border-strong`, com contraste de 1,76:1 no tema claro. Manter ou trocar?
 - **N2:** o Chip fica com 11 pixels, o valor dos tokens do kit. Manter ou trocar?
+
+Em aberto, levantadas pelo reviewer na correção da S4 (casos improváveis, não tratados; decisão do dono):
+
+- **s4:** o teste das exclusões do hover não confere que a exclusão está no mesmo componente do hover. Tratar ou deixar?
+- **s5:** uma regra posterior com opacidade total no mesmo seletor do desabilitado não seria pega pelo teste. Tratar ou deixar?
+
+Em aberto, sugestões do QA (decisão do dono sobre o que entra na #9):
+
+- **S-1:** as fontes vão no pacote, mas sem `@font-face` nem exportação da pasta de fontes.
+- **S-2:** uma palavra longa sem espaços estoura o Button e o Chip.
+- **S-3:** texto só de espaços conta como preenchido no erro do TextField e no rótulo do Spinner.
+- **S-4:** pedir 0 linhas no campo de várias linhas resulta em 2 linhas.
+- **S-5:** no modo de cores forçadas do sistema, o ponto do Badge e a borda de erro do TextField somem.
+- **S-6:** a referência do campo do TextField só aceita objeto, não função.
+- **S-7:** o obrigatório só marca o campo para tecnologias assistivas, sem a validação nativa do navegador.
+- **S-8:** a página da wiki do Skeleton não avisa que a forma preencher pede que o elemento pai tenha posição relativa.
 
 ### Para o product-owner
 
