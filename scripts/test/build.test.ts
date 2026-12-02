@@ -1,9 +1,10 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
+import { pathToFileURL } from "node:url"
 import { after, before, describe, it } from "node:test"
 import { build } from "vite"
 import createLibraryConfig from "#src/build/createLibraryConfig.ts"
@@ -13,6 +14,7 @@ const projectRoot = dirname(dirname(import.meta.dirname))
 const scriptPath = join(projectRoot, "scripts", "build.ts")
 const workFolder = mkdtempSync(join(tmpdir(), "ui-kit-build-"))
 const outputFolder = join(workFolder, "dist")
+const componentNames = ["Badge", "Button", "Chip", "Icon", "IconButton", "Skeleton", "Spinner", "TextField"]
 
 describe("comando build", () => {
     before(() => {
@@ -67,10 +69,29 @@ describe("pacote visto por um consumidor", () => {
     const consumerFolder = join(workFolder, "consumer")
     const installedPackage = join(consumerFolder, "node_modules", packageJson.name)
 
+    const checkTypes = (file: string): void => {
+        execFileSync(
+            join(projectRoot, "node_modules", ".bin", "tsc"),
+            ["--noEmit", "--strict", "--module", "nodenext", "--moduleResolution", "nodenext", "--types", "", join(consumerFolder, file)],
+            { cwd: consumerFolder, stdio: "pipe" }
+        )
+    }
+
     before(() => {
         mkdirSync(installedPackage, { recursive: true })
-        cpSync(join(projectRoot, "package.json"), join(installedPackage, "package.json"))
-        cpSync(outputFolder, join(installedPackage, "dist"), { recursive: true })
+        mkdirSync(join(consumerFolder, "node_modules", "@types"), { recursive: true })
+        symlinkSync(join(projectRoot, "node_modules", "react"), join(consumerFolder, "node_modules", "react"))
+        symlinkSync(join(projectRoot, "node_modules", "@types", "react"), join(consumerFolder, "node_modules", "@types", "react"))
+        const stagedPackage = join(workFolder, "staged")
+        mkdirSync(stagedPackage, { recursive: true })
+        for (const entry of ["package.json", "LICENSE", "fonts"]) {
+            cpSync(join(projectRoot, entry), join(stagedPackage, entry), { recursive: true })
+        }
+        cpSync(outputFolder, join(stagedPackage, "dist"), { recursive: true })
+        execFileSync("npm", ["pack", "--pack-destination", workFolder], { cwd: stagedPackage, stdio: "ignore" })
+        const tarball = readdirSync(workFolder).find((file) => file.endsWith(".tgz"))
+        assert.ok(tarball)
+        execFileSync("tar", ["-xzf", join(workFolder, tarball), "--strip-components=1", "-C", installedPackage])
         writeFileSync(join(consumerFolder, "index.ts"), `import * as kit from "${packageJson.name}"\nexport default kit\n`)
     })
 
@@ -81,12 +102,57 @@ describe("pacote visto por um consumidor", () => {
         assert.ok(resolveFromConsumer(`${packageJson.name}/components.css`).endsWith("components.css"))
     })
 
-    it("passa na checagem de tipos sem depender do que fica fora do pacote", () => {
-        execFileSync(
-            join(projectRoot, "node_modules", ".bin", "tsc"),
-            ["--noEmit", "--strict", "--module", "nodenext", "--moduleResolution", "nodenext", "--types", "", join(consumerFolder, "index.ts")],
-            { cwd: consumerFolder }
+    it("instala só o que o pacote publica: sem o catálogo", () => {
+        assert.ok(existsSync(join(installedPackage, "dist", "index.js")))
+        assert.equal(existsSync(join(installedPackage, "dist", "catalog")), false)
+    })
+
+    it("exporta exatamente os 8 componentes e nada do apoio a testes", async () => {
+        const kit = await import(pathToFileURL(join(installedPackage, "dist", "index.js")).href)
+
+        assert.deepEqual(Object.keys(kit).sort(), [...componentNames].sort())
+    })
+
+    it("passa na checagem de tipos usando os 8 componentes e os tipos de ícone", () => {
+        writeFileSync(
+            join(consumerFolder, "index.ts"),
+            [
+                `import { ${componentNames.join(", ")} } from "${packageJson.name}"`,
+                `import type { IconName, IconSize } from "${packageJson.name}"`,
+                `const iconName: IconName = "close"`,
+                `const iconSize: IconSize = 20`,
+                `export default { ${componentNames.join(", ")}, iconName, iconSize }`,
+                ""
+            ].join("\n")
         )
+
+        checkTypes("index.ts")
+    })
+
+    it("recusa nome e tamanho de ícone inválidos", () => {
+        writeFileSync(
+            join(consumerFolder, "invalid.ts"),
+            [
+                `import type { IconName, IconSize } from "${packageJson.name}"`,
+                `export const iconName: IconName = "naoExiste"`,
+                `export const iconSize: IconSize = 99`,
+                ""
+            ].join("\n")
+        )
+
+        assert.throws(() => checkTypes("invalid.ts"))
+    })
+
+    it("não deixa import com extensão .ts nem alias interno nos tipos instalados", () => {
+        const declarations = readdirSync(join(installedPackage, "dist"), { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".d.ts"))
+
+        assert.ok(declarations.length > componentNames.length)
+        for (const file of declarations) {
+            const content = readFileSync(join(installedPackage, "dist", file), "utf8")
+
+            assert.doesNotMatch(content, /from\s*["'][^"']*\.tsx?["']/, file)
+            assert.doesNotMatch(content, /#src\//, file)
+        }
     })
 
     it("aponta main e types para a biblioteca gerada", () => {

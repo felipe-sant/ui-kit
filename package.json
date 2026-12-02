@@ -6,7 +6,7 @@
   "main": "./dist/index.js",
   "files": [
     "dist/index.js",
-    "dist/index.d.ts",
+    "dist/**/*.d.ts",
     "dist/components.css",
     "dist/tokens.css",
     "fonts/"
