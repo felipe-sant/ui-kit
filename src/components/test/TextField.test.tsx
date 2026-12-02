@@ -1,6 +1,6 @@
 import { createRef } from "react"
 import type { ComponentProps } from "react"
-import { describe, it, expect, expectTypeOf, vi } from "vitest"
+import { assert, describe, it, expect, expectTypeOf, vi } from "vitest"
 import { fireEvent, render, screen } from "@testing-library/react"
 import TextField from "../TextField.tsx"
 import runAxe from "../../testing/runAxe.ts"
@@ -54,7 +54,8 @@ describe("TextField", () => {
                 onBlur={onBlur}
             />
         )
-        const field = screen.getByLabelText("E-mail") as HTMLInputElement
+        const field = screen.getByLabelText("E-mail")
+        assert.instanceOf(field, HTMLInputElement)
 
         expect(field.name).toBe("email")
         expect(field.value).toBe("a@b.c")

@@ -1,5 +1,5 @@
 import { createRef, type ComponentProps } from "react"
-import { describe, it, expect, expectTypeOf, vi } from "vitest"
+import { assert, describe, it, expect, expectTypeOf, vi } from "vitest"
 import { fireEvent, render, screen } from "@testing-library/react"
 import IconButton from "../IconButton.tsx"
 import runAxe from "../../testing/runAxe.ts"
@@ -16,7 +16,8 @@ describe("IconButton", () => {
 
     it("mostra o ícone com 20 pixels, escondido do leitor de tela", () => {
         render(<IconButton icon="close" label="Fechar" />)
-        const icon = screen.getByRole("button").querySelector("svg") as SVGElement
+        const icon = screen.getByRole("button").querySelector("svg")
+        assert.isNotNull(icon)
 
         expect(icon.getAttribute("width")).toBe("20")
         expect(icon.getAttribute("height")).toBe("20")

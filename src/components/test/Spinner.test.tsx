@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { assert, describe, it, expect } from "vitest"
 import { render, screen } from "@testing-library/react"
 import Spinner from "../Spinner.tsx"
 import runAxe from "../../testing/runAxe.ts"
@@ -6,8 +6,10 @@ import runAxe from "../../testing/runAxe.ts"
 describe("Spinner", () => {
     it("sem rótulo é escondido do leitor de tela e mede 14 pixels", () => {
         const { container } = render(<Spinner />)
-        const spinner = container.firstElementChild as HTMLElement
-        const icon = container.querySelector("svg") as SVGElement
+        const spinner = container.firstElementChild
+        const icon = container.querySelector("svg")
+        assert.isNotNull(spinner)
+        assert.isNotNull(icon)
 
         expect(spinner.getAttribute("aria-hidden")).toBe("true")
         expect(spinner.getAttribute("role")).toBeNull()
@@ -34,13 +36,14 @@ describe("Spinner", () => {
         const { container } = render(<Spinner label="" />)
 
         expect(screen.queryByRole("status")).toBeNull()
-        expect((container.firstElementChild as HTMLElement).getAttribute("aria-hidden")).toBe("true")
+        expect(container.firstElementChild?.getAttribute("aria-hidden")).toBe("true")
         expect(container.querySelector(".uk-visually-hidden")).toBeNull()
     })
 
     it.each([12, 20] as const)("mede exatamente %i pixels no limite", (size) => {
         const { container } = render(<Spinner size={size} />)
-        const icon = container.querySelector("svg") as SVGElement
+        const icon = container.querySelector("svg")
+        assert.isNotNull(icon)
 
         expect(icon.getAttribute("width")).toBe(String(size))
     })

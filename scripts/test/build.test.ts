@@ -89,7 +89,8 @@ describe("pacote visto por um consumidor", () => {
         }
         cpSync(outputFolder, join(stagedPackage, "dist"), { recursive: true })
         execFileSync("npm", ["pack", "--pack-destination", workFolder], { cwd: stagedPackage, stdio: "ignore" })
-        const tarball = readdirSync(workFolder).find((file) => file.endsWith(".tgz"))!
+        const tarball = readdirSync(workFolder).find((file) => file.endsWith(".tgz"))
+        assert.ok(tarball)
         execFileSync("tar", ["-xzf", join(workFolder, tarball), "--strip-components=1", "-C", installedPackage])
         writeFileSync(join(consumerFolder, "index.ts"), `import * as kit from "${packageJson.name}"\nexport default kit\n`)
     })

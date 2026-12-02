@@ -1,4 +1,4 @@
-import { describe, it, expect, expectTypeOf } from "vitest"
+import { assert, describe, it, expect, expectTypeOf } from "vitest"
 import type { ComponentProps } from "react"
 import { render } from "@testing-library/react"
 import Icon from "../Icon.tsx"
@@ -8,7 +8,9 @@ import runAxe from "../../testing/runAxe.ts"
 
 const renderIcon = (props: ComponentProps<typeof Icon>): SVGElement => {
     const { container } = render(<Icon {...props} />)
-    return container.querySelector("svg") as SVGElement
+    const svg = container.querySelector("svg")
+    assert.isNotNull(svg)
+    return svg
 }
 
 describe("Icon", () => {
