@@ -399,7 +399,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "usa fonte do corpo quando pedido".
 - **Gate:** `npm run typecheck`, o teste do Chip, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** feita (commit 29c5fdd). Vermelho: `Chip.test.tsx` por import de `../Chip.tsx` inexistente. Depois: 7 testes do Chip passando. Sem teste de CSS próprio além da verificação de prefixo.
+- **Status:** feita (commit 29c5fdd). Vermelho: `Chip.test.tsx` por import de `../Chip.tsx` inexistente. Depois: 7 testes do Chip passando e typecheck limpo. Sem teste de CSS próprio além da verificação de prefixo.
 
 ### T7 [P] Portar o Badge com tons
 
@@ -435,7 +435,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest) e `node:test` do estilo. Devem falhar primeiro: "anuncia o texto de aviso numa região de status" e "o brilho para com movimento reduzido marcado pela página".
 - **Gate:** `npm run typecheck`, os testes da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 7cb300d). Vermelho: `Skeleton.test.tsx` por import inexistente e `skeletonMotion.test.ts` com 5 de 5 falhas. Depois: 14 Vitest e 5 `node:test` passando. Base e brilho usam `skeleton-base` e `skeleton-sheen`.
+- **Status:** feita (commit 7cb300d). Vermelho: `Skeleton.test.tsx` por import inexistente e `skeletonMotion.test.ts` com 5 de 5 falhas. Depois: 14 Vitest e 5 `node:test` passando e typecheck limpo. Base e brilho usam `skeleton-base` e `skeleton-sheen`.
 
 ### T9 [P] Portar o Button
 
@@ -492,7 +492,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "com erro, o campo é marcado como inválido e descrito pela mensagem", e na parte de foco, "não volta o foco ao campo quando o mesmo erro é renderizado de novo".
 - **Gate:** `npm run typecheck`, o teste do TextField, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 14d1083). Vermelho com o efeito ingênuo do portfólio: 3 testes de foco falharam. O efeito final guarda o erro anterior e só foca na passagem de vazio para preenchido; um teste cobre que erro de texto vazio passando a preenchido também foca. Depois: 24 testes do TextField passando; axe limpo com dica, erro, obrigatório e várias linhas. Sem teste de CSS próprio além da verificação de prefixo.
+- **Status:** feita (commit 14d1083). Vermelho com o efeito ingênuo do portfólio: 3 testes de foco falharam. O efeito final guarda o erro anterior e só foca na passagem de vazio para preenchido; um teste cobre que erro de texto vazio passando a preenchido também foca. Depois: 24 testes do TextField passando e typecheck limpo; axe limpo com dica, erro, obrigatório e várias linhas. Sem teste de CSS próprio além da verificação de prefixo.
 
 ### T12 Provar o pacote com os 8 componentes
 
@@ -510,7 +510,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** integração (`node:test`). Deve falhar primeiro: "a biblioteca exporta os 8 componentes", antes de ajustar a lista esperada.
 - **Gate:** `npm run typecheck`, `npm run build`, `npm test`, `npm pack --dry-run`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** feita (commit 4c90bf7). O consumidor em `build.test.ts` instala o pacote via `npm pack`. Testes: não instala `dist/catalog` (vermelho antes); exporta exatamente os 8 nomes; consumidor tipado com os 8 componentes mais `IconName` e `IconSize`; nome e tamanho de ícone inválidos recusados; sem `.ts` nem `#src` nos `.d.ts` instalados. Depois: 15 de 15 em `build.test.ts`.
+- **Status:** feita (commit 4c90bf7). O consumidor em `build.test.ts` instala o pacote via `npm pack`. Testes: não instala `dist/catalog` (vermelho antes); exporta exatamente os 8 nomes; consumidor tipado com os 8 componentes mais `IconName` e `IconSize`; nome e tamanho de ícone inválidos recusados; sem `.ts` nem `#src` nos `.d.ts` instalados. Depois: 15 de 15 em `build.test.ts` e typecheck limpo.
 
 ### Correções da revisão parcial
 
@@ -526,6 +526,22 @@ Correções feitas depois da revisão parcial. Algumas tocaram arquivos fora do 
 Suíte no último commit (b4b9ab1): 155 `node:test` e 134 Vitest passando, build ok, `npm pack --dry-run` com 29 arquivos.
 
 Observações: Chip, Badge e TextField não têm teste de CSS próprio além da verificação de prefixo. O projeto não tem `jest-dom` nem `user-event`; os testes usam `fireEvent`.
+
+### Correções da revisão final
+
+Bloqueios do reviewer, corrigidos pelo Dev A, só em testes, sem mudança de código de produção:
+
+- **Bloqueio 1** (commit c250f32): os quatro testes de movimento (Spinner, Skeleton, Button e IconButton) ganharam o teste "a regra sem atributo na página fica só dentro do @media de movimento reduzido", que recusa a regra `:root:not([data-motion]) .uk-<componente>` fora do `@media`. Mutação: tirar as regras de dentro dos `@media` de movimento reduzido no `components.css` derrubou os 4 testes novos e os 6 da via do sistema. Depois: 38 de 38 em `src/styles/test`.
+- **Bloqueio 2** (commit 8a09bd8): dois casos novos no `TextField.test.tsx`, os dois começando sem erro. (i) Opção ligada: o erro A foca, o foco sai, vem o erro B e o foco não volta. (ii) Opção desligada: o erro aparece, a opção é ligada com o mesmo erro e o foco não muda. Mutações em `useFocusOnError.ts`: sem `previousError.current = error`, os 2 casos falham; atualizando o erro anterior só com a opção ligada, o caso (ii) falha. Depois: 26 de 26 no TextField.
+- **S3** (sugestão, commit c007af3): removidos os `as SVGElement`, `as HTMLElement` e `as HTMLInputElement` e o `!` do `build.test.ts`, trocados por `assert.isNotNull`, `assert.instanceOf` e `assert.ok`. O comportamento não muda.
+
+Gate depois das correções (c007af3): typecheck e build ok, 159 `node:test` e 136 Vitest passando.
+
+Sugestões da revisão final:
+
+- **S1:** os Status de T6, T8, T11 e T12 passam a citar o typecheck limpo como evidência do gate, como o Dev A e o Dev B relataram em cada commit. Registrado.
+- **S2:** o estilo do Chip, dos tons do Badge e do TextField (texto de 16 pixels, altura mínima de toque, contorno de foco, borda forte e de controle, CA-52 e CA-54) não tem teste de CSS próprio. Fica com o QA e o Designer, na validação visual.
+- **S4:** os hovers do IconButton e do botão discreto não excluem o estado desabilitado, e o IconButton não tem estilo de desabilitado. Fica com o Designer.
 
 ### T13 Atualizar a branch depois da mesclagem do PR #11
 
