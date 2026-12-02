@@ -5,6 +5,7 @@ import { describe, it } from "node:test"
 
 import { removeMediaBlocks } from "./cssOutsideMedia.ts"
 import { extractMediaBlocks } from "./extractMediaBlocks.ts"
+import { findRules } from "./findRules.ts"
 
 const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf8")
 const cssOutsideMedia = removeMediaBlocks(css)
@@ -48,19 +49,40 @@ describe("via do sistema do movimento reduzido do IconButton", () => {
 
 describe("estados do IconButton no components.css", () => {
     const hoverBlocks = extractMediaBlocks(css, "(hover: hover)")
+    const availableOnly = [":not(:disabled)", ':not([aria-disabled="true"])']
 
-    it("o hover só se aplica a um botão que está disponível, e só onde há ponteiro", () => {
-        assert.match(
-            hoverBlocks,
-            /\.uk-icon-button:hover:not\(:disabled\):not\(\[aria-disabled="true"\]\)\s*\{[^}]*background-color:\s*var\(--bg-highlight\)/
-        )
+    it("todo hover só se aplica a um botão que está disponível, e só onde há ponteiro", () => {
+        const hoverSelectors = findRules(hoverBlocks).flatMap((rule) => rule.selectors).filter((selector) => selector.includes(".uk-icon-button:hover"))
+
+        assert.ok(hoverSelectors.length > 0)
+        for (const selector of hoverSelectors) {
+            for (const exclusion of availableOnly) {
+                assert.ok(selector.includes(exclusion), `${selector} sem ${exclusion}`)
+            }
+        }
         assert.doesNotMatch(cssOutsideMedia, /\.uk-icon-button:hover/)
     })
 
-    it("desabilitado fica com metade da opacidade e cursor de não permitido", () => {
-        assert.match(
-            css,
-            /\.uk-icon-button:disabled,\s*\.uk-icon-button\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*0\.5[^}]*cursor:\s*not-allowed/
-        )
+    it("o hover usa o fundo de destaque", () => {
+        const hoverRules = findRules(hoverBlocks).filter((rule) => rule.selectors.some((selector) => selector.includes(".uk-icon-button:hover")))
+
+        assert.ok(hoverRules.some((rule) => /background-color:\s*var\(--bg-highlight\)/.test(rule.declarations)))
     })
+
+    const disabledSelectors = {
+        "o atributo disabled": ".uk-icon-button:disabled",
+        "o atributo aria-disabled": '.uk-icon-button[aria-disabled="true"]'
+    }
+
+    for (const [description, selector] of Object.entries(disabledSelectors)) {
+        it(`desabilitado por ${description} fica com metade da opacidade e cursor de não permitido`, () => {
+            const declarations = findRules(css)
+                .filter((rule) => rule.selectors.includes(selector))
+                .map((rule) => rule.declarations)
+                .join(";")
+
+            assert.match(declarations, /opacity:\s*0\.5/)
+            assert.match(declarations, /cursor:\s*not-allowed/)
+        })
+    }
 })
