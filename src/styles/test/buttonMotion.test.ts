@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { describe, it } from "node:test"
 
 import { removeMediaBlocks } from "./cssOutsideMedia.ts"
+import { extractMediaBlocks } from "./extractMediaBlocks.ts"
 
 const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf8")
 const cssOutsideMedia = removeMediaBlocks(css)
@@ -58,5 +59,17 @@ describe("estilo do Button no components.css", () => {
 describe("via do sistema do movimento reduzido do Button", () => {
     it("a regra sem atributo na página fica só dentro do @media de movimento reduzido", () => {
         assert.doesNotMatch(cssOutsideMedia, /:root:not\(\[data-motion\]\) \.uk-button/)
+    })
+})
+
+describe("hover do Button ghost no components.css", () => {
+    it("só se aplica a um botão disponível e só onde há ponteiro", () => {
+        const hoverBlocks = extractMediaBlocks(css, "(hover: hover)")
+
+        assert.match(
+            hoverBlocks,
+            /\.uk-button--ghost:hover:not\(:disabled\):not\(\[aria-disabled="true"\]\)\s*\{[^}]*color:\s*var\(--text-strong\)/
+        )
+        assert.doesNotMatch(cssOutsideMedia, /\.uk-button--ghost:hover/)
     })
 })

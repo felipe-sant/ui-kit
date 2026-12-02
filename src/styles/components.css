@@ -249,10 +249,10 @@
         border-color: var(--border-control);
         color: var(--text-strong);
     }
-}
 
-.uk-button--ghost:hover:not(:disabled) {
-    color: var(--text-strong);
+    .uk-button--ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+        color: var(--text-strong);
+    }
 }
 
 .uk-button--full-width {
@@ -304,8 +304,14 @@
     transform: scale(0.97);
 }
 
+.uk-icon-button:disabled,
+.uk-icon-button[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 @media (hover: hover) {
-    .uk-icon-button:hover {
+    .uk-icon-button:hover:not(:disabled):not([aria-disabled="true"]) {
         background-color: var(--bg-highlight);
     }
 }
