@@ -1,6 +1,6 @@
 # Levar para o kit os 8 componentes do design system
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/9-componentes-do-design-system
@@ -548,7 +548,7 @@ Sugestões do reviewer sobre a correção da S4:
 - **s1** (commit deb14b1, Refactor): novo helper `src/styles/test/findBlockEnd.ts`, usado por `cssOutsideMedia.ts` e `extractMediaBlocks.ts`. O reviewer conferiu saídas idênticas em 6 entradas de borda.
 - **s2 e s3** (commit 3c37179, Test): novo helper `src/styles/test/findRules.ts`. O teste de desabilitado junta as declarações de toda regra com o seletor, combinada ou separada. Todo hover do IconButton e do ghost dentro do `@media (hover: hover)` exige as duas exclusões (`:not`), e nenhum hover pode ficar fora do media. Divergência: s2 e s3 ficaram num commit só, porque reescrevem o mesmo bloco de testes e usam o mesmo helper novo; o reviewer aceitou.
 - Evidência: as mutações do dev e do reviewer (hover sem `:not` no media, opacidade, cursor, ghost fora do `@media` e outras) derrubam teste. Gate: typecheck e build ok, 164 `node:test` e 136 Vitest passando.
-- **s4** e **s5**, não tratadas: casos improváveis, a confirmar com o dono (ver Dúvidas).
+- **s4** e **s5**, não tratadas: casos improváveis. Decidido: não entram na #9; viram issues depois da entrega (ver Dúvidas).
 
 ### Validação do Designer
 
@@ -556,7 +556,7 @@ Sugestões do reviewer sobre a correção da S4:
 - Contrastes ok: Chip 8,88:1 e 10,14:1; Badge de 5,2:1 a 6,8:1; borda do TextField 4,22:1 e 3,27:1.
 - Movimento reduzido ok no Chrome 158, nos 4 casos.
 - Não verificado: hover real com mouse, Safari, Firefox e toque.
-- Pendentes, para decisão do dono:
+- Decidido: não entram na #9; viram issues depois da entrega:
   - **N1:** a borda do botão secundário usa `border-strong`, com 1,76:1 no tema claro.
   - **N2:** o Chip fica com 11 pixels.
 
@@ -566,7 +566,11 @@ Sugestões do reviewer sobre a correção da S4:
 - Passou: consumidor fora do repositório instalado pelo pacote gerado; tipos recusando usos errados; verificação de acessibilidade sem violação nos dois temas; teclado e foco; Button carregando; TextField; movimento reduzido; tela de 375 pixels; tokens; wiki.
 - Esclarecimento 1: o asterisco de obrigatório, desenhado pelo estilo e fora do nome acessível, está conforme a RN-28 e o CA-02.
 - Não verificado: leitor de tela real, celular físico, hover real com mouse, Safari, Firefox, zoom de 200%, contraste calculado e publicação no npm.
-- Sugestões S-1 a S-8: aguardam decisão do dono sobre o que entra na #9 (ver Dúvidas).
+- Sugestões S-1 a S-8. Decidido: não entram na #9; viram issues depois da entrega (ver Dúvidas).
+
+### Fechamento
+
+O reviewer-3 aprovou o código e a wiki, e o Designer e o QA validaram, sem bloqueio em aberto. Status geral `implementada`. A T13 (rebase sobre a `main`) segue pendente até a mesclagem do PR #11.
 
 ### T13 Atualizar a branch depois da mesclagem do PR #11
 
@@ -610,7 +614,7 @@ Sugestões do reviewer sobre a correção da S4:
 
 ### Para o usuário
 
-Em aberto: N1 e N2 (Designer), s4 e s5 (reviewer) e S-1 a S-8 (QA), logo abaixo das respondidas.
+Nenhuma em aberto. N1 e N2 (Designer), s4 e s5 (reviewer) e S-1 a S-8 (QA), registradas logo abaixo das respondidas, foram decididas pelo usuário: não entram na #9 e viram issues depois da entrega. O objetivo é um ui-kit 1.0.0 utilizável pelo portfólio.
 
 Respondidas pelo usuário:
 
@@ -624,17 +628,17 @@ Respondidas pelo usuário:
 - **U-07:** sim. A sugestão adiada da #8 entra na T1.
 - **Diretivas de compilador:** até o claude-kit esclarecer, `@ts-expect-error` conta como comentário proibido. Os testes de tipo usam `expectTypeOf`.
 
-Em aberto, levantadas pelo Designer na validação (decisão do dono):
+Decidido: não entram na #9; viram issues depois da entrega. Levantadas pelo Designer na validação:
 
-- **N1:** a borda do botão secundário usa `border-strong`, com contraste de 1,76:1 no tema claro. Manter ou trocar?
-- **N2:** o Chip fica com 11 pixels, o valor dos tokens do kit. Manter ou trocar?
+- **N1:** a borda do botão secundário usa `border-strong`, com contraste de 1,76:1 no tema claro.
+- **N2:** o Chip fica com 11 pixels, o valor dos tokens do kit.
 
-Em aberto, levantadas pelo reviewer na correção da S4 (casos improváveis, não tratados; decisão do dono):
+Decidido: não entram na #9; viram issues depois da entrega. Levantadas pelo reviewer na correção da S4 (casos improváveis, não tratados):
 
-- **s4:** o teste das exclusões do hover não confere que a exclusão está no mesmo componente do hover. Tratar ou deixar?
-- **s5:** uma regra posterior com opacidade total no mesmo seletor do desabilitado não seria pega pelo teste. Tratar ou deixar?
+- **s4:** o teste das exclusões do hover não confere que a exclusão está no mesmo componente do hover.
+- **s5:** uma regra posterior com opacidade total no mesmo seletor do desabilitado não seria pega pelo teste.
 
-Em aberto, sugestões do QA (decisão do dono sobre o que entra na #9):
+Decidido: não entram na #9; viram issues depois da entrega. Sugestões do QA:
 
 - **S-1:** as fontes vão no pacote, mas sem `@font-face` nem exportação da pasta de fontes.
 - **S-2:** uma palavra longa sem espaços estoura o Button e o Chip.
