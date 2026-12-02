@@ -240,6 +240,32 @@ describe("TextField", () => {
         expect(document.activeElement).not.toBe(screen.getByLabelText("Nome"))
     })
 
+    it("não devolve o foco ao campo quando o erro troca depois de ter focado o primeiro erro", () => {
+        const { rerender } = render(<TextField label="Nome" focusOnError />)
+        rerender(<TextField label="Nome" focusOnError error="Informe o nome" />)
+        const outside = document.createElement("button")
+        document.body.appendChild(outside)
+        outside.focus()
+
+        rerender(<TextField label="Nome" focusOnError error="Nome curto demais" />)
+
+        expect(document.activeElement).toBe(outside)
+        outside.remove()
+    })
+
+    it("não muda o foco quando a opção é ligada com o mesmo erro que apareceu com ela desligada", () => {
+        const { rerender } = render(<TextField label="Nome" />)
+        rerender(<TextField label="Nome" error="Informe o nome" />)
+        const outside = document.createElement("button")
+        document.body.appendChild(outside)
+        outside.focus()
+
+        rerender(<TextField label="Nome" focusOnError error="Informe o nome" />)
+
+        expect(document.activeElement).toBe(outside)
+        outside.remove()
+    })
+
     it("exige o rótulo", () => {
         expectTypeOf<{ label: string }>().toExtend<ComponentProps<typeof TextField>>()
         expectTypeOf<{}>().not.toExtend<ComponentProps<typeof TextField>>()
