@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { after, before, describe, it } from "node:test"
@@ -46,5 +46,39 @@ describe("emitDeclarations", () => {
 
     it("aponta os reexports relativos para .js", () => {
         assert.match(readFileSync(join(outputFolder, "probe", "x.d.ts"), "utf8"), /from "\.\/deep\/y\.js"/)
+    })
+})
+
+describe("emitDeclarations em pasta de saída já usada", () => {
+    const staleFolder = mkdtempSync(join(tmpdir(), "ui-kit-declarations-stale-"))
+    const staleOutput = join(staleFolder, "out")
+
+    before(() => {
+        mkdirSync(join(staleFolder, "src"), { recursive: true })
+        mkdirSync(join(staleOutput, "old"), { recursive: true })
+        writeFileSync(join(staleOutput, "old", "Stale.d.ts"), "export {}\n")
+        writeFileSync(join(staleOutput, "tokens.css"), ":root {}\n")
+        writeFileSync(join(staleFolder, "src", "index.ts"), "export const x = 1\n")
+        writeFileSync(join(staleFolder, "package.json"), JSON.stringify({ type: "module" }))
+        writeFileSync(
+            join(staleFolder, "tsconfig.json"),
+            JSON.stringify({
+                extends: join(projectRoot, "tsconfig.build.json"),
+                compilerOptions: { rootDir: "src", types: [] },
+                files: ["src/index.ts"]
+            })
+        )
+        emitDeclarations(join(staleFolder, "tsconfig.json"), join(staleFolder, "src", "index.ts"), staleOutput)
+    })
+
+    after(() => rmSync(staleFolder, { recursive: true, force: true }))
+
+    it("não deixa tipos antigos que sobraram na pasta de saída", () => {
+        assert.equal(existsSync(join(staleOutput, "old", "Stale.d.ts")), false)
+        assert.ok(existsSync(join(staleOutput, "index.d.ts")))
+    })
+
+    it("não apaga o que não é tipo na pasta de saída", () => {
+        assert.ok(existsSync(join(staleOutput, "tokens.css")))
     })
 })
