@@ -54,3 +54,9 @@ describe("estilo do Button no components.css", () => {
         assert.match(css, /\.uk-button:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus-ring\)[^}]*outline-offset:\s*2px/)
     })
 })
+
+describe("via do sistema do movimento reduzido do Button", () => {
+    it("a regra sem atributo na página fica só dentro do @media de movimento reduzido", () => {
+        assert.doesNotMatch(cssOutsideMedia, /:root:not\(\[data-motion\]\) \.uk-button/)
+    })
+})

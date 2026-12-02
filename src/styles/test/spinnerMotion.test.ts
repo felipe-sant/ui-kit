@@ -29,3 +29,9 @@ describe("movimento do Spinner no components.css", () => {
         assert.doesNotMatch(css, /(^|\n)\s*\.uk-spinner__arc\s*\{[^}]*animation:\s*none/)
     })
 })
+
+describe("via do sistema do movimento reduzido do Spinner", () => {
+    it("a regra sem atributo na página fica só dentro do @media de movimento reduzido", () => {
+        assert.doesNotMatch(cssOutsideMedia, /:root:not\(\[data-motion\]\) \.uk-spinner__arc/)
+    })
+})

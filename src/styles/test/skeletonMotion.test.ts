@@ -42,3 +42,9 @@ describe("movimento do Skeleton", () => {
         assert.match(rule ?? "", /var\(--skeleton-sheen\)/)
     })
 })
+
+describe("via do sistema do movimento reduzido do Skeleton", () => {
+    it("a regra sem atributo na página fica só dentro do @media de movimento reduzido", () => {
+        assert.doesNotMatch(cssOutsideMedia, /:root:not\(\[data-motion\]\) \.uk-skeleton/)
+    })
+})
