@@ -293,7 +293,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário e integração (`node:test`). Deve falhar primeiro: "não deixa #src nos tipos gerados" com o conjunto de prova.
 - **Gate:** `npm run typecheck`, os testes de build, `npm test`, `npm pack --dry-run`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 3ab96d5). Vermelho: `buildPackageProbe.test.ts` falhou com TS6059 ("src/index.ts is not under rootDir"), `rewriteInternalAliases.test.ts` por módulo inexistente e `packageContents` com "faltava dist/components/Chip.d.ts". Mudanças: `rewriteInternalAliases` troca `#src/x.ts` pelo caminho relativo `.js`; `emitDeclarations` gera os tipos da mesma entrada do JavaScript com um tsconfig temporário (sugestão adiada da #8); o `tsconfig.build.json` perdeu o `files` e o `rewriteRelativeImportExtensions` (TS2877); `files` do pacote passa a `dist/**/*.d.ts`, sem o catálogo. Mudança de regra no teste de conteúdo do pacote: a lista passa a incluir todos os `.d.ts` gerados. Depois: 127 testes Node e 37 Vitest passando, typecheck limpo.
+- **Status:** feita (commit d4f45b0). Vermelho: `buildPackageProbe.test.ts` falhou com TS6059 ("src/index.ts is not under rootDir"), `rewriteInternalAliases.test.ts` por módulo inexistente e `packageContents` com "faltava dist/components/Chip.d.ts". Mudanças: `rewriteInternalAliases` troca `#src/x.ts` pelo caminho relativo `.js`; `emitDeclarations` gera os tipos da mesma entrada do JavaScript com um tsconfig temporário (sugestão adiada da #8); o `tsconfig.build.json` perdeu o `files` e o `rewriteRelativeImportExtensions` (TS2877); `files` do pacote passa a `dist/**/*.d.ts`, sem o catálogo. Mudança de regra no teste de conteúdo do pacote: a lista passa a incluir todos os `.d.ts` gerados. Depois: 127 testes Node e 37 Vitest passando, typecheck limpo.
 
 ### T2 [P] Fixar o contrato dos ícones e o texto só para leitor de tela
 
@@ -312,7 +312,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest e typecheck). Deve falhar primeiro: "a lista de ícones tem os 23 nomes do kit".
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** feita (commit 105b3e1). Vermelho: `iconContract.test.tsx` por módulo `../icon/iconNames.ts` inexistente e `visuallyHidden.test.ts` por classe ausente. 23 nomes de ícone em camelCase, sem `github` nem `linkedin`. Depois: 8 Vitest, 13 `node:test` de `src/styles` e typecheck limpo.
+- **Status:** feita (commit 12ee7c7). Vermelho: `iconContract.test.tsx` por módulo `../icon/iconNames.ts` inexistente e `visuallyHidden.test.ts` por classe ausente. 23 nomes de ícone em camelCase, sem `github` nem `linkedin`. Depois: 8 Vitest, 13 `node:test` de `src/styles` e typecheck limpo.
 
 ### T3 [P] Ajustar o texto fraco do claro e a borda forte do escuro e criar os tokens do Skeleton e do hover
 
@@ -347,7 +347,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (`node:test`). Deve falhar primeiro, com os valores de hoje: "o texto fraco do claro tem contraste menor que o texto corrido" (hoje os dois são iguais) e "a borda forte do escuro tem 3:1 sobre o fundo da página" (hoje 1,54:1), mais "os tokens do Skeleton e do hover existem nos dois temas com os valores aprovados" (no JSON e no CSS gerado). O vermelho vai na entrega.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 46a47a9, só tokens). Vermelho: 15 falhas em `buildTokensCss.test.ts`. Depois: 33 de 33 no arquivo, typecheck limpo. O catálogo não depende dos valores antigos. A nova descrição do `neutral-700` é "Escala neutra. Tom de texto corrido no tema claro.", e o Designer ainda a está conferindo. Depois, o commit 6d73104 ajustou a redação das descrições de `neutral-700`, `text-weak` e `border-strong`, como sugerido pelo Designer; nenhum teste afetado.
+- **Status:** feita (commit 66889d0, só tokens). Vermelho: 15 falhas em `buildTokensCss.test.ts`. Depois: 33 de 33 no arquivo, typecheck limpo. O catálogo não depende dos valores antigos. A nova descrição do `neutral-700` é "Escala neutra. Tom de texto corrido no tema claro.", e o Designer ainda a está conferindo. Depois, o commit 2fd1b5b ajustou a redação das descrições de `neutral-700`, `text-weak` e `border-strong`, como sugerido pelo Designer; nenhum teste afetado.
 
 ### T4 [P] Portar o Icon
 
@@ -364,7 +364,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "o ícone é escondido do leitor de tela e não recebe foco".
 - **Gate:** `npm run typecheck`, o teste do Icon, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** feita (commit dff15de). Vermelho: `Icon.test.tsx` com mais de 20 falhas, mais o typecheck. Depois: Vitest 70 de 70, Node 127 de 127, typecheck e build ok. Os tipos recusam `github`, `linkedin`, nome inexistente e os tamanhos 11 e 21. O teste do consumidor passou a ligar `react` e `@types/react`, porque os `.d.ts` dos componentes importam o React.
+- **Status:** feita (commit 941b34c). Vermelho: `Icon.test.tsx` com mais de 20 falhas, mais o typecheck. Depois: Vitest 70 de 70, Node 127 de 127, typecheck e build ok. Os tipos recusam `github`, `linkedin`, nome inexistente e os tamanhos 11 e 21. O teste do consumidor passou a ligar `react` e `@types/react`, porque os `.d.ts` dos componentes importam o React.
 
 ### T5 [P] Portar o Spinner, com parada no movimento reduzido
 
@@ -382,7 +382,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest) e `node:test` do estilo. Devem falhar primeiro: "com rótulo, o spinner vira região de status" e "o giro para com movimento reduzido do sistema".
 - **Gate:** `npm run typecheck`, os testes da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit b766810). Vermelho: 6 falhas em `Spinner.test.tsx` e 3 em `spinnerMotion.test.ts`. Depois: Vitest 79 de 79 (incluindo os do Dev B), Node 131 de 131, typecheck e build ok. `uk-spin` em 700ms linear, com `animation: none` pelas duas vias.
+- **Status:** feita (commit 2345637). Vermelho: 6 falhas em `Spinner.test.tsx` e 3 em `spinnerMotion.test.ts`. Depois: Vitest 79 de 79 (incluindo os do Dev B), Node 131 de 131, typecheck e build ok. `uk-spin` em 700ms linear, com `animation: none` pelas duas vias.
 
 ### T6 [P] Portar o Chip
 
@@ -399,7 +399,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "usa fonte do corpo quando pedido".
 - **Gate:** `npm run typecheck`, o teste do Chip, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** feita (commit 29c5fdd). Vermelho: `Chip.test.tsx` por import de `../Chip.tsx` inexistente. Depois: 7 testes do Chip passando e typecheck limpo. Sem teste de CSS próprio além da verificação de prefixo.
+- **Status:** feita (commit 2562168). Vermelho: `Chip.test.tsx` por import de `../Chip.tsx` inexistente. Depois: 7 testes do Chip passando e typecheck limpo. Sem teste de CSS próprio além da verificação de prefixo.
 
 ### T7 [P] Portar o Badge com tons
 
@@ -416,7 +416,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "usa o tom de aviso quando pedido".
 - **Gate:** `npm run typecheck`, o teste do Badge, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** feita (commit f36cf5b). Vermelho: `Badge.test.tsx` por import inexistente; prova de tipo: com o rótulo opcional, o typecheck acusa 2 erros. Depois: 8 testes do Badge passando. Sem teste de CSS próprio além da verificação de prefixo.
+- **Status:** feita (commit e178f96). Vermelho: `Badge.test.tsx` por import inexistente; prova de tipo: com o rótulo opcional, o typecheck acusa 2 erros. Depois: 8 testes do Badge passando. Sem teste de CSS próprio além da verificação de prefixo.
 
 ### T8 [P] Portar o Skeleton, com aviso por propriedade e parada no movimento reduzido
 
@@ -435,7 +435,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest) e `node:test` do estilo. Devem falhar primeiro: "anuncia o texto de aviso numa região de status" e "o brilho para com movimento reduzido marcado pela página".
 - **Gate:** `npm run typecheck`, os testes da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 7cb300d). Vermelho: `Skeleton.test.tsx` por import inexistente e `skeletonMotion.test.ts` com 5 de 5 falhas. Depois: 14 Vitest e 5 `node:test` passando e typecheck limpo. Base e brilho usam `skeleton-base` e `skeleton-sheen`.
+- **Status:** feita (commit 24d0609). Vermelho: `Skeleton.test.tsx` por import inexistente e `skeletonMotion.test.ts` com 5 de 5 falhas. Depois: 14 Vitest e 5 `node:test` passando e typecheck limpo. Base e brilho usam `skeleton-base` e `skeleton-sheen`.
 
 ### T9 [P] Portar o Button
 
@@ -454,7 +454,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "carregando, o clique não chama a ação".
 - **Gate:** `npm run typecheck`, o teste do Button, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 8ecd27b). Vermelho: `Button.test.tsx` com o componente nulo deu 20 falhas e `buttonMotion.test.ts` 7 falhas contra o CSS anterior; prova de tipo: com o texto opcional, o typecheck falha. O hover do principal é `linear-gradient(180deg, brand-hover-start, brand-hover-end)`, sem `filter`; transições e encolher zerados pelas duas vias de movimento reduzido. Depois: Node 138, Vitest 101, typecheck e build ok.
+- **Status:** feita (commit 8046099). Vermelho: `Button.test.tsx` com o componente nulo deu 20 falhas e `buttonMotion.test.ts` 7 falhas contra o CSS anterior; prova de tipo: com o texto opcional, o typecheck falha. O hover do principal é `linear-gradient(180deg, brand-hover-start, brand-hover-end)`, sem `filter`; transições e encolher zerados pelas duas vias de movimento reduzido. Depois: Node 138, Vitest 101, typecheck e build ok.
 
 ### T10 [P] Portar o IconButton
 
@@ -472,7 +472,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest e typecheck). Deve falhar primeiro: "o nome acessível é o rótulo".
 - **Gate:** `npm run typecheck`, o teste do IconButton, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** feita (commit b1f1745). Vermelho: 7 falhas em `IconButton.test.tsx` e 5 em `iconButtonMotion.test.ts`; prova de tipo: com o rótulo opcional, o typecheck falha. O `expectTypeOf` com `toExtend` não pega propriedade extra, então o teste usa `keyof Props` para provar que `children` e `aria-label` não existem. Depois: Node 143, Vitest 110.
+- **Status:** feita (commit 926d7c3). Vermelho: 7 falhas em `IconButton.test.tsx` e 5 em `iconButtonMotion.test.ts`; prova de tipo: com o rótulo opcional, o typecheck falha. O `expectTypeOf` com `toExtend` não pega propriedade extra, então o teste usa `keyof Props` para provar que `children` e `aria-label` não existem. Depois: Node 143, Vitest 110.
 
 ### T11 [P] Portar o TextField, com foco opcional no erro
 
@@ -492,7 +492,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "com erro, o campo é marcado como inválido e descrito pela mensagem", e na parte de foco, "não volta o foco ao campo quando o mesmo erro é renderizado de novo".
 - **Gate:** `npm run typecheck`, o teste do TextField, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 14d1083). Vermelho com o efeito ingênuo do portfólio: 3 testes de foco falharam. O efeito final guarda o erro anterior e só foca na passagem de vazio para preenchido; um teste cobre que erro de texto vazio passando a preenchido também foca. Depois: 24 testes do TextField passando e typecheck limpo; axe limpo com dica, erro, obrigatório e várias linhas. Sem teste de CSS próprio além da verificação de prefixo.
+- **Status:** feita (commit 35d073f). Vermelho com o efeito ingênuo do portfólio: 3 testes de foco falharam. O efeito final guarda o erro anterior e só foca na passagem de vazio para preenchido; um teste cobre que erro de texto vazio passando a preenchido também foca. Depois: 24 testes do TextField passando e typecheck limpo; axe limpo com dica, erro, obrigatório e várias linhas. Sem teste de CSS próprio além da verificação de prefixo.
 
 ### T12 Provar o pacote com os 8 componentes
 
@@ -510,20 +510,20 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** integração (`node:test`). Deve falhar primeiro: "a biblioteca exporta os 8 componentes", antes de ajustar a lista esperada.
 - **Gate:** `npm run typecheck`, `npm run build`, `npm test`, `npm pack --dry-run`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** feita (commit 4c90bf7). O consumidor em `build.test.ts` instala o pacote via `npm pack`. Testes: não instala `dist/catalog` (vermelho antes); exporta exatamente os 8 nomes; consumidor tipado com os 8 componentes mais `IconName` e `IconSize`; nome e tamanho de ícone inválidos recusados; sem `.ts` nem `#src` nos `.d.ts` instalados. Depois: 15 de 15 em `build.test.ts` e typecheck limpo.
+- **Status:** feita (commit 3a53c7d). O consumidor em `build.test.ts` instala o pacote via `npm pack`. Testes: não instala `dist/catalog` (vermelho antes); exporta exatamente os 8 nomes; consumidor tipado com os 8 componentes mais `IconName` e `IconSize`; nome e tamanho de ícone inválidos recusados; sem `.ts` nem `#src` nos `.d.ts` instalados. Depois: 15 de 15 em `build.test.ts` e typecheck limpo.
 
 ### Correções da revisão parcial
 
 Correções feitas depois da revisão parcial. Algumas tocaram arquivos fora do "Onde" das tarefas originais e ficam registradas aqui como correções de revisão.
 
-- **B1** (bloqueio, commit db629c5): helper `cssOutsideMedia`; os quatro testes de movimento (Spinner, Skeleton, Button e IconButton) exigem a regra de `:root[data-motion="reduced"]` fora do `@media`. Vermelho: 8 testes falharam com as regras movidas para dentro do `@media`. Arquivos fora da tarefa original: os testes de movimento.
-- **B2** (bloqueio, commit ba083c8): o teste do conteúdo do pacote cria o próprio `dist/catalog/catalog-probe.html` e o remove ao fim. Vermelho: com `dist/catalog/` em `files`, o teste falhou. Arquivo fora da tarefa original: `packageContents.test.ts`.
-- **S3** (sugestão, commit cc7ba51): `emitDeclarations` apaga os `.d.ts` antigos da pasta de saída antes de gerar. Vermelho: "não deixa tipos antigos que sobraram". Arquivos fora da tarefa original: `emitDeclarations` e o teste dele.
-- **S4** (sugestão, commit b4b9ab1): a configuração temporária dos tipos vai para uma pasta do sistema, com `extends` e `files` absolutos e `typeRoots` apontando para `node_modules/@types` do projeto. Vermelho: EACCES ao gravar `tsconfig.entry.*` em pasta sem escrita. Arquivos fora da tarefa original: `emitDeclarations` e o teste dele.
+- **B1** (bloqueio, commit cbc85ca): helper `cssOutsideMedia`; os quatro testes de movimento (Spinner, Skeleton, Button e IconButton) exigem a regra de `:root[data-motion="reduced"]` fora do `@media`. Vermelho: 8 testes falharam com as regras movidas para dentro do `@media`. Arquivos fora da tarefa original: os testes de movimento.
+- **B2** (bloqueio, commit f2d81d6): o teste do conteúdo do pacote cria o próprio `dist/catalog/catalog-probe.html` e o remove ao fim. Vermelho: com `dist/catalog/` em `files`, o teste falhou. Arquivo fora da tarefa original: `packageContents.test.ts`.
+- **S3** (sugestão, commit 0403762): `emitDeclarations` apaga os `.d.ts` antigos da pasta de saída antes de gerar. Vermelho: "não deixa tipos antigos que sobraram". Arquivos fora da tarefa original: `emitDeclarations` e o teste dele.
+- **S4** (sugestão, commit c843ac0): a configuração temporária dos tipos vai para uma pasta do sistema, com `extends` e `files` absolutos e `typeRoots` apontando para `node_modules/@types` do projeto. Vermelho: EACCES ao gravar `tsconfig.entry.*` em pasta sem escrita. Arquivos fora da tarefa original: `emitDeclarations` e o teste dele.
 - **S5** (sugestão): resolvida pela T12, com o consumidor instalado via `npm pack`.
-- **S6** (sugestão): o commit dff15de (T4) tocou `scripts/test/build.test.ts`, fora do "Onde" da T4, para ligar `react` e `@types/react` no consumidor. A justificativa está na mensagem do commit.
+- **S6** (sugestão): o commit 941b34c (T4) tocou `scripts/test/build.test.ts`, fora do "Onde" da T4, para ligar `react` e `@types/react` no consumidor. A justificativa está na mensagem do commit.
 
-Suíte no último commit (b4b9ab1): 155 `node:test` e 134 Vitest passando, build ok, `npm pack --dry-run` com 29 arquivos.
+Suíte no último commit (c843ac0): 155 `node:test` e 134 Vitest passando, build ok, `npm pack --dry-run` com 29 arquivos.
 
 Observações: Chip, Badge e TextField não têm teste de CSS próprio além da verificação de prefixo. O projeto não tem `jest-dom` nem `user-event`; os testes usam `fireEvent`.
 
@@ -531,22 +531,22 @@ Observações: Chip, Badge e TextField não têm teste de CSS próprio além da 
 
 Bloqueios do reviewer, corrigidos pelo Dev A, só em testes, sem mudança de código de produção:
 
-- **Bloqueio 1** (commit c250f32): os quatro testes de movimento (Spinner, Skeleton, Button e IconButton) ganharam o teste "a regra sem atributo na página fica só dentro do @media de movimento reduzido", que recusa a regra `:root:not([data-motion]) .uk-<componente>` fora do `@media`. Mutação: tirar as regras de dentro dos `@media` de movimento reduzido no `components.css` derrubou os 4 testes novos e os 6 da via do sistema. Depois: 38 de 38 em `src/styles/test`.
-- **Bloqueio 2** (commit 8a09bd8): dois casos novos no `TextField.test.tsx`, os dois começando sem erro. (i) Opção ligada: o erro A foca, o foco sai, vem o erro B e o foco não volta. (ii) Opção desligada: o erro aparece, a opção é ligada com o mesmo erro e o foco não muda. Mutações em `useFocusOnError.ts`: sem `previousError.current = error`, os 2 casos falham; atualizando o erro anterior só com a opção ligada, o caso (ii) falha. Depois: 26 de 26 no TextField.
-- **S3** (sugestão, commit c007af3): removidos os `as SVGElement`, `as HTMLElement` e `as HTMLInputElement` e o `!` do `build.test.ts`, trocados por `assert.isNotNull`, `assert.instanceOf` e `assert.ok`. O comportamento não muda.
+- **Bloqueio 1** (commit 7c8d0ad): os quatro testes de movimento (Spinner, Skeleton, Button e IconButton) ganharam o teste "a regra sem atributo na página fica só dentro do @media de movimento reduzido", que recusa a regra `:root:not([data-motion]) .uk-<componente>` fora do `@media`. Mutação: tirar as regras de dentro dos `@media` de movimento reduzido no `components.css` derrubou os 4 testes novos e os 6 da via do sistema. Depois: 38 de 38 em `src/styles/test`.
+- **Bloqueio 2** (commit b939254): dois casos novos no `TextField.test.tsx`, os dois começando sem erro. (i) Opção ligada: o erro A foca, o foco sai, vem o erro B e o foco não volta. (ii) Opção desligada: o erro aparece, a opção é ligada com o mesmo erro e o foco não muda. Mutações em `useFocusOnError.ts`: sem `previousError.current = error`, os 2 casos falham; atualizando o erro anterior só com a opção ligada, o caso (ii) falha. Depois: 26 de 26 no TextField.
+- **S3** (sugestão, commit 0955fcb): removidos os `as SVGElement`, `as HTMLElement` e `as HTMLInputElement` e o `!` do `build.test.ts`, trocados por `assert.isNotNull`, `assert.instanceOf` e `assert.ok`. O comportamento não muda.
 
-Gate depois das correções (c007af3): typecheck e build ok, 159 `node:test` e 136 Vitest passando.
+Gate depois das correções (0955fcb): typecheck e build ok, 159 `node:test` e 136 Vitest passando.
 
 Sugestões da revisão final:
 
 - **S1:** os Status de T6, T8, T11 e T12 passam a citar o typecheck limpo como evidência do gate, como o Dev A e o Dev B relataram em cada commit. Registrado.
 - **S2:** o estilo do Chip, dos tons do Badge e do TextField (texto de 16 pixels, altura mínima de toque, contorno de foco, borda forte e de controle, CA-52 e CA-54) não tem teste de CSS próprio. Fica com o QA e o Designer, na validação visual.
-- **S4:** os hovers do IconButton e do botão discreto não excluem o estado desabilitado, e o IconButton não tem estilo de desabilitado. Fica com o Designer. Tratada no commit 2714779 (dev-front-2): o hover do IconButton exclui `:disabled` e `[aria-disabled="true"]` dentro do `@media (hover: hover)`; o IconButton desabilitado fica com `opacity: 0.5` e `cursor: not-allowed`; o hover do Button discreto (`ghost`) passa para dentro do `@media (hover: hover)`, com a mesma dupla exclusão. Vermelho antes do CSS, 3 testes: "hover do Button ghost: só se aplica a um botão disponível e só onde há ponteiro", "IconButton: o hover só se aplica a um botão que está disponível, e só onde há ponteiro" e "IconButton: desabilitado fica com metade da opacidade e cursor de não permitido". Helper novo `src/styles/test/extractMediaBlocks.ts`. Gate: typecheck e build ok, 162 `node:test` e 136 Vitest passando.
+- **S4:** os hovers do IconButton e do botão discreto não excluem o estado desabilitado, e o IconButton não tem estilo de desabilitado. Fica com o Designer. Tratada no commit e152fba (dev-front-2): o hover do IconButton exclui `:disabled` e `[aria-disabled="true"]` dentro do `@media (hover: hover)`; o IconButton desabilitado fica com `opacity: 0.5` e `cursor: not-allowed`; o hover do Button discreto (`ghost`) passa para dentro do `@media (hover: hover)`, com a mesma dupla exclusão. Vermelho antes do CSS, 3 testes: "hover do Button ghost: só se aplica a um botão disponível e só onde há ponteiro", "IconButton: o hover só se aplica a um botão que está disponível, e só onde há ponteiro" e "IconButton: desabilitado fica com metade da opacidade e cursor de não permitido". Helper novo `src/styles/test/extractMediaBlocks.ts`. Gate: typecheck e build ok, 162 `node:test` e 136 Vitest passando.
 
 Sugestões do reviewer sobre a correção da S4:
 
-- **s1** (commit deb14b1, Refactor): novo helper `src/styles/test/findBlockEnd.ts`, usado por `cssOutsideMedia.ts` e `extractMediaBlocks.ts`. O reviewer conferiu saídas idênticas em 6 entradas de borda.
-- **s2 e s3** (commit 3c37179, Test): novo helper `src/styles/test/findRules.ts`. O teste de desabilitado junta as declarações de toda regra com o seletor, combinada ou separada. Todo hover do IconButton e do ghost dentro do `@media (hover: hover)` exige as duas exclusões (`:not`), e nenhum hover pode ficar fora do media. Divergência: s2 e s3 ficaram num commit só, porque reescrevem o mesmo bloco de testes e usam o mesmo helper novo; o reviewer aceitou.
+- **s1** (commit cf002ed, Refactor): novo helper `src/styles/test/findBlockEnd.ts`, usado por `cssOutsideMedia.ts` e `extractMediaBlocks.ts`. O reviewer conferiu saídas idênticas em 6 entradas de borda.
+- **s2 e s3** (commit 133d540, Test): novo helper `src/styles/test/findRules.ts`. O teste de desabilitado junta as declarações de toda regra com o seletor, combinada ou separada. Todo hover do IconButton e do ghost dentro do `@media (hover: hover)` exige as duas exclusões (`:not`), e nenhum hover pode ficar fora do media. Divergência: s2 e s3 ficaram num commit só, porque reescrevem o mesmo bloco de testes e usam o mesmo helper novo; o reviewer aceitou.
 - Evidência: as mutações do dev e do reviewer (hover sem `:not` no media, opacidade, cursor, ghost fora do `@media` e outras) derrubam teste. Gate: typecheck e build ok, 164 `node:test` e 136 Vitest passando.
 - **s4** e **s5**, não tratadas: casos improváveis. Decidido: não entram na #9; viram issues depois da entrega (ver Dúvidas).
 
@@ -570,7 +570,7 @@ Sugestões do reviewer sobre a correção da S4:
 
 ### Fechamento
 
-O reviewer-3 aprovou o código e a wiki, e o Designer e o QA validaram, sem bloqueio em aberto. Status geral `implementada`. A T13 (rebase sobre a `main`) segue pendente até a mesclagem do PR #11.
+O reviewer-3 aprovou o código e a wiki, e o Designer e o QA validaram, sem bloqueio em aberto. Status geral `implementada`. A T13 (rebase sobre a `main`) foi feita depois da mesclagem do PR #11, e os hashes desta especificação são os da branch refeita.
 
 ### T13 Atualizar a branch depois da mesclagem do PR #11
 
@@ -588,7 +588,7 @@ O reviewer-3 aprovou o código e a wiki, e o Designer e o QA validaram, sem bloq
 - **Teste:** nenhum novo.
 - **Gate:** `npm run typecheck`, `npm run build`, `npm test`, `npm pack --dry-run`.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (dev-front-2, sem push). A branch foi refeita sobre a `origin/main` depois da mesclagem do PR #11; os 35 commits da #9 ganharam hashes novos (HEAD c78ad7a antes deste registro), sem os commits da #8 duplicados, e o commit de tokens (66889d0) segue antes dos commits de componente. Os hashes citados nesta especificação foram trocados pelos novos. Gate depois do rebase: typecheck e build ok, 164 `node:test` e 136 Vitest passando, `npm pack --dry-run` com 29 arquivos, sem o catálogo.
 
 ### T14 Atualizar a wiki com os componentes do kit
 
