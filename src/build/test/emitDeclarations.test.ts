@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { after, before, describe, it } from "node:test"
@@ -80,5 +80,37 @@ describe("emitDeclarations em pasta de saída já usada", () => {
 
     it("não apaga o que não é tipo na pasta de saída", () => {
         assert.ok(existsSync(join(staleOutput, "tokens.css")))
+    })
+})
+
+describe("emitDeclarations com a pasta do projeto sem permissão de escrita", () => {
+    const lockedFolder = mkdtempSync(join(tmpdir(), "ui-kit-declarations-locked-"))
+    const lockedOutput = join(lockedFolder, "out")
+    const lockedProject = join(lockedFolder, "project")
+
+    before(() => {
+        mkdirSync(join(lockedProject, "src"), { recursive: true })
+        writeFileSync(join(lockedProject, "src", "index.ts"), "export const x = 1\n")
+        writeFileSync(join(lockedProject, "package.json"), JSON.stringify({ type: "module" }))
+        writeFileSync(
+            join(lockedProject, "tsconfig.json"),
+            JSON.stringify({
+                extends: join(projectRoot, "tsconfig.build.json"),
+                compilerOptions: { rootDir: "src", types: [] },
+                files: ["src/index.ts"]
+            })
+        )
+        chmodSync(lockedProject, 0o555)
+        emitDeclarations(join(lockedProject, "tsconfig.json"), join(lockedProject, "src", "index.ts"), lockedOutput)
+    })
+
+    after(() => {
+        chmodSync(lockedProject, 0o755)
+        rmSync(lockedFolder, { recursive: true, force: true })
+    })
+
+    it("gera os tipos sem gravar arquivo de configuração na pasta do projeto", () => {
+        assert.ok(existsSync(join(lockedOutput, "index.d.ts")))
+        assert.deepEqual(readdirSync(lockedProject).sort(), ["package.json", "src", "tsconfig.json"])
     })
 })

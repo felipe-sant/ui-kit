@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process"
-import { randomUUID } from "node:crypto"
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { basename, dirname, join } from "node:path"
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
 import rewriteDeclarationExtensions from "#src/build/rewriteDeclarationExtensions.ts"
 import rewriteInternalAliases from "#src/build/rewriteInternalAliases.ts"
 
@@ -27,12 +27,17 @@ const rewriteEmittedDeclarations = (outputFolder: string): void => {
 const emitDeclarations = (tsconfigPath: string, entry: string, outputFolder: string): void => {
     removeStaleDeclarations(outputFolder)
     const typescriptBinary = join(packageRoot, "node_modules", ".bin", "tsc")
-    const entryConfigPath = join(dirname(tsconfigPath), `tsconfig.entry.${randomUUID()}.json`)
-    writeFileSync(entryConfigPath, JSON.stringify({ extends: `./${basename(tsconfigPath)}`, files: [entry] }))
+    const entryConfigFolder = mkdtempSync(join(tmpdir(), "ui-kit-entry-"))
+    const entryConfigPath = join(entryConfigFolder, "tsconfig.json")
+    writeFileSync(entryConfigPath, JSON.stringify({
+            extends: resolve(tsconfigPath),
+            compilerOptions: { typeRoots: [join(dirname(resolve(tsconfigPath)), "node_modules", "@types")] },
+            files: [resolve(entry)]
+        }))
     try {
         execFileSync(typescriptBinary, ["-p", entryConfigPath, "--outDir", outputFolder], { stdio: "inherit" })
     } finally {
-        rmSync(entryConfigPath, { force: true })
+        rmSync(entryConfigFolder, { recursive: true, force: true })
     }
     rewriteEmittedDeclarations(outputFolder)
 }
