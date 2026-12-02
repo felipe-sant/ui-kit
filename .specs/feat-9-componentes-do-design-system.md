@@ -541,7 +541,17 @@ Sugestões da revisão final:
 
 - **S1:** os Status de T6, T8, T11 e T12 passam a citar o typecheck limpo como evidência do gate, como o Dev A e o Dev B relataram em cada commit. Registrado.
 - **S2:** o estilo do Chip, dos tons do Badge e do TextField (texto de 16 pixels, altura mínima de toque, contorno de foco, borda forte e de controle, CA-52 e CA-54) não tem teste de CSS próprio. Fica com o QA e o Designer, na validação visual.
-- **S4:** os hovers do IconButton e do botão discreto não excluem o estado desabilitado, e o IconButton não tem estilo de desabilitado. Fica com o Designer.
+- **S4:** os hovers do IconButton e do botão discreto não excluem o estado desabilitado, e o IconButton não tem estilo de desabilitado. Fica com o Designer. Tratada no commit 2714779 (dev-front-2): o hover do IconButton exclui `:disabled` e `[aria-disabled="true"]` dentro do `@media (hover: hover)`; o IconButton desabilitado fica com `opacity: 0.5` e `cursor: not-allowed`; o hover do Button discreto (`ghost`) passa para dentro do `@media (hover: hover)`, com a mesma dupla exclusão. Vermelho antes do CSS, 3 testes: "hover do Button ghost: só se aplica a um botão disponível e só onde há ponteiro", "IconButton: o hover só se aplica a um botão que está disponível, e só onde há ponteiro" e "IconButton: desabilitado fica com metade da opacidade e cursor de não permitido". Helper novo `src/styles/test/extractMediaBlocks.ts`. Gate: typecheck e build ok, 162 `node:test` e 136 Vitest passando.
+
+### Validação do Designer
+
+- Nenhum bloqueio.
+- Contrastes ok: Chip 8,88:1 e 10,14:1; Badge de 5,2:1 a 6,8:1; borda do TextField 4,22:1 e 3,27:1.
+- Movimento reduzido ok no Chrome 158, nos 4 casos.
+- Não verificado: hover real com mouse, Safari, Firefox e toque.
+- Pendentes, para decisão do dono:
+  - **N1:** a borda do botão secundário usa `border-strong`, com 1,76:1 no tema claro.
+  - **N2:** o Chip fica com 11 pixels.
 
 ### T13 Atualizar a branch depois da mesclagem do PR #11
 
@@ -585,7 +595,7 @@ Sugestões da revisão final:
 
 ### Para o usuário
 
-Nenhuma em aberto.
+Em aberto: N1 e N2, logo abaixo das respondidas.
 
 Respondidas pelo usuário:
 
@@ -598,6 +608,11 @@ Respondidas pelo usuário:
 - **U-06:** mesma worktree para os dois devs, com o protocolo de arquivo compartilhado. O rebase é só o da T13.
 - **U-07:** sim. A sugestão adiada da #8 entra na T1.
 - **Diretivas de compilador:** até o claude-kit esclarecer, `@ts-expect-error` conta como comentário proibido. Os testes de tipo usam `expectTypeOf`.
+
+Em aberto, levantadas pelo Designer na validação (decisão do dono):
+
+- **N1:** a borda do botão secundário usa `border-strong`, com contraste de 1,76:1 no tema claro. Manter ou trocar?
+- **N2:** o Chip fica com 11 pixels, o valor dos tokens do kit. Manter ou trocar?
 
 ### Para o product-owner
 
