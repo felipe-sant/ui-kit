@@ -347,7 +347,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (`node:test`). Deve falhar primeiro, com os valores de hoje: "o texto fraco do claro tem contraste menor que o texto corrido" (hoje os dois são iguais) e "a borda forte do escuro tem 3:1 sobre o fundo da página" (hoje 1,54:1), mais "os tokens do Skeleton e do hover existem nos dois temas com os valores aprovados" (no JSON e no CSS gerado). O vermelho vai na entrega.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 46a47a9, só tokens). Vermelho: 15 falhas em `buildTokensCss.test.ts`. Depois: 33 de 33 no arquivo, typecheck limpo. O catálogo não depende dos valores antigos. A nova descrição do `neutral-700` é "Escala neutra. Tom de texto corrido no tema claro.", e o Designer ainda a está conferindo.
+- **Status:** feita (commit 46a47a9, só tokens). Vermelho: 15 falhas em `buildTokensCss.test.ts`. Depois: 33 de 33 no arquivo, typecheck limpo. O catálogo não depende dos valores antigos. A nova descrição do `neutral-700` é "Escala neutra. Tom de texto corrido no tema claro.", e o Designer ainda a está conferindo. Depois, o commit 6d73104 ajustou a redação das descrições de `neutral-700`, `text-weak` e `border-strong`, como sugerido pelo Designer; nenhum teste afetado.
 
 ### T4 [P] Portar o Icon
 
@@ -399,7 +399,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "usa fonte do corpo quando pedido".
 - **Gate:** `npm run typecheck`, o teste do Chip, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 29c5fdd). Vermelho: `Chip.test.tsx` por import de `../Chip.tsx` inexistente. Depois: 7 testes do Chip passando. Sem teste de CSS próprio além da verificação de prefixo.
 
 ### T7 [P] Portar o Badge com tons
 
@@ -416,7 +416,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "usa o tom de aviso quando pedido".
 - **Gate:** `npm run typecheck`, o teste do Badge, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit f36cf5b). Vermelho: `Badge.test.tsx` por import inexistente; prova de tipo: com o rótulo opcional, o typecheck acusa 2 erros. Depois: 8 testes do Badge passando. Sem teste de CSS próprio além da verificação de prefixo.
 
 ### T8 [P] Portar o Skeleton, com aviso por propriedade e parada no movimento reduzido
 
@@ -435,7 +435,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest) e `node:test` do estilo. Devem falhar primeiro: "anuncia o texto de aviso numa região de status" e "o brilho para com movimento reduzido marcado pela página".
 - **Gate:** `npm run typecheck`, os testes da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 7cb300d). Vermelho: `Skeleton.test.tsx` por import inexistente e `skeletonMotion.test.ts` com 5 de 5 falhas. Depois: 14 Vitest e 5 `node:test` passando. Base e brilho usam `skeleton-base` e `skeleton-sheen`.
 
 ### T9 [P] Portar o Button
 
@@ -454,7 +454,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "carregando, o clique não chama a ação".
 - **Gate:** `npm run typecheck`, o teste do Button, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 8ecd27b). Vermelho: `Button.test.tsx` com o componente nulo deu 20 falhas e `buttonMotion.test.ts` 7 falhas contra o CSS anterior; prova de tipo: com o texto opcional, o typecheck falha. O hover do principal é `linear-gradient(180deg, brand-hover-start, brand-hover-end)`, sem `filter`; transições e encolher zerados pelas duas vias de movimento reduzido. Depois: Node 138, Vitest 101, typecheck e build ok.
 
 ### T10 [P] Portar o IconButton
 
@@ -472,7 +472,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest e typecheck). Deve falhar primeiro: "o nome acessível é o rótulo".
 - **Gate:** `npm run typecheck`, o teste do IconButton, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit b1f1745). Vermelho: 7 falhas em `IconButton.test.tsx` e 5 em `iconButtonMotion.test.ts`; prova de tipo: com o rótulo opcional, o typecheck falha. O `expectTypeOf` com `toExtend` não pega propriedade extra, então o teste usa `keyof Props` para provar que `children` e `aria-label` não existem. Depois: Node 143, Vitest 110.
 
 ### T11 [P] Portar o TextField, com foco opcional no erro
 
@@ -492,7 +492,7 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "com erro, o campo é marcado como inválido e descrito pela mensagem", e na parte de foco, "não volta o foco ao campo quando o mesmo erro é renderizado de novo".
 - **Gate:** `npm run typecheck`, o teste do TextField, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 14d1083). Vermelho com o efeito ingênuo do portfólio: 3 testes de foco falharam. O efeito final guarda o erro anterior e só foca na passagem de vazio para preenchido; um teste cobre que erro de texto vazio passando a preenchido também foca. Depois: 24 testes do TextField passando; axe limpo com dica, erro, obrigatório e várias linhas. Sem teste de CSS próprio além da verificação de prefixo.
 
 ### T12 Provar o pacote com os 8 componentes
 
@@ -510,7 +510,22 @@ Dev A e Dev B usam a mesma worktree e a mesma branch, e editam `src/styles/compo
 - **Teste:** integração (`node:test`). Deve falhar primeiro: "a biblioteca exporta os 8 componentes", antes de ajustar a lista esperada.
 - **Gate:** `npm run typecheck`, `npm run build`, `npm test`, `npm pack --dry-run`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 4c90bf7). O consumidor em `build.test.ts` instala o pacote via `npm pack`. Testes: não instala `dist/catalog` (vermelho antes); exporta exatamente os 8 nomes; consumidor tipado com os 8 componentes mais `IconName` e `IconSize`; nome e tamanho de ícone inválidos recusados; sem `.ts` nem `#src` nos `.d.ts` instalados. Depois: 15 de 15 em `build.test.ts`.
+
+### Correções da revisão parcial
+
+Correções feitas depois da revisão parcial. Algumas tocaram arquivos fora do "Onde" das tarefas originais e ficam registradas aqui como correções de revisão.
+
+- **B1** (bloqueio, commit db629c5): helper `cssOutsideMedia`; os quatro testes de movimento (Spinner, Skeleton, Button e IconButton) exigem a regra de `:root[data-motion="reduced"]` fora do `@media`. Vermelho: 8 testes falharam com as regras movidas para dentro do `@media`. Arquivos fora da tarefa original: os testes de movimento.
+- **B2** (bloqueio, commit ba083c8): o teste do conteúdo do pacote cria o próprio `dist/catalog/catalog-probe.html` e o remove ao fim. Vermelho: com `dist/catalog/` em `files`, o teste falhou. Arquivo fora da tarefa original: `packageContents.test.ts`.
+- **S3** (sugestão, commit cc7ba51): `emitDeclarations` apaga os `.d.ts` antigos da pasta de saída antes de gerar. Vermelho: "não deixa tipos antigos que sobraram". Arquivos fora da tarefa original: `emitDeclarations` e o teste dele.
+- **S4** (sugestão, commit b4b9ab1): a configuração temporária dos tipos vai para uma pasta do sistema, com `extends` e `files` absolutos e `typeRoots` apontando para `node_modules/@types` do projeto. Vermelho: EACCES ao gravar `tsconfig.entry.*` em pasta sem escrita. Arquivos fora da tarefa original: `emitDeclarations` e o teste dele.
+- **S5** (sugestão): resolvida pela T12, com o consumidor instalado via `npm pack`.
+- **S6** (sugestão): o commit dff15de (T4) tocou `scripts/test/build.test.ts`, fora do "Onde" da T4, para ligar `react` e `@types/react` no consumidor. A justificativa está na mensagem do commit.
+
+Suíte no último commit (b4b9ab1): 155 `node:test` e 134 Vitest passando, build ok, `npm pack --dry-run` com 29 arquivos.
+
+Observações: Chip, Badge e TextField não têm teste de CSS próprio além da verificação de prefixo. O projeto não tem `jest-dom` nem `user-event`; os testes usam `fireEvent`.
 
 ### T13 Atualizar a branch depois da mesclagem do PR #11
 
