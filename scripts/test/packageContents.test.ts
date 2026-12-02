@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 
@@ -52,8 +52,13 @@ describe("conteúdo do pacote", () => {
 
     it("publica os tipos de componentes em subpastas, mas não o catálogo", () => {
         const probeFolder = join(repositoryRoot, "dist", "probe-components")
+        const catalogFolder = join(repositoryRoot, "dist", "catalog")
+        const catalogFolderExisted = existsSync(catalogFolder)
+        const catalogProbe = join(catalogFolder, "catalog-probe.html")
         mkdirSync(probeFolder, { recursive: true })
+        mkdirSync(catalogFolder, { recursive: true })
         writeFileSync(join(probeFolder, "Probe.d.ts"), "export {}\n")
+        writeFileSync(catalogProbe, "<!doctype html>\n")
         try {
             const packed = listPackedFiles()
 
@@ -61,6 +66,10 @@ describe("conteúdo do pacote", () => {
             assert.deepEqual(packed.filter((file) => file.startsWith("dist/catalog")), [])
         } finally {
             rmSync(probeFolder, { recursive: true, force: true })
+            rmSync(catalogProbe, { force: true })
+            if (!catalogFolderExisted) {
+                rmSync(catalogFolder, { recursive: true, force: true })
+            }
         }
     })
 
