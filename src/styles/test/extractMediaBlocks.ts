@@ -1,29 +1,16 @@
+import { findBlockEnd } from "./findBlockEnd.ts"
+
 export const extractMediaBlocks = (css: string, query: string): string => {
     const header = `@media ${query}`
     let result = ""
     let index = css.indexOf(header)
 
     while (index !== -1) {
-        let cursor = css.indexOf("{", index)
-        const bodyStart = cursor + 1
-        let depth = 0
+        const openingBrace = css.indexOf("{", index)
+        const blockEnd = findBlockEnd(css, openingBrace)
 
-        while (cursor < css.length) {
-            if (css[cursor] === "{") {
-                depth += 1
-            } else if (css[cursor] === "}") {
-                depth -= 1
-
-                if (depth === 0) {
-                    break
-                }
-            }
-
-            cursor += 1
-        }
-
-        result += css.slice(bodyStart, cursor)
-        index = css.indexOf(header, cursor)
+        result += css.slice(openingBrace + 1, blockEnd)
+        index = css.indexOf(header, blockEnd)
     }
 
     return result

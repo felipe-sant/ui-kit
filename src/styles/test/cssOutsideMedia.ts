@@ -1,3 +1,5 @@
+import { findBlockEnd } from "./findBlockEnd.ts"
+
 export const removeMediaBlocks = (css: string): string => {
     let result = ""
     let index = 0
@@ -11,28 +13,13 @@ export const removeMediaBlocks = (css: string): string => {
         }
 
         result += css.slice(index, mediaStart)
-        let depth = 0
-        let cursor = css.indexOf("{", mediaStart)
+        const openingBrace = css.indexOf("{", mediaStart)
 
-        if (cursor === -1) {
+        if (openingBrace === -1) {
             break
         }
 
-        while (cursor < css.length) {
-            if (css[cursor] === "{") {
-                depth += 1
-            } else if (css[cursor] === "}") {
-                depth -= 1
-
-                if (depth === 0) {
-                    break
-                }
-            }
-
-            cursor += 1
-        }
-
-        index = cursor + 1
+        index = findBlockEnd(css, openingBrace) + 1
     }
 
     return result
