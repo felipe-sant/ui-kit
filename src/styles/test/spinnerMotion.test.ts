@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 
+import { removeMediaBlocks } from "./cssOutsideMedia.ts"
+
 const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf8")
+const cssOutsideMedia = removeMediaBlocks(css)
 
 describe("movimento do Spinner no components.css", () => {
     it("gira uma volta a cada 700 ms em ritmo constante e sem fim", () => {
@@ -19,7 +22,7 @@ describe("movimento do Spinner no components.css", () => {
     })
 
     it("para o giro quando a página marca o movimento reduzido", () => {
-        assert.match(css, /:root\[data-motion="reduced"\] \.uk-spinner__arc\s*\{\s*animation:\s*none/)
+        assert.match(cssOutsideMedia, /:root\[data-motion="reduced"\] \.uk-spinner__arc\s*\{\s*animation:\s*none/)
     })
 
     it("não para o giro fora das duas vias, para o modo escolhido pela página valer sobre o sistema", () => {

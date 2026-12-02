@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 
+import { removeMediaBlocks } from "./cssOutsideMedia.ts"
+
 const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf8")
+const cssOutsideMedia = removeMediaBlocks(css)
 
 describe("movimento do Button no components.css", () => {
     it("tira as transições quando o sistema pede menos movimento e a página não escolheu outro modo", () => {
@@ -21,11 +24,11 @@ describe("movimento do Button no components.css", () => {
     })
 
     it("tira as transições quando a página marca o movimento reduzido", () => {
-        assert.match(css, /:root\[data-motion="reduced"\] \.uk-button\s*\{\s*transition:\s*none/)
+        assert.match(cssOutsideMedia, /:root\[data-motion="reduced"\] \.uk-button\s*\{\s*transition:\s*none/)
     })
 
     it("não encolhe ao clicar quando a página marca o movimento reduzido", () => {
-        assert.match(css, /:root\[data-motion="reduced"\] \.uk-button:active[^{]*\{\s*transform:\s*none/)
+        assert.match(cssOutsideMedia, /:root\[data-motion="reduced"\] \.uk-button:active[^{]*\{\s*transform:\s*none/)
     })
 })
 

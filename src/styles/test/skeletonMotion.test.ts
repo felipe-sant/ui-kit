@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 
+import { removeMediaBlocks } from "./cssOutsideMedia.ts"
+
 const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf8")
+const cssOutsideMedia = removeMediaBlocks(css)
 
 const escapeForPattern = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
@@ -29,9 +32,7 @@ describe("movimento do Skeleton", () => {
     })
 
     it("o brilho para quando a página marca o movimento reduzido", () => {
-        const rule = findRule(':root[data-motion="reduced"] .uk-skeleton')
-
-        assert.match(rule ?? "", /animation:\s*none/)
+        assert.match(cssOutsideMedia, /:root\[data-motion="reduced"\] \.uk-skeleton\s*\{[^}]*animation:\s*none/)
     })
 
     it("a base e o brilho usam os tokens skeleton-base e skeleton-sheen", () => {
