@@ -401,7 +401,7 @@ Observações:
 - **Teste:** unitário, sobre o texto do estilo. Primeiro deve falhar o teste "toda variável usada no arquivo de base existe no arquivo de tokens".
 - **Gate:** `npm run typecheck` e `node --test "src/styles/**/*.test.ts"`.
 - **Modelo:** padrao.
-- **Status:** feita (commit adab4b8).
+- **Status:** feita (commit adab4b8; foco visível conforme a D-01 respondida).
 
 ### T6 [P] - Fazer o catálogo usar as declarações de fonte geradas
 
@@ -499,6 +499,7 @@ Observações:
 Product-owner
 
 - **D-01. Anel de foco:** a espessura (2px) e o afastamento (2px) usam o token de borda ativa (2px) ou ganham tokens próprios, como espessura e afastamento do anel de foco? Isso afeta o foco visível do arquivo de base (T5) e os componentes (T9).
+  - **Respondida (product-owner, Rika):** a espessura do anel usa o token de borda ativa, e o afastamento ganha um token novo, `focus-offset`, de 2px.
 - **D-02. Faixa escura no tema claro:** a superfície do cromo, escolhida como fundo da marca, tem no tema claro o mesmo valor do fundo da página (`#fbf9f5`). No claro, então, ela não é uma faixa escura. Isso é o esperado, ou o fundo da marca no claro precisa de outro valor?
   - **Respondida:** o fundo da marca fica igual ao do portfólio. No tema claro ele tem o mesmo valor do fundo da página, e isso é o esperado.
 - **D-03. Conteúdo do arquivo de base:** além de reset, corpo, títulos e foco visível, o arquivo inclui o resto do estilo global do portfólio? Isso cobre:
@@ -509,9 +510,11 @@ Product-owner
   - corte global de animações com movimento reduzido.
 
   Sem resposta, entra só o que a RN-20 lista.
+  - **Respondida (product-owner, Rika):** o arquivo de base leva só reset, corpo, títulos e foco visível. Link, parágrafo, rolagem, barra de rolagem e corte global de animação ficam de fora, porque os tokens de duração a zero já cobrem os componentes. O usuário pode ampliar depois, em uma issue nova.
 
 Usuário
 
 - **D-04. Wiki:** a edição da wiki (T8) ainda não foi liberada.
   - **Respondida:** a edição foi liberada e a T8 foi feita (commit local 4208ce4 no clone da wiki).
 - **D-05. Testes de movimento:** a mudança na regra dos testes do esqueleto e do giro (T9), de "valor fixo" para "usa o token", precisa ser confirmada antes da T9.
+  - **Respondida (usuário):** os testes de movimento do esqueleto e do giro passam de "valor fixo" para "usa o token" quando a T9 for feita.
