@@ -119,6 +119,78 @@ describe("TextField", () => {
         expect(screen.queryByRole("alert")).toBeNull()
     })
 
+    it.each(["  ", "\t\n ", "\n"])("erro só com espaços em branco se comporta como sem erro", (error) => {
+        const { container } = render(<TextField label="Nome" hint="Dica" error={error} />)
+        const field = screen.getByLabelText("Nome")
+
+        expect(field.getAttribute("aria-invalid")).toBeNull()
+        expect(field.classList.contains("uk-text-field__control--invalid")).toBe(false)
+        expect(description(field)).toBe("Dica")
+        expect(screen.queryByRole("alert")).toBeNull()
+        expect(container.querySelector("svg")).toBeNull()
+    })
+
+    it("erro só com espaços e sem dica não cria mensagem", () => {
+        const { container } = render(<TextField label="Nome" error="  " />)
+
+        expect(container.querySelector(".uk-text-field__message")).toBeNull()
+        expect(screen.getByLabelText("Nome").getAttribute("aria-describedby")).toBeNull()
+    })
+
+    it("erro com texto e espaços ao redor continua sendo erro", () => {
+        const { container } = render(<TextField label="Nome" error="  Informe o nome  " />)
+
+        expect(screen.getByLabelText("Nome").getAttribute("aria-invalid")).toBe("true")
+        expect(screen.getByRole("alert").textContent).toBe("  Informe o nome  ")
+        expect(container.querySelector("svg")).not.toBeNull()
+    })
+
+    it("dica só com espaços se comporta como sem dica", () => {
+        const { container } = render(<TextField label="Nome" hint="  " />)
+
+        expect(container.querySelector(".uk-text-field__message")).toBeNull()
+        expect(screen.getByLabelText("Nome").getAttribute("aria-describedby")).toBeNull()
+    })
+
+    it("com espaço reservado e erro só com espaços reserva a área vazia", () => {
+        const { container } = render(<TextField label="Nome" error="  " reserveMessageSpace />)
+        const message = container.querySelector(".uk-text-field__message")
+
+        assert.isNotNull(message)
+        expect(message.childElementCount).toBe(0)
+    })
+
+    it("não foca o campo quando o erro passa de ausente para só espaços", () => {
+        const { rerender } = render(<TextField label="Nome" focusOnError />)
+
+        rerender(<TextField label="Nome" focusOnError error="  " />)
+
+        expect(document.activeElement).not.toBe(screen.getByLabelText("Nome"))
+    })
+
+    it("foca o campo quando o erro passa de só espaços para texto real", () => {
+        const { rerender } = render(<TextField label="Nome" focusOnError error="  " />)
+
+        rerender(<TextField label="Nome" focusOnError error="Informe o nome" />)
+
+        expect(document.activeElement).toBe(screen.getByLabelText("Nome"))
+    })
+
+    it("não muda o foco quando o erro passa de texto real para só espaços", () => {
+        const { rerender } = render(<TextField label="Nome" focusOnError error="Informe o nome" />)
+        const outside = document.createElement("button")
+        document.body.appendChild(outside)
+        try {
+            outside.focus()
+
+            rerender(<TextField label="Nome" focusOnError error="  " />)
+
+            expect(document.activeElement).toBe(outside)
+        } finally {
+            outside.remove()
+        }
+    })
+
     it("a descrição extra vem junto com a da mensagem", () => {
         render(
             <>

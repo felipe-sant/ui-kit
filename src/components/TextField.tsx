@@ -41,10 +41,12 @@ type TextFieldProps = {
 const DEFAULT_ROWS = 4
 const ERROR_ICON_SIZE = 14
 
+const presentText = (text: string | undefined): string | undefined => (text?.trim() ? text : undefined)
+
 function TextField({
     label,
-    hint,
-    error,
+    hint: rawHint,
+    error: rawError,
     multiline = false,
     rows = DEFAULT_ROWS,
     required = false,
@@ -58,6 +60,8 @@ function TextField({
     ...fieldProps
 }: TextFieldProps): ReactElement {
     const id = useId()
+    const hint = presentText(rawHint)
+    const error = presentText(rawError)
     const fieldRef = useRef<FieldElement | null>(null)
     useFocusOnError(fieldRef, error, focusOnError)
     const setFieldRef = useCallback(

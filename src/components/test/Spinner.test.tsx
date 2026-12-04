@@ -41,6 +41,20 @@ describe("Spinner", () => {
         expect(container.querySelector(".uk-visually-hidden")).toBeNull()
     })
 
+    it.each(["  ", "\t\n ", "\n"])("rótulo só com espaços em branco se comporta como sem rótulo", (label) => {
+        const { container } = render(<Spinner label={label} />)
+
+        expect(screen.queryByRole("status")).toBeNull()
+        expect(container.firstElementChild?.getAttribute("aria-hidden")).toBe("true")
+        expect(container.querySelector(".uk-visually-hidden")).toBeNull()
+    })
+
+    it("rótulo com texto e espaços ao redor continua sendo região de status", () => {
+        render(<Spinner label="  Carregando  " />)
+
+        expect(screen.getByRole("status").textContent).toBe("  Carregando  ")
+    })
+
     it.each([12, 24] as const)("mede exatamente %i pixels no limite", (size) => {
         const { container } = render(<Spinner size={size} />)
         const icon = container.querySelector("svg")
