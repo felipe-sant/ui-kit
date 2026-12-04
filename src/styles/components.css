@@ -59,6 +59,8 @@
     font-family: var(--font-mono);
     font-size: var(--font-size-chip);
     line-height: 1.4;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .uk-chip--body {
@@ -178,6 +180,8 @@
     font-family: var(--font-body);
     font-weight: 600;
     line-height: 1.2;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     cursor: pointer;
     transition:
         color 120ms ease,
