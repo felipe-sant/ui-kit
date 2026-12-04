@@ -16,8 +16,11 @@ const luminanceOf = (hex: string): number => {
 const colorOf = (tokenName: string, theme: Theme): string => {
     const token = designSystemTokens.color.tokens.find((candidate) => candidate.name === tokenName)
     assert.ok(token, `falta o token ${tokenName}`)
-    const value = token.value as { light: string; dark: string }
-    return value[theme]
+    const value = token.value
+    assert.ok(typeof value === "object" && value !== null, `o token ${tokenName} não tem valor por tema`)
+    const color = value[theme]
+    assert.ok(typeof color === "string", `o token ${tokenName} não tem cor no tema ${theme}`)
+    return color
 }
 
 export const contrastOverPage = (tokenName: string, theme: Theme): number => {
