@@ -94,6 +94,7 @@ body {
 .catalog-specimen-sample {
     margin: 0;
     color: var(--text-strong);
+    overflow-wrap: anywhere;
 }
 
 .catalog-spacing-row {
