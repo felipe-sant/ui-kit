@@ -104,6 +104,12 @@
     background-color: currentColor;
 }
 
+@media (forced-colors: active) {
+    .uk-badge__dot {
+        background-color: CanvasText;
+    }
+}
+
 @keyframes uk-shimmer {
     from {
         background-position: 200% 0;
