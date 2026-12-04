@@ -63,6 +63,7 @@ Hipótese, não confirmada:
 - **RN-07** A descrição de uso da borda forte passa a dizer que ela é decorativa. A da borda de controle passa a dizer que ela é a borda dos controles, incluindo o botão secundário. Fonte: product-owner (resposta P-03).
 - **RN-08** As páginas da wiki sobre o botão, sobre espaço e forma, sobre cor e de pontos a revisar passam a dizer que o botão secundário usa a borda de controle. Fonte: issue #24 e usuário (aprovação da página de pontos a revisar).
 - **RN-09** O texto do chip em 11 px fica como está. Fonte: usuário.
+- **RN-10** Numa linha de chips sem quebra de linha, o chip com palavra longa é o único que cede: a palavra quebra dentro dele e a largura dele fica limitada ao que sobra da linha. Os chips curtos vizinhos mantêm a largura do próprio texto, em uma linha só. Em uma tela de 360 px não há rolagem para os lados e todos os chips ficam visíveis. Fonte: usuário (correção de achado do QA).
 
 ## Critérios de aceite
 
@@ -85,6 +86,14 @@ Hipótese, não confirmada:
 - **CA-12** QUANDO o catálogo visual mostra as cores de borda ENTÃO a descrição da borda forte DEVE dizer que ela é decorativa e não DEVE citar o botão secundário, e a da borda de controle DEVE dizer que ela é a borda dos controles, incluindo o botão secundário. Cobre RN-07.
 - **CA-13** QUANDO as páginas da wiki sobre o botão, sobre espaço e forma, sobre cor e de pontos a revisar são lidas ENTÃO elas DEVEM dizer que o botão secundário usa a borda de controle, e nenhuma DEVE mais ligar a borda forte ao botão secundário como regra atual. Cobre RN-07 e RN-08.
 
+#22, linha de chips (achado do QA):
+
+- **CA-15** QUANDO uma linha de chips sem quebra de linha tem um chip do meio com cerca de 100 caracteres sem espaços e dois ou três chips curtos, em uma tela de 360 px ENTÃO cada chip curto DEVE manter a largura do próprio texto, em uma linha só. Cobre RN-10. Verificação: QA em navegador.
+- **CA-16** QUANDO a mesma linha do CA-15 é mostrada ENTÃO o chip longo DEVE ocupar só o espaço que sobra da linha e quebrar a palavra, sem rolagem para os lados e com todos os chips visíveis. Cobre RN-01 e RN-10. Verificação: QA em navegador.
+- **CA-17** QUANDO um chip com palavra longa aparece sem vizinhos ENTÃO ele DEVE se comportar como hoje (CA-02): quebra a palavra e fica dentro do espaço do elemento em volta. Cobre RN-01 e RN-10.
+- **CA-18** QUANDO um chip curto aparece sozinho ENTÃO ele DEVE continuar como hoje: uma linha, mesma largura e mesmo visual. Cobre RN-02 e RN-10.
+- **CA-19** QUANDO a correção da linha de chips é aplicada ENTÃO o botão NÃO DEVE mudar: os critérios CA-01, CA-04, CA-05 e CA-07 continuam valendo para ele. Cobre RN-02.
+
 Geral:
 
 - **CA-14** QUANDO a suíte inteira roda depois das correções ENTÃO todos os testes que passavam antes DEVEM continuar passando, e o build DEVE funcionar. Cobre RN-02 e RN-03.
@@ -96,6 +105,11 @@ Geral:
 - Outros componentes com texto longo (IconButton, Badge, TextField): não fazem parte das issues.
 - Trocar os valores das cores de borda: a correção só troca qual cor os botões usam e o texto de uso delas.
 - O contraste sobre a superfície elevada no escuro (2,89:1): fica como observação no pull request (RN-04).
+- Na linha de chips (RN-10): mudar o visual normal dos chips, criar rolagem para os lados só na linha, usar reticências para cortar o texto e tratar o caso em que todos os chips da linha são longos. Para esse último caso, a tarefa só registra o comportamento obtido.
+
+## Achados
+
+- QA (Gabi): o catálogo visual a 360 px já tinha rolagem para os lados antes desta correção. Não é causado por esta branch e virou a issue #29.
 
 ## Notas para a descrição do pull request
 
@@ -116,6 +130,8 @@ Fases:
   - Gate de fase: `npm run build`, `npm run test` (suíte inteira) e `npm run typecheck`. Lint e formatação não se aplicam. Depois, revisão e QA em navegador (CA-01, CA-02, CA-04 a CA-07 e CA-10, nos dois temas, em 360 px e em tamanho de computador; CA-11 e CA-12 no catálogo visual).
 - **Fase 2 (wiki, depois do commit da T2):** T3, com commit local no clone da wiki. O envio (push) só depois do aviso da orchestrator de que o reviewer aprovou.
   - Gate de fase: releitura das páginas alteradas e conferência dos links. Não é commit deste repositório.
+- **Fase 3 (achado do QA, sequencial):** T6, que mexe na regra do chip em `src/styles/components.css`, já alterada pela T1.
+  - Gate de fase: `npm run build`, `npm run test` (suíte inteira) e `npm run typecheck`. Lint e formatação não se aplicam. Depois, revisão e QA em navegador (CA-15 a CA-19, nos dois temas, em 360 px e em tamanho de computador).
 
 ## Tarefas
 
@@ -209,6 +225,25 @@ Fases:
 - **Gate:** releitura das páginas e conferência dos links.
 - **Modelo:** economico.
 - **Status:** feita (commit local 771cb8c no clone da wiki, 5 páginas, sem push; o envio espera a aprovação do reviewer).
+
+### T6 Na linha de chips, só o chip com palavra longa cede
+
+- **O quê:** numa linha de chips sem quebra de linha, fazer só o chip com palavra longa encolher e quebrar a palavra, mantendo os chips curtos com a largura do próprio texto.
+- **Onde:** `src/styles/components.css` (regra `.uk-chip`), teste em `src/styles/test/` (no `longWord.test.ts` ou em um arquivo novo). `src/components/Chip.tsx` só se a correção exigir.
+- **Dev:** dev-frontend.
+- **Depende de:** T1 (commit fa84e99).
+- **Reaproveita:** `longWord.test.ts`, `findRules` e `removeMediaBlocks`.
+- **Atende:** RN-01, RN-02, RN-10; CA-15 a CA-19, CA-14.
+- **Pronto quando:**
+  - Os testes dos três casos, escritos antes da correção, passam: chip curto sozinho, chip longo sozinho e chip longo com chips curtos vizinhos.
+  - A regra `.uk-button` não muda e os testes atuais do botão continuam passando.
+  - Fonte, espaçamentos, cores e borda do chip não mudam (RN-02).
+  - O comportamento obtido quando todos os chips da linha são longos fica registrado no status desta tarefa.
+  - Commit: `Fix :bug: [#22] Faz só o chip com palavra longa ceder na linha de chips`.
+- **Teste:** unitário (`node:test`), escrito antes da correção, com os três casos: curto sozinho, longo sozinho e longo com curtos. O ambiente de teste automático não calcula tamanhos, então os testes conferem as regras de estilo que produzem cada caso, e a medida real fica com o QA em navegador (CA-15 e CA-16). Deve falhar primeiro o caso "longo com curtos", porque hoje os chips curtos também podem encolher e quebrar o texto. Registrar no status o nome do teste e a mensagem da falha.
+- **Gate:** `npm run typecheck`, o teste da tarefa, `npm run test`. Lint e formatação não se aplicam.
+- **Modelo:** padrao.
+- **Status:** pendente.
 
 ## Dúvidas
 
