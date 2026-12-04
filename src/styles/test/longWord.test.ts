@@ -27,6 +27,17 @@ describe("palavra longa sem espaços no components.css", () => {
         assert.match(declarations, /max-width:\s*100%/)
     })
 
+    it("o chip curto não encolhe abaixo do próprio texto, e só o chip longo cede espaço na linha", () => {
+        assert.match(
+            css,
+            /@supports\s*\(min-width:\s*calc-size\(max-content,\s*size\)\)\s*\{\s*\.uk-chip\s*\{[^}]*min-width:\s*calc-size\(max-content,\s*min\(size,\s*6rem\)\)/
+        )
+    })
+
+    it("o chip sozinho, curto ou longo, não ganha largura mínima fixa fora do suporte a calc-size", () => {
+        assert.doesNotMatch(declarationsOf(".uk-chip"), /min-width/)
+    })
+
     it("o botão de largura total continua ocupando toda a largura", () => {
         assert.match(declarationsOf(".uk-button--full-width"), /width:\s*100%/)
     })

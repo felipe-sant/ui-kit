@@ -67,6 +67,12 @@
     font-family: var(--font-body);
 }
 
+@supports (min-width: calc-size(max-content, size)) {
+    .uk-chip {
+        min-width: calc-size(max-content, min(size, 6rem));
+    }
+}
+
 .uk-badge {
     display: inline-flex;
     align-items: center;
