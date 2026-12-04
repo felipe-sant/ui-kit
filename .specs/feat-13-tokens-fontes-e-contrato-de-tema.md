@@ -293,7 +293,7 @@ Observações:
 - **Teste:** unitário. Primeiro deve falhar o teste "escreve o valor reduzido de movimento quando a página marca o movimento reduzido".
 - **Gate:** `npm run typecheck` e `node --test src/tokens/test/buildTokensCss.test.ts`.
 - **Modelo:** padrao.
-- **Status:** feita (commit d83d7e3).
+- **Status:** feita (commit 6b04fdc).
 
 ### T2 [P] - Acrescentar os valores de movimento, layout, código e degradê ao arquivo de tokens
 
@@ -321,7 +321,7 @@ Observações:
 - **Teste:** unitário. Primeiro deve falhar o teste "o arquivo de tokens gerado traz a curva e as durações de movimento".
 - **Gate:** `npm run typecheck`, `node --test "src/tokens/**/*.test.ts"` e `node --test scripts/test/buildTokens.test.ts`.
 - **Modelo:** economico.
-- **Status:** feita (commit 9c975af).
+- **Status:** feita (commit 3f3a120).
 
 ### T3 [P] - Gerar as declarações de fonte a partir do arquivo de tokens
 
@@ -346,7 +346,7 @@ Observações:
 - **Teste:** unitário. Primeiro deve falhar o teste "declara uma fonte para cada arquivo da lista de fontes, no caminho recebido".
 - **Gate:** `npm run typecheck` e `node --test "src/tokens/**/*.test.ts"`.
 - **Modelo:** padrao.
-- **Status:** feita (commit d08ea24).
+- **Status:** feita (commit 6707e13).
 
 ### T4 [P] - Publicar o arquivo de fontes no pacote e provar que cada fonte existe
 
@@ -373,7 +373,7 @@ Observações:
 - **Teste:** integração. Primeiro deve falhar o teste "cada arquivo de fonte declarado no arquivo de fontes está no pacote publicado".
 - **Gate:** `npm run typecheck`, `node --test scripts/test/packageContents.test.ts scripts/test/build.test.ts` e `node --test "src/build/**/*.test.ts"`.
 - **Modelo:** padrao.
-- **Status:** feita (commit db14de4).
+- **Status:** feita (commit 95afc13).
 
 ### T5 [P] - Criar o arquivo de base opcional
 
@@ -401,7 +401,7 @@ Observações:
 - **Teste:** unitário, sobre o texto do estilo. Primeiro deve falhar o teste "toda variável usada no arquivo de base existe no arquivo de tokens".
 - **Gate:** `npm run typecheck` e `node --test "src/styles/**/*.test.ts"`.
 - **Modelo:** padrao.
-- **Status:** feita (commit adab4b8; foco visível conforme a D-01 respondida).
+- **Status:** feita (commit 6f696c2; foco visível conforme a D-01 respondida).
 
 ### T6 [P] - Fazer o catálogo usar as declarações de fonte geradas
 
@@ -423,7 +423,7 @@ Observações:
 - **Teste:** integração. Primeiro deve falhar o teste "o catálogo gerado carrega as declarações de fonte geradas".
 - **Gate:** `npm run typecheck` e `node --test "src/catalog/**/*.test.ts" scripts/test/buildCatalog.test.ts`.
 - **Modelo:** economico.
-- **Status:** feita (commit 2744371).
+- **Status:** feita (commit 741566d).
 
 ### T7 - Publicar o arquivo de base no pacote
 
@@ -446,7 +446,7 @@ Observações:
 - **Teste:** integração. Primeiro deve falhar o teste "publica o arquivo de base".
 - **Gate:** `npm run typecheck`, `node --test scripts/test/packageContents.test.ts scripts/test/build.test.ts` e `node --test "src/build/**/*.test.ts"`.
 - **Modelo:** economico.
-- **Status:** feita (commit ec21091).
+- **Status:** feita (commit 14b18a8).
 
 ### T8 [P] - Descrever o contrato de tema e de movimento na wiki
 
@@ -492,9 +492,16 @@ Observações:
   - Primeiro deve falhar o teste "o brilho do esqueleto usa a duração de brilho dos tokens".
 - **Gate:** `npm run typecheck` e `node --test "src/styles/**/*.test.ts"`, mais `npx vitest run` para os testes de componente.
 - **Modelo:** economico.
-- **Status:** pendente (bloqueada: espera a mesclagem do trabalho do Bruno).
+- **Status:** feita (commit d9461db, `Refactor :recycle: [#13] Troca os valores fixos dos componentes pelos tokens`; revisão do Fábio e QA da Gabi pendentes).
+  - Vermelho visto antes: 15 falhas no teste novo `componentTokens.test.ts`, por exemplo "as transições do Button usam a duração rápida e a curva dos tokens".
+  - Pela D-05, quatro testes existentes passaram de "valor fixo" para "usa o token": `spinnerMotion`, `skeletonMotion`, `buttonMotion` e `iconButtonMotion` (foco e degradê).
+  - Ficam como estavam: a palavra-chave `ease` nas transições de cor, o hover do primário (`brand-hover`), o 1px do `visually-hidden` e o `line-height` 1.2 do Badge.
+  - O `.catalog-icon` passou a usar `var(--border-width)`, sugestão do reviewer na #14.
+  - Gate de fase: typecheck ok, 313 node:test e 210 Vitest passando, build e catalog ok.
 
 ## Achados
+
+- **Rebase na main:** depois do merge dos PRs #32 e #30, a branch foi rebaseada na main e os hashes das tarefas mudaram. Os status acima trazem os hashes novos: T1 6b04fdc, T2 3f3a120, T3 6707e13, T4 95afc13, T5 6f696c2, T6 741566d e T7 14b18a8. A T8 segue com o commit 4208ce4 no clone da wiki, sem push.
 
 - **Rolagem lateral do catálogo em celular e a issue #29:** a página do catálogo a 375 px já tem rolagem para os lados (largura de 393 px) antes desta tarefa. Isso é a issue #29, não uma regressão; o "sem rolagem lateral nova" do CA-27 se compara com essa situação. Decisão da product-owner (Rika), registrada na #14.
 
