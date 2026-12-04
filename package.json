@@ -9,6 +9,7 @@
     "dist/**/*.d.ts",
     "dist/components.css",
     "dist/tokens.css",
+    "dist/fonts.css",
     "fonts/"
   ],
   "engines": {
@@ -66,6 +67,7 @@
       "import": "./dist/index.js"
     },
     "./tokens.css": "./dist/tokens.css",
+    "./fonts.css": "./dist/fonts.css",
     "./components.css": "./dist/components.css"
   }
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { join, normalize, dirname } from "node:path"
 import { describe, it } from "node:test"
 
 const repositoryRoot = join(import.meta.dirname, "..", "..")
@@ -42,12 +42,36 @@ describe("conteúdo do pacote", () => {
             "package.json",
             "dist/index.js",
             "dist/components.css",
+            "dist/fonts.css",
             "dist/tokens.css",
             ...listFontFiles(),
             ...listDeclarationFiles(),
         ].sort()
 
         assert.deepStrictEqual(packed, expected)
+    })
+
+    it("cada arquivo de fonte declarado no arquivo de fontes está no pacote publicado", () => {
+        const packed = buildAndListPackedFiles()
+        const fontsCssPath = join("dist", "fonts.css")
+        const fontsCss = readFileSync(join(repositoryRoot, fontsCssPath), "utf8")
+        const declared = [...fontsCss.matchAll(/url\("([^"]+)"\)/g)].map((match) =>
+            normalize(join(dirname(fontsCssPath), match[1]!))
+        )
+
+        assert.ok(declared.length > 0)
+        assert.deepEqual(declared.filter((file) => !packed.includes(file)), [])
+    })
+
+    it("todo arquivo de fonte do pacote está declarado no arquivo de fontes", () => {
+        buildAndListPackedFiles()
+        const fontsCss = readFileSync(join(repositoryRoot, "dist", "fonts.css"), "utf8")
+        const declared = [...fontsCss.matchAll(/url\("[^"]*\/([^"/]+)"\)/g)].map((match) => match[1])
+        const shipped = listFontFiles()
+            .filter((file) => file.endsWith(".woff2"))
+            .map((file) => file.slice(file.lastIndexOf("/") + 1))
+
+        assert.deepEqual([...declared].sort(), [...shipped].sort())
     })
 
     it("publica os tipos de componentes em subpastas, mas não o catálogo", () => {
@@ -74,6 +98,11 @@ describe("conteúdo do pacote", () => {
     })
 
     const manifest = JSON.parse(readFileSync(join(repositoryRoot, "package.json"), "utf8"))
+
+    it("exporta o arquivo de fontes", () => {
+        assert.equal(manifest.exports["./fonts.css"], "./dist/fonts.css")
+        assert.ok(manifest.files.includes("dist/fonts.css"))
+    })
 
     it("fica marcado como privado", () => {
         assert.equal(manifest.private, true)
