@@ -169,6 +169,103 @@ describe("buildTokensCss", () => {
     })
 })
 
+const createMotionTokens = (): DesignTokens => ({
+    motion: {
+        tokens: [
+            { name: "ease", value: "cubic-bezier(0.2, 0, 0, 1)" },
+            { name: "dur-fast", value: "120ms", reduced: "0ms" },
+            { name: "press-scale", value: "0.97", reduced: "1" }
+        ]
+    },
+    layout: { tokens: [{ name: "container-max", value: "73.75rem" }] },
+    gradient: { tokens: [{ name: "brand-gradient", value: "linear-gradient(180deg, var(--brand-primary), var(--brand-variant))" }] }
+})
+
+describe("buildTokensCss com movimento, layout e degradê", () => {
+    it("escreve o valor normal de movimento na raiz", () => {
+        const css = buildTokensCss(createTokens(createMotionTokens()))
+
+        assert.match(blockOf(css, ":root"), /--dur-fast: 120ms;/)
+        assert.match(blockOf(css, ":root"), /--press-scale: 0\.97;/)
+        assert.match(blockOf(css, ":root"), /--ease: cubic-bezier\(0\.2, 0, 0, 1\);/)
+    })
+
+    it("escreve o valor reduzido de movimento quando a página marca o movimento reduzido", () => {
+        const css = buildTokensCss(createTokens(createMotionTokens()))
+        const reduced = blockOf(css, ':root[data-motion="reduced"]')
+
+        assert.match(reduced, /--dur-fast: 0ms;/)
+        assert.match(reduced, /--press-scale: 1;/)
+        assert.doesNotMatch(reduced, /--ease/)
+    })
+
+    it("escreve o valor reduzido pela preferência do sistema quando a página não tem o atributo de movimento", () => {
+        const css = buildTokensCss(createTokens(createMotionTokens()))
+        const mediaStart = css.indexOf("@media (prefers-reduced-motion: reduce)")
+        assert.notEqual(mediaStart, -1)
+        const mediaBlock = css.slice(mediaStart)
+
+        assert.match(blockOf(mediaBlock, ":root:not([data-motion])"), /--dur-fast: 0ms;/)
+        assert.match(blockOf(mediaBlock, ":root:not([data-motion])"), /--press-scale: 1;/)
+    })
+
+    it("não escreve bloco de movimento reduzido quando nenhum token tem valor reduzido", () => {
+        const css = buildTokensCss(createTokens({ motion: { tokens: [{ name: "ease", value: "ease" }] } }))
+
+        assert.doesNotMatch(css, /data-motion/)
+        assert.doesNotMatch(css, /prefers-reduced-motion/)
+    })
+
+    it("escreve layout e degradê na raiz", () => {
+        const css = buildTokensCss(createTokens(createMotionTokens()))
+
+        assert.match(blockOf(css, ":root"), /--container-max: 73\.75rem;/)
+        assert.match(blockOf(css, ":root"), /--brand-gradient: linear-gradient\(180deg, var\(--brand-primary\), var\(--brand-variant\)\);/)
+    })
+
+    it("recusa nome repetido entre as seções novas e as antigas", () => {
+        const tokens = createTokens({
+            ...createMotionTokens(),
+            layout: { tokens: [{ name: "space-1", value: "1rem" }] }
+        })
+
+        assert.throws(() => buildTokensCss(tokens), /space-1/)
+    })
+})
+
+describe("buildTokensCss com esquema de cor e faixa escura", () => {
+    it("declara o esquema claro na raiz", () => {
+        const css = buildTokensCss(createTokens())
+
+        assert.match(blockOf(css, ":root"), /color-scheme: light;/)
+    })
+
+    it("declara o esquema escuro quando o atributo de tema pede escuro", () => {
+        const css = buildTokensCss(createTokens())
+
+        assert.match(blockOf(css, ':root[data-theme="dark"]'), /color-scheme: dark;/)
+    })
+
+    it("declara o esquema escuro pela preferência do sistema quando o atributo não pede claro", () => {
+        const css = buildTokensCss(createTokens())
+        const mediaBlock = css.slice(css.indexOf("@media (prefers-color-scheme: dark)"))
+
+        assert.match(blockOf(mediaBlock, ':root:not([data-theme="light"])'), /color-scheme: dark;/)
+    })
+
+    it("não escreve o esquema de cor como variável", () => {
+        const css = buildTokensCss(createTokens())
+
+        assert.doesNotMatch(css, /--color-scheme/)
+    })
+
+    it("aponta o anel de foco para o âmbar variante dentro da faixa escura", () => {
+        const css = buildTokensCss(createTokens())
+
+        assert.match(blockOf(css, '[data-surface="band"]'), /--focus-ring: var\(--brand-variant\);/)
+    })
+})
+
 describe("tokens.json do design system", () => {
     const tokens = designSystemTokens
 
