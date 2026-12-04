@@ -1,6 +1,6 @@
 # Palavra longa em botão e chip e borda do botão secundário
 
-> Status: em-andamento
+> Status: resolvida
 > Tipo: bug
 > Tamanho: pequena
 > Branch: fix/22-palavra-longa-em-botao-e-chip
@@ -63,7 +63,7 @@ Hipótese, não confirmada:
 - **RN-07** A descrição de uso da borda forte passa a dizer que ela é decorativa. A da borda de controle passa a dizer que ela é a borda dos controles, incluindo o botão secundário. Fonte: product-owner (resposta P-03).
 - **RN-08** As páginas da wiki sobre o botão, sobre espaço e forma, sobre cor e de pontos a revisar passam a dizer que o botão secundário usa a borda de controle. Fonte: issue #24 e usuário (aprovação da página de pontos a revisar).
 - **RN-09** O texto do chip em 11 px fica como está. Fonte: usuário.
-- **RN-10** Numa linha de chips sem quebra de linha, o chip com palavra longa é o único que cede: a palavra quebra dentro dele e a largura dele fica limitada ao que sobra da linha. Os chips curtos vizinhos mantêm a largura do próprio texto, em uma linha só. Em uma tela de 360 px não há rolagem para os lados e todos os chips ficam visíveis. Fonte: usuário (correção de achado do QA).
+- **RN-10** Numa linha de chips sem quebra de linha, o chip com palavra longa é o único que cede: a palavra quebra dentro dele e a largura dele fica limitada ao que sobra da linha. Os chips curtos vizinhos mantêm a largura do próprio texto, em uma linha só. Em uma tela de 360 px não há rolagem para os lados e todos os chips ficam visíveis. Um chip conta como curto até 6rem de largura (cerca de 14 a 16 caracteres). A correção vale só no Chrome e no Edge; no Firefox e no Safari continua o comportamento anterior, em que os chips curtos também podem ser espremidos. Fonte: usuário (correção de achado do QA; limite de 6rem e suporte só no Chrome e no Edge aceitos pelo usuário).
 
 ## Critérios de aceite
 
@@ -115,6 +115,9 @@ Geral:
 
 - O contraste da borda de controle sobre a superfície elevada no tema escuro é 2,89:1, abaixo de 3:1. Isso inclui o fundo do hover do botão secundário. Por decisão do product-owner, o mínimo vale só sobre o fundo da página, e este ponto não bloqueia.
 - A issue #24 diz 3,28:1 no escuro para a borda atual. A medição com os tokens atuais deu 3,04:1 para a borda forte e 3,27:1 para a borda de controle.
+- A correção da linha de chips (RN-10) vale só no Chrome e no Edge. No Firefox e no Safari o navegador ignora a regra nova e continua o comportamento anterior, em que os chips curtos também podem ser espremidos. Decisão do usuário.
+- Observação do reviewer: em um espaço com menos de 6rem de largura, o limite mínimo do chip vence o limite máximo e o chip longo passa do espaço (caso raro). Um chip curto com mais de 6rem (cerca de 14 a 16 caracteres) pode encolher em uma linha apertada.
+- Sugestão do reviewer aplicada no commit b499e4f (`Refactor :recycle: [#24] Valida o formato do valor do token no teste de contraste`): o auxiliar de contraste dos testes passou a validar o formato do valor do token, sem conversão forçada de tipo.
 
 ## Plano de execução
 
@@ -224,7 +227,7 @@ Fases:
 - **Teste:** nenhum (documentação).
 - **Gate:** releitura das páginas e conferência dos links.
 - **Modelo:** economico.
-- **Status:** feita (commit local 771cb8c no clone da wiki, 5 páginas, sem push; o envio espera a aprovação do reviewer).
+- **Status:** feita (commit local 771cb8c no clone da wiki, 5 páginas, e commit local 8b6d0ae, `Docs :bulb: [#24] Põe no passado o efeito descrito em Pontos a revisar`; sem push; o envio espera a aprovação do reviewer).
 
 ### T6 Na linha de chips, só o chip com palavra longa cede
 
@@ -243,7 +246,12 @@ Fases:
 - **Teste:** unitário (`node:test`), escrito antes da correção, com os três casos: curto sozinho, longo sozinho e longo com curtos. O ambiente de teste automático não calcula tamanhos, então os testes conferem as regras de estilo que produzem cada caso, e a medida real fica com o QA em navegador (CA-15 e CA-16). Deve falhar primeiro o caso "longo com curtos", porque hoje os chips curtos também podem encolher e quebrar o texto. Registrar no status o nome do teste e a mensagem da falha.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm run test`. Lint e formatação não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 5153621, de Bruno, com a mensagem `Fix :bug: [#22] Mantém a largura dos chips curtos numa linha com chip de palavra longa`, diferente da prevista no "Pronto quando").
+  - Vermelho visto antes: "o chip curto não encolhe abaixo do próprio texto, e só o chip longo cede espaço na linha" falhou com a regra anterior do chip.
+  - Correção: o chip ganhou uma largura mínima igual à do próprio texto, limitada a 6rem, só nos navegadores que suportam essa regra (Chrome e Edge).
+  - Todos os chips longos: dividem o espaço igualmente, sem rolagem para os lados. No QA, dois chips longos ficaram com 168 px cada e 87 px de altura; com dois longos e um curto, 138, 138 e 51 px.
+  - Gate: typecheck ok, 175 node:test e 136 Vitest passando, build ok.
+  - QA (Gabi) passou CA-15 a CA-19. O reviewer (Fábio) aprovou os três commits do delta (5153621, b499e4f e 8b6d0ae), sem achado em aberto.
 
 ## Dúvidas
 
