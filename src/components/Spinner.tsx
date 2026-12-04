@@ -10,7 +10,7 @@ type SpinnerProps = {
 const DEFAULT_SPINNER_SIZE: IconSize = 14
 
 function Spinner({ size = DEFAULT_SPINNER_SIZE, label }: SpinnerProps): ReactElement {
-    const isLabelled = label !== undefined && label !== ""
+    const isLabelled = label !== undefined && label.trim() !== ""
 
     return (
         <span
