@@ -26,7 +26,7 @@ Texto só com espaços vale como vazio:
 - RN-01: Um texto formado só por espaços em branco (espaço, tabulação, quebra de linha ou a mistura deles) vale como vazio. (issue #23)
 - RN-02: Um texto com conteúdo real e espaços ao redor continua valendo como preenchido. (issue #23, pela mesma regra)
 - RN-03: No campo de texto, um erro vazio pela RN-01 é tratado como ausência de erro, inclusive para a regra de focar o campo quando um erro aparece. (issue #23)
-- RN-04: No campo de texto, uma dica vazia pela RN-01 é tratada como ausência de dica. (orchestrator, pela regra geral da issue; ver Dúvidas)
+- RN-04: No campo de texto, uma dica vazia pela RN-01 é tratada como ausência de dica. (product-owner, resposta à dúvida da dica)
 - RN-05: No indicador de carregamento, um rótulo vazio pela RN-01 é tratado como ausência de rótulo. (issue #23)
 
 ## Impacto
@@ -81,12 +81,12 @@ O que já funcionava:
 ## Fora do escopo
 
 - Outros componentes (botão, botão de ícone, selo, etiqueta, esqueleto de carregamento): ficam fora por decisão da orchestrator; os casos parecidos estão em "Achados fora do escopo".
-- Mudar o texto mostrado quando há conteúdo real com espaços ao redor (por exemplo, tirar esses espaços antes de mostrar): a correção só decide se o texto conta como vazio, não altera o que é exibido. Ver Dúvidas.
+- Mudar o texto mostrado quando há conteúdo real com espaços ao redor (por exemplo, tirar esses espaços antes de mostrar): a correção só decide se o texto conta como vazio, não altera o que é exibido (decisão do product-owner).
 - Mudança visual ou de estilo: a aparência com erro, dica ou rótulo de verdade não muda.
 
 ## Achados fora do escopo
 
-Mesmo padrão encontrado na leitura do código, sem tarefa nesta especificação:
+Mesmo padrão encontrado na leitura do código, sem tarefa nesta especificação. Viraram a issue #28:
 
 - Esqueleto de carregamento: o aviso para leitor de tela é mostrado sempre que o texto do aviso existe e não é vazio. Com só espaços, cria uma região de status vazia, o mesmo problema do indicador de carregamento.
 - Botão de ícone: o nome acessível vem do rótulo sem conferência. Com rótulo só de espaços, o botão fica sem nome para leitor de tela.
@@ -120,7 +120,7 @@ O projeto não tem linter nem formatador configurados (não há configuração d
 - **Teste:** unitário (Vitest + Testing Library). Deve falhar primeiro: "erro só com espaços se comporta como sem erro" (espera campo sem `aria-invalid` e sem alerta; hoje o campo fica inválido).
 - **Gate:** `npm run typecheck` e `npx vitest run src/components/test/TextField.test.tsx`. Lint e formatação não se aplicam.
 - **Modelo:** padrao
-- **Status:** feita (commit 001f520; 8 testes vermelhos antes; TextField.test 36/36; o useFocusOnError não precisou mudar; gate de fase: build ok, npm test com 164 Node e 150 Vitest passando, typecheck ok)
+- **Status:** feita (commit 001f520; 8 testes vermelhos antes; TextField.test 36/36; o useFocusOnError não precisou mudar; commit complementar 94aaf0a, só de testes, que confere o ícone do erro com espaços ao redor e limpa o botão do teste de foco; gate de fase: build ok, npm test com 164 Node e 150 Vitest passando, typecheck ok)
 
 ### T2 [P] Rótulo só com espaços conta como ausente no indicador de carregamento
 
@@ -144,9 +144,9 @@ O projeto não tem linter nem formatador configurados (não há configuração d
 
 Product-owner:
 
-- A dica só com espaços também deve valer como sem dica (RN-04)? A especificação assume que sim, pela regra geral da issue ("texto só com espaços vale como vazio"); se a resposta for não, sai a RN-04, o CA-09 e o item correspondente da T1.
-- Quando há texto real com espaços ao redor (por exemplo, " Informe o nome "), o texto deve ser mostrado como veio (como hoje) ou sem os espaços das pontas? A especificação mantém como veio.
+- **Respondida:** a dica só com espaços vale como sem dica. A RN-04 vale.
+- **Respondida:** texto real com espaços nas pontas é mostrado como veio.
 
 Usuário:
 
-- Os achados fora do escopo (esqueleto de carregamento, botão de ícone e selo) devem virar uma issue separada?
+- **Respondida:** os outros componentes (esqueleto de carregamento, botão de ícone e selo, incluindo o botão de ícone com rótulo só de espaços, que fica sem nome para leitor de tela) viraram a issue #28.
