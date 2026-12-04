@@ -9,6 +9,7 @@ const colorGroupLabels: Record<string, string> = {
     focus: "Foco",
     surface: "Cabeçalho e rodapé",
     overlay: "Camada sobre a página",
+    code: "Código",
     neutral: "Escala neutra"
 }
 

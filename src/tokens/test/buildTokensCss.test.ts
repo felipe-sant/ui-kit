@@ -380,7 +380,7 @@ describe("tokens do Skeleton e do hover do botão principal", () => {
 
         it(`${name} aparece no tema claro, no escuro pelo atributo e no escuro pela preferência do sistema`, () => {
             const css = buildTokensCss(designSystemTokens)
-            const [lightBlock, ...darkBlocks] = css.split(/\n(?=:root\[data-theme="dark"\]|@media)/)
+            const [lightBlock, ...darkBlocks] = css.split(/\n(?=:root\[data-theme="dark"\]|@media \(prefers-color-scheme)/)
 
             assert.ok(lightBlock!.includes(`--${name}: ${value.light};`))
             assert.equal(darkBlocks.length, 2)
