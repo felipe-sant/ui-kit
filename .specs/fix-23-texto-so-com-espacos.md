@@ -1,6 +1,6 @@
 # Texto só com espaços é tratado como preenchido no campo de texto e no indicador de carregamento
 
-> Status: em-andamento
+> Status: resolvida
 > Tipo: bug
 > Tamanho: media
 > Branch: fix/23-texto-so-com-espacos
