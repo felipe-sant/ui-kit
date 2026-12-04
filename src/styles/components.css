@@ -59,10 +59,18 @@
     font-family: var(--font-mono);
     font-size: var(--font-size-chip);
     line-height: 1.4;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .uk-chip--body {
     font-family: var(--font-body);
+}
+
+@supports (min-width: calc-size(max-content, size)) {
+    .uk-chip {
+        min-width: calc-size(max-content, min(size, 6rem));
+    }
 }
 
 .uk-badge {
@@ -178,6 +186,8 @@
     font-family: var(--font-body);
     font-weight: 600;
     line-height: 1.2;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     cursor: pointer;
     transition:
         color 120ms ease,
@@ -228,7 +238,7 @@
 
 .uk-button--secondary {
     background-color: transparent;
-    border-color: var(--border-strong);
+    border-color: var(--border-control);
     color: var(--text-body);
 }
 

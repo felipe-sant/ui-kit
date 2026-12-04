@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { describe, it } from "node:test"
 import axe from "axe-core"
 import { JSDOM } from "jsdom"
@@ -283,9 +284,81 @@ describe("script de tema da página gerada", () => {
     })
 })
 
+describe("seção de ícones do catálogo", () => {
+    const samples = [
+        { name: "search", markup: '<svg width="24" height="24" aria-hidden="true"></svg>' },
+        { name: "close", markup: '<svg width="24" height="24" aria-hidden="true"></svg>' }
+    ]
+
+    it("mostra cada ícone com o desenho e o nome ao lado", () => {
+        const html = buildCatalogHtml(createTokens(), samples)
+
+        assert.match(html, /<section id="icones"><h2 class="catalog-section-title">Ícones<\/h2>/)
+        assert.match(html, /<svg width="24" height="24" aria-hidden="true"><\/svg>\s*<span class="catalog-icon-name">search<\/span>/)
+        assert.match(html, /<span class="catalog-icon-name">close<\/span>/)
+    })
+
+    it("não mostra a seção quando não há ícones", () => {
+        assert.doesNotMatch(buildCatalogHtml(createTokens()), /id="icones"/)
+        assert.doesNotMatch(buildCatalogHtml(createTokens(), []), /id="icones"/)
+    })
+
+    it("escapa o nome do ícone", () => {
+        const html = buildCatalogHtml(createTokens(), [{ name: "<img src=x onerror=alert(1)>", markup: "<svg></svg>" }])
+
+        assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/)
+        assert.doesNotMatch(html, /<img src=x/)
+    })
+
+    it("não altera as outras seções", () => {
+        const withIcons = buildCatalogHtml(createTokens(), samples)
+        const without = buildCatalogHtml(createTokens())
+
+        assert.equal(withIcons.replace(/<section id="icones">.*?<\/section>/s, ""), without)
+    })
+
+    it("tem estilo de grade que quebra em linhas e nome dos ícones", () => {
+        const css = readFileSync(new URL("../catalog.css", import.meta.url), "utf8")
+
+        assert.match(css, /\.catalog-icon-grid\s*\{[^}]*repeat\(auto-fill/)
+        assert.match(css, /\.catalog-icon-name\s*\{/)
+    })
+})
+
 describe("acessibilidade da página do catálogo", () => {
     it("não tem violações detectadas pelo axe", async () => {
         const html = buildCatalogHtml(designSystemTokens as DesignTokens)
+        const { window } = new JSDOM(html, { url: "http://localhost/" })
+        const globals = globalThis as Record<string, unknown>
+        const previous = { window: globals["window"], document: globals["document"] }
+        globals["window"] = window
+        globals["document"] = window.document
+
+        try {
+            const results = await axe.run(window.document.documentElement)
+            assert.deepEqual(
+                results.violations.map((violation) => `${violation.id}: ${violation.help}`),
+                []
+            )
+        } finally {
+            for (const [name, value] of Object.entries(previous)) {
+                if (value === undefined) {
+                    delete globals[name]
+                } else {
+                    globals[name] = value
+                }
+            }
+        }
+    })
+})
+
+describe("acessibilidade da página do catálogo com a seção de ícones", () => {
+    const iconSamples = [
+        { name: "search", markup: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"></circle></svg>' }
+    ]
+
+    it("não tem violações detectadas pelo axe", async () => {
+        const html = buildCatalogHtml(designSystemTokens as DesignTokens, iconSamples)
         const { window } = new JSDOM(html, { url: "http://localhost/" })
         const globals = globalThis as Record<string, unknown>
         const previous = { window: globals["window"], document: globals["document"] }

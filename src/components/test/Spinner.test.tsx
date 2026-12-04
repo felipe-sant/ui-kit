@@ -1,4 +1,5 @@
-import { assert, describe, it, expect } from "vitest"
+import type { ComponentProps } from "react"
+import { assert, describe, it, expect, expectTypeOf } from "vitest"
 import { render, screen } from "@testing-library/react"
 import Spinner from "../Spinner.tsx"
 import runAxe from "../../testing/runAxe.ts"
@@ -54,12 +55,21 @@ describe("Spinner", () => {
         expect(screen.getByRole("status").textContent).toBe("  Carregando  ")
     })
 
-    it.each([12, 20] as const)("mede exatamente %i pixels no limite", (size) => {
+    it.each([12, 24] as const)("mede exatamente %i pixels no limite", (size) => {
         const { container } = render(<Spinner size={size} />)
         const icon = container.querySelector("svg")
         assert.isNotNull(icon)
 
         expect(icon.getAttribute("width")).toBe(String(size))
+    })
+
+    it("aceita tamanho de 12 a 24 e recusa 11 e 25 na checagem de tipos", () => {
+        type Props = ComponentProps<typeof Spinner>
+
+        expectTypeOf<{ size: 12 }>().toExtend<Props>()
+        expectTypeOf<{ size: 24 }>().toExtend<Props>()
+        expectTypeOf<{ size: 11 }>().not.toExtend<Props>()
+        expectTypeOf<{ size: 25 }>().not.toExtend<Props>()
     })
 
     it("usa só classes com o prefixo uk-", () => {

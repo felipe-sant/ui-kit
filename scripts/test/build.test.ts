@@ -120,7 +120,7 @@ describe("pacote visto por um consumidor", () => {
                 `import { ${componentNames.join(", ")} } from "${packageJson.name}"`,
                 `import type { IconName, IconSize } from "${packageJson.name}"`,
                 `const iconName: IconName = "close"`,
-                `const iconSize: IconSize = 20`,
+                `const iconSize: IconSize = 24`,
                 `export default { ${componentNames.join(", ")}, iconName, iconSize }`,
                 ""
             ].join("\n")

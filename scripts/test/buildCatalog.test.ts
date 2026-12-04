@@ -21,4 +21,15 @@ describe("comando catalog", () => {
         assert.match(readFileSync(join(catalogFolder, "catalog.css"), "utf8"), /\.catalog-page/)
         assert.ok(existsSync(join(catalogFolder, "fonts", "bricolage-grotesque-latin-opsz-normal.woff2")))
     })
+
+    it("mostra os 23 ícones do kit em 24 pixels, sem marcas", () => {
+        const catalogFolder = join(outputFolder, "icons", "catalog")
+
+        execFileSync("node", [scriptPath, catalogFolder])
+
+        const html = readFileSync(join(catalogFolder, "index.html"), "utf8")
+        assert.equal(html.match(/<svg [^>]*width="24"[^>]*height="24"/g)?.length, 23)
+        assert.equal(html.match(/class="catalog-icon-name"/g)?.length, 23)
+        assert.doesNotMatch(html, /github|linkedin/i)
+    })
 })
