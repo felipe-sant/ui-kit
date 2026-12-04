@@ -20,7 +20,7 @@ Vale a regra da issue #23: texto só com espaços vale como vazio, e texto real 
 
 - No esqueleto de carregamento, um aviso só com espaços se comporta como sem aviso: não há região de status nem texto escondido.
 - No botão de ícone, um rótulo só com espaços se comporta exatamente como o rótulo vazio se comporta hoje: a verificação de acessibilidade acusa o botão sem nome. Não há mudança no componente.
-- No selo, um rótulo só com espaços se comporta exatamente como o rótulo vazio se comporta hoje: o selo aparece com o ponto e sem texto. Não há mudança no componente. Essa resposta ainda aguarda a confirmação do usuário (ver "Dúvidas").
+- No selo, um rótulo só com espaços se comporta exatamente como o rótulo vazio se comporta hoje: o selo aparece com o ponto e sem texto. Não há mudança no componente. Confirmado pelo usuário (U-01).
 
 ## Regras
 
