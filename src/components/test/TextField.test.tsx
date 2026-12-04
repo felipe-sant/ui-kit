@@ -50,6 +50,17 @@ describe("TextField", () => {
         expect(screen.getByLabelText("Mensagem").getAttribute("rows")).toBe(expected)
     })
 
+    it.each([
+        [0.5, "1"],
+        [0.9, "1"],
+        [1.9, "1"],
+        [2.9, "2"]
+    ])("com %s linhas usa a parte inteira e o mínimo, sem arredondar para cima (%s)", (rows, expected) => {
+        render(<TextField label="Mensagem" multiline rows={rows} />)
+
+        expect(screen.getByLabelText("Mensagem").getAttribute("rows")).toBe(expected)
+    })
+
     it("o campo de uma linha não recebe número de linhas mesmo que ele seja informado", () => {
         render(<TextField label="Nome" rows={3} />)
 
