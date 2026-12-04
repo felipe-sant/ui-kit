@@ -218,7 +218,7 @@ O projeto não tem fluxo de CI, lint nem formatador. Os gates usam o que existe 
 - **Pronto quando:** as nove páginas atualizadas; nenhuma página com "14" ou "faltam 11" sobre ícones; nenhuma lista de ícones com GitHub ou LinkedIn; tamanho "12 a 24" no Icon, no Spinner e nos fundamentos; Home, Desenvolvimento, Roadmap-do-pacote-npm e Pontos-a-revisar sem "em revisão" sobre a #9; links conferidos; commit local no clone da wiki. O envio (push) fica para depois que a orchestrator avisar que o reviewer aprovou.
 - **Teste:** nenhum.
 - **Gate:** releitura das páginas alteradas e conferência dos links.
-- **Status:** feita (9 páginas, commit local no clone da wiki, sem push; o envio espera a aprovação do reviewer).
+- **Status:** feita (9 páginas, commit local 07098f9 no clone da wiki, sem push; o envio espera a aprovação do reviewer).
 
 ### T4 [P] Conferência final contra o portfólio
 
