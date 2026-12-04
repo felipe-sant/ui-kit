@@ -412,6 +412,15 @@ textarea.uk-text-field__control {
     border-color: var(--danger-ink);
 }
 
+@media (forced-colors: active) {
+    .uk-text-field__control--invalid {
+        border-width: var(--border-width-active);
+        border-color: Highlight;
+        padding: calc(var(--space-3) - (var(--border-width-active) - var(--border-width)))
+            calc(var(--space-4) - (var(--border-width-active) - var(--border-width)));
+    }
+}
+
 .uk-text-field__message {
     min-height: calc(var(--font-size-caption) * 1.5);
 }
