@@ -37,7 +37,7 @@ describe("movimento do IconButton no components.css", () => {
 describe("estilo do IconButton no components.css", () => {
     it("tem a área mínima de toque e contorno de foco próprio", () => {
         assert.match(css, /\.uk-icon-button\s*\{[^}]*width:\s*var\(--hit-min\)[^}]*height:\s*var\(--hit-min\)/)
-        assert.match(css, /\.uk-icon-button:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus-ring\)[^}]*outline-offset:\s*2px/)
+        assert.match(css, /\.uk-icon-button:focus-visible\s*\{[^}]*outline:\s*var\(--border-width-active\) solid var\(--focus-ring\)[^}]*outline-offset:\s*var\(--focus-offset\)/)
     })
 })
 

@@ -44,16 +44,16 @@ describe("estilo do Button no components.css", () => {
         assert.doesNotMatch(css, /filter:\s*brightness/)
     })
 
-    it("o principal usa o degradê de 180 graus da marca e o texto em brand-ink", () => {
+    it("o principal usa o token de degradê da marca e o texto em brand-ink", () => {
         const base = css.match(/\.uk-button--primary\s*\{([^}]*)\}/)?.[1] ?? ""
 
-        assert.match(base, /linear-gradient\(180deg,\s*var\(--brand-primary\),\s*var\(--brand-variant\)\)/)
+        assert.match(base, /var\(--brand-gradient\)/)
         assert.match(base, /color:\s*var\(--brand-ink\)/)
     })
 
     it("tem altura mínima de toque e contorno de foco próprio", () => {
         assert.match(css, /\.uk-button\s*\{[^}]*min-height:\s*var\(--hit-min\)/)
-        assert.match(css, /\.uk-button:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus-ring\)[^}]*outline-offset:\s*2px/)
+        assert.match(css, /\.uk-button:focus-visible\s*\{[^}]*outline:\s*var\(--border-width-active\) solid var\(--focus-ring\)[^}]*outline-offset:\s*var\(--focus-offset\)/)
     })
 })
 

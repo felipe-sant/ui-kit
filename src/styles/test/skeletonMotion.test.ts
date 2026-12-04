@@ -14,10 +14,10 @@ const findRule = (selector: string): string | undefined =>
     css.match(new RegExp(`${escapeForPattern(selector)}\\s*\\{([^}]*)\\}`))?.[1]
 
 describe("movimento do Skeleton", () => {
-    it("o brilho corre em ciclos de 1,4s em ritmo constante e infinito", () => {
+    it("o brilho corre em ciclos da duração do token de brilho, em ritmo constante e infinito", () => {
         const rule = findRule(".uk-skeleton")
 
-        assert.match(rule ?? "", /animation:\s*uk-shimmer\s+1\.4s\s+linear\s+infinite/)
+        assert.match(rule ?? "", /animation:\s*uk-shimmer\s+var\(--dur-shimmer\)\s+linear\s+infinite/)
     })
 
     it("a animação uk-shimmer existe", () => {
