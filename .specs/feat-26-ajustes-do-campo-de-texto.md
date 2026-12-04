@@ -101,7 +101,10 @@ O projeto não tem linter nem formatador configurados e não tem CI em `.github/
 - **Teste:** unitário (Vitest + Testing Library). Deve falhar primeiro: "área de texto com zero linhas mostra 1 linha" (hoje o atributo sai como "0").
 - **Gate:** `npm run typecheck` e `npx vitest run src/components/test/TextField.test.tsx`. Lint e formatação não se aplicam.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit a3e0af5; revisão do Fábio pendente).
+  - Vermelho visto antes em "com 0 linhas a área de texto mostra 1" e nos casos -3, 0,5 e 2,5 (veio "2.5"), NaN e infinito (veio vazio).
+  - Mínimo de 1, decimal pela parte inteira, valor inválido e infinito viram 4.
+  - Campo de uma linha sem número de linhas: teste que nasce verde. O padrão de 4 linhas não mudou.
 
 ### T2 Referência ao campo aceita objeto e função
 
@@ -122,7 +125,9 @@ O projeto não tem linter nem formatador configurados e não tem CI em `.github/
 - **Teste:** unitário (Vitest + Testing Library) e de tipos. Deve falhar primeiro: "entrega o campo pela referência em forma de função" (hoje a função nunca é chamada e o typecheck recusa a propriedade).
 - **Gate:** `npm run typecheck` e `npx vitest run src/components/test/TextField.test.tsx`. Lint e formatação não se aplicam.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit 725cc38; revisão do Fábio pendente).
+  - Vermelho visto antes em "entrega o campo pela referência em forma de função...", "avisa a referência ... quando o campo sai da tela" e "executa a rotina de limpeza...".
+  - A referência do campo passou a aceitar objeto e função (`Ref<FieldElement>`). O `useFocusOnError` não foi tocado e nenhum teste existente foi alterado.
 
 ### T3 Página do campo na wiki com as três decisões
 
@@ -142,7 +147,7 @@ O projeto não tem linter nem formatador configurados e não tem CI em `.github/
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura da página conferindo os três pontos e `git show --stat HEAD` no clone. Sem typecheck: não muda código.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit local 0d042ae no clone da wiki, sem push: `Componente-TextField.md`, seção "Decisões de comportamento"; revisão do Fábio pendente).
 
 ### T4 Gate de fase
 
@@ -156,7 +161,7 @@ O projeto não tem linter nem formatador configurados e não tem CI em `.github/
 - **Teste:** nenhum novo.
 - **Gate:** `npm run typecheck`, `npm test` e `npm run build`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (typecheck ok, 238 Vitest e 313 node:test passando, build ok; revisão do Fábio pendente).
 
 ## Dúvidas
 
