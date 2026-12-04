@@ -20,8 +20,8 @@ Resolver três pontos pequenos do campo de texto, cada um com a decisão registr
 
 - RN-01: O número de linhas da área de texto tem mínimo de 1. Um valor menor que 1 vira 1. (usuário)
 - RN-02: Sem número de linhas informado, a área de texto continua com 4 linhas. (usuário)
-- RN-03: Um número de linhas com casas decimais usa só a parte inteira (2,5 vira 2), e depois vale a RN-01 (0,5 vira 1). É o mesmo que o navegador já faz hoje com decimais. (definido nesta especificação a pedido do usuário; ver Dúvidas)
-- RN-04: Um número de linhas que não é um número de verdade (valor inválido ou infinito) usa o padrão de 4 linhas. (definido nesta especificação a pedido do usuário; ver Dúvidas)
+- RN-03: Um número de linhas com casas decimais usa só a parte inteira (2,5 vira 2), e depois vale a RN-01 (0,5 vira 1). O 1 vem do mínimo da RN-01, e não de arredondar para cima. É o mesmo que o navegador já faz hoje com decimais. (proposta desta especificação, a pedido do usuário; confirmada pelo product-owner, Rika)
+- RN-04: Um número de linhas que não é um número de verdade (valor inválido ou infinito) usa o padrão de 4 linhas. (proposta desta especificação, a pedido do usuário; confirmada pelo product-owner, Rika)
 - RN-05: A referência ao campo aceita os dois formatos do React: objeto e função. Em ambos, ela aponta para o campo de uma linha ou para a área de texto, conforme o que estiver na tela. (usuário)
 - RN-06: Quando a referência é uma função, ela recebe o campo quando ele aparece e é avisada quando ele sai da tela, como acontece com a referência comum do React, inclusive quando a função devolve uma rotina de limpeza. (usuário, pelo comportamento padrão do React)
 - RN-07: A regra interna de focar o campo quando o erro aparece continua funcionando em qualquer formato de referência, ou sem referência. (usuário)
@@ -162,8 +162,8 @@ O projeto não tem linter nem formatador configurados e não tem CI em `.github/
 
 Product-owner:
 
-- Um número de linhas que não é número de verdade (inválido ou infinito) deve usar o padrão de 4 linhas, como proposto na RN-04, ou o mínimo de 1?
-- Confirmar que decimais usam só a parte inteira (RN-03), como o navegador já faz hoje.
+- **Respondida (Rika):** um número de linhas que não é número de verdade (inválido ou infinito) usa o padrão de 4 linhas (RN-04).
+- **Respondida (Rika):** decimais usam só a parte inteira (RN-03); 0,5 vira 1 por causa do mínimo, e não por arredondar para cima.
 
 Usuário:
 
