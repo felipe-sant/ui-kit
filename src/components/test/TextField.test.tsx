@@ -260,6 +260,73 @@ describe("TextField", () => {
         expect(inputRef.current?.tagName).toBe("TEXTAREA")
     })
 
+    it("entrega o campo pela referência em forma de função, também na troca para várias linhas", () => {
+        const inputRef = vi.fn()
+        const { rerender } = render(<TextField label="Nome" inputRef={inputRef} />)
+
+        expect(inputRef).toHaveBeenLastCalledWith(screen.getByLabelText("Nome"))
+        expect(screen.getByLabelText("Nome").tagName).toBe("INPUT")
+
+        rerender(<TextField label="Nome" multiline inputRef={inputRef} />)
+
+        expect(inputRef).toHaveBeenLastCalledWith(screen.getByLabelText("Nome"))
+        expect(screen.getByLabelText("Nome").tagName).toBe("TEXTAREA")
+    })
+
+    it("avisa a referência em forma de função quando o campo sai da tela", () => {
+        const inputRef = vi.fn()
+        const { unmount } = render(<TextField label="Nome" inputRef={inputRef} />)
+
+        unmount()
+
+        expect(inputRef).toHaveBeenLastCalledWith(null)
+    })
+
+    it("executa a rotina de limpeza devolvida pela referência em forma de função", () => {
+        const cleanup = vi.fn()
+        const inputRef = vi.fn(() => cleanup)
+        const { unmount } = render(<TextField label="Nome" inputRef={inputRef} />)
+
+        expect(cleanup).not.toHaveBeenCalled()
+
+        unmount()
+
+        expect(cleanup).toHaveBeenCalledTimes(1)
+        expect(inputRef).toHaveBeenCalledTimes(1)
+    })
+
+    it("foca o campo quando o erro aparece, com a referência em forma de função", () => {
+        const inputRef = vi.fn()
+        const { rerender } = render(<TextField label="Nome" focusOnError inputRef={inputRef} />)
+
+        rerender(<TextField label="Nome" focusOnError inputRef={inputRef} error="Informe o nome" />)
+
+        expect(document.activeElement).toBe(screen.getByLabelText("Nome"))
+    })
+
+    it("foca o campo quando o erro aparece, com rotina de limpeza na referência", () => {
+        const inputRef = vi.fn(() => () => {})
+        const { rerender } = render(<TextField label="Nome" focusOnError inputRef={inputRef} />)
+
+        rerender(<TextField label="Nome" focusOnError inputRef={inputRef} error="Informe o nome" />)
+
+        expect(document.activeElement).toBe(screen.getByLabelText("Nome"))
+    })
+
+    it("aceita referência de objeto ou de função para um campo de uma linha, de várias ou nenhuma", () => {
+        type Props = ComponentProps<typeof TextField>
+
+        expectTypeOf<{ label: string; inputRef: ReturnType<typeof createRef<HTMLInputElement>> }>().toExtend<Props>()
+        expectTypeOf<{
+            label: string
+            inputRef: ReturnType<typeof createRef<HTMLInputElement | HTMLTextAreaElement>>
+        }>().toExtend<Props>()
+        expectTypeOf<{ label: string; inputRef: (element: HTMLInputElement | null) => void }>().toExtend<Props>()
+        expectTypeOf<{ label: string; inputRef: (element: HTMLTextAreaElement | null) => void }>().toExtend<Props>()
+        expectTypeOf<{ label: string; inputRef: null }>().toExtend<Props>()
+        expectTypeOf<{ label: string }>().toExtend<Props>()
+    })
+
     it("não foca o campo com erro quando a opção está desligada", () => {
         const { rerender } = render(<TextField label="Nome" />)
 

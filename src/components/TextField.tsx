@@ -5,7 +5,7 @@ import type {
     FocusEventHandler,
     ReactElement,
     ReactNode,
-    RefObject
+    Ref
 } from "react"
 import Icon from "./Icon.tsx"
 import useFocusOnError from "./textField/useFocusOnError.ts"
@@ -24,7 +24,7 @@ type TextFieldProps = {
     focusOnError?: boolean
     announceError?: boolean
     labelAddon?: ReactNode
-    inputRef?: RefObject<FieldElement | null>
+    inputRef?: Ref<FieldElement>
     type?: ComponentPropsWithoutRef<"input">["type"]
     name?: string
     value?: string
@@ -71,9 +71,19 @@ function TextField({
     const setFieldRef = useCallback(
         (element: FieldElement | null) => {
             fieldRef.current = element
+            if (typeof inputRef === "function") {
+                const cleanup = inputRef(element)
+                return typeof cleanup === "function"
+                    ? () => {
+                          fieldRef.current = null
+                          cleanup()
+                      }
+                    : undefined
+            }
             if (inputRef) {
                 inputRef.current = element
             }
+            return undefined
         },
         [inputRef]
     )
