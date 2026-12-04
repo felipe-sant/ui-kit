@@ -1,6 +1,6 @@
 # Conferir os ícones do kit contra os do portfólio e fechar a lista
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/14-conferir-icones-do-kit
@@ -195,7 +195,7 @@ O projeto não tem fluxo de CI, lint nem formatador. Os gates usam o que existe 
   - Gate passando.
 - **Teste:** unitário (Vitest para as amostras, `node:test` para o `buildCatalogHtml`) e integração (`node:test` do comando do catálogo). Devem falhar primeiro: "as amostras trazem os 23 ícones do kit, sem marca" (módulo inexistente), "as amostras desenham cada ícone com 24 pixels", "mostra a seção de ícones com o nome de cada um" e "o catálogo gerado tem os 23 ícones".
 - **Gate:** `npm run typecheck`, os testes da tarefa, `npm test`, `npm run catalog`. Lint e formatação não se aplicam.
-- **Status:** feita (commit 3c08e92; gate de fase: typecheck ok, vitest 210, node:test 171, build e catalog ok, npm pack --dry-run com 29 arquivos; pendente a conferência visual a 375 px do CA-12 com o QA).
+- **Status:** feita (commit 3c08e92; gate de fase: typecheck ok, vitest 210, node:test 171, build e catalog ok, npm pack --dry-run com 29 arquivos; QA da Gabi passou CA-08, CA-09, CA-12 e CA-13).
 
 ### T3 [P] Publicar a lista final de ícones na wiki
 
@@ -237,6 +237,16 @@ O projeto não tem fluxo de CI, lint nem formatador. Os gates usam o que existe 
 - **Teste:** nenhum novo, salvo correção pela CA-06 (aí o teste que reproduz a diferença vem primeiro).
 - **Gate:** `npm run typecheck`, `npm test`, `npm run build`, `npm run catalog`, `npm pack --dry-run`.
 - **Status:** feita (comparação sem diferença, sem commit).
+
+## Achados
+
+- **CA-12 e a issue #29:** o CA-12 vale para a grade de ícones, que passou no QA da Gabi. A página do catálogo a 375 px tem rolagem para os lados (largura de 393 px), mas isso já existia antes desta tarefa e é a issue #29, não uma regressão. Decisão da product-owner (Rika).
+- **Divergência aceita pelo reviewer:** a T3 também corrigiu a página Aprendendo-com-Material-3-e-Apple-HIG, a menção à #8 no Roadmap e na Home e a página Pontos-a-revisar, além das previstas. O reviewer (Fábio) aceitou como excesso mínimo e coerente com a RN-08 e a RN-09.
+- **Sugestões do reviewer, sem bloquear:**
+  - o leitor de desenho do teste da T1 lê só os elementos que estão diretamente dentro do SVG;
+  - a checagem de acessibilidade usa uma amostra montada à mão;
+  - a borda da célula de ícone do catálogo tem 1px fixo e deve passar a usar o token de espessura de borda quando a #13 entrar.
+- **Revisão:** o reviewer (Fábio) aprovou sem achado em aberto, com o último commit 9b28b98 e o commit da wiki 07098f9.
 
 ## Decisões
 
