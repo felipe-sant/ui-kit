@@ -198,7 +198,7 @@ body {
 .catalog-theme-button {
     min-height: var(--hit-min);
     padding: var(--space-2) var(--space-4);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border-control);
     border-radius: var(--radius);
     background-color: transparent;
     color: var(--text-body);

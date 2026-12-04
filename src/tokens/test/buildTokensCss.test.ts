@@ -252,6 +252,20 @@ describe("tons de texto fraco e borda forte", () => {
     it("o texto de uso do neutral-700 não diz mais que é o texto secundário", () => {
         assert.doesNotMatch(findColorToken("neutral-700").usage, /texto secundario/i)
     })
+
+    it("o texto de uso da borda forte diz que é decorativa e não cita o botão secundário", () => {
+        const usage = findColorToken("border-strong").usage
+
+        assert.match(usage, /decorativa/i)
+        assert.doesNotMatch(usage, /botao secundario/i)
+    })
+
+    it("o texto de uso da borda de controle cita o botão secundário e os 3:1 sobre bg-page", () => {
+        const usage = findColorToken("border-control").usage
+
+        assert.match(usage, /botao secundario/i)
+        assert.match(usage, /3:1 sobre bg-page/)
+    })
 })
 
 describe("tokens do Skeleton e do hover do botão principal", () => {
