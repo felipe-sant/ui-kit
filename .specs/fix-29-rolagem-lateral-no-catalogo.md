@@ -92,7 +92,11 @@ Fases:
 - **Teste:** unitário (`node:test`), escrito antes da correção. Deve falhar primeiro: "a frase de exemplo de tipografia permite quebrar palavra longa", com falha de asserção porque a regra não tem `overflow-wrap`. O ambiente de teste não calcula tamanhos, então a prova a 360 px fica com o QA em navegador (CA-01 e CA-02). Registrar no status o nome do teste e a mensagem da falha.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm test`. Lint e formatação não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 17737e4, só com o estilo do catálogo e o teste da frase de exemplo; revisão do Fábio e QA da Gabi nos dois temas pendentes).
+  - Vermelho visto antes: "a frase de exemplo permite quebrar palavra longa" falhou porque não havia quebra de palavra. O segundo teste, de margem e cor, passou antes e depois.
+  - Correção: a frase de exemplo ganhou `overflow-wrap: anywhere` (`.catalog-specimen-sample`).
+  - Medida no Chrome sem interface, a 360 px, tema claro: antes 395 px de conteúdo; depois 345 px para 345 px disponíveis, sem rolagem lateral.
+  - Gate: typecheck ok, 315 node:test e 224 Vitest passando, build ok.
 
 ## Dúvidas
 
