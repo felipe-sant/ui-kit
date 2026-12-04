@@ -1,6 +1,6 @@
 # Entregar no kit os tokens, as fontes e o contrato de tema e movimento que o portfólio precisa
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/13-tokens-fontes-e-contrato-de-tema
@@ -492,7 +492,7 @@ Observações:
   - Primeiro deve falhar o teste "o brilho do esqueleto usa a duração de brilho dos tokens".
 - **Gate:** `npm run typecheck` e `node --test "src/styles/**/*.test.ts"`, mais `npx vitest run` para os testes de componente.
 - **Modelo:** economico.
-- **Status:** feita (commit d9461db, `Refactor :recycle: [#13] Troca os valores fixos dos componentes pelos tokens`; revisão do Fábio aprovada; QA da Gabi pendente).
+- **Status:** feita (commit d9461db, `Refactor :recycle: [#13] Troca os valores fixos dos componentes pelos tokens`; revisão do Fábio aprovada; QA da Gabi passou).
   - Vermelho visto antes: 15 falhas no teste novo `componentTokens.test.ts`, por exemplo "as transições do Button usam a duração rápida e a curva dos tokens".
   - Quatro testes existentes passaram de "valor fixo" para "usa o token": pela D-05 para o giro e o brilho (`spinnerMotion` e `skeletonMotion`); pela D-01 e pelo CA-24/RN-11 para o foco (`buttonMotion` e `iconButtonMotion`) e para o degradê.
   - Ficam como estavam: a palavra-chave `ease` nas transições de cor, o hover do primário (`brand-hover`), o 1px do `visually-hidden` e o `line-height` 1.2 do Badge.
@@ -501,6 +501,11 @@ Observações:
   - Revisão: o reviewer (Fábio) aprovou a T9 e o rebase. A comparação dos commits antes e depois do rebase (range-diff) mostrou 8 commits idênticos, só a T6 mudou, e os valores dos tokens são iguais aos valores fixos que eles substituíram.
 
 ## Achados
+
+- **QA da Gabi:** a T9 não teve regressão visual. No Chromium, 33 propriedades de estilo foram comparadas com a main, incluindo o movimento reduzido. CA-26 a CA-28, CA-12, CA-19 e CA-20 passaram no relatório anterior.
+- **Botão principal pressionado no tema escuro:** o fundo por trás dele mudou levemente (266 pixels diferentes nas bordas, no máximo 16 de 255 por canal). A causa é o esquema de cores do contrato de tema, não a T9.
+- **O que o QA não testou:** Firefox, Safari e os componentes React de verdade.
+- **Revisão:** o reviewer (Fábio) aprovou o rebase e a T9, sem achado em aberto.
 
 - **Rebase na main:** depois do merge dos PRs #32 e #30, a branch foi rebaseada na main e os hashes das tarefas mudaram. Os status acima trazem os hashes novos: T1 6b04fdc, T2 3f3a120, T3 6707e13, T4 95afc13, T5 6f696c2, T6 741566d e T7 14b18a8. A T8 segue com o commit 4208ce4 no clone da wiki, sem push.
 
