@@ -132,7 +132,7 @@ O projeto não tem linter nem formatador configurados e não tem CI (conferido n
 - **Teste:** unitário (Vitest + Testing Library). Deve falhar primeiro: "não cria região de status quando o aviso é só espaços" (hoje a região aparece).
 - **Gate:** `npm run typecheck` e `npx vitest run src/components/test/Skeleton.test.tsx`. Lint e formatação não se aplicam.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit c823a14; vermelho visto antes: "não cria região de status quando o aviso é só espaços em branco", com 3 casos; correção: o aviso passa a ser conferido sem os espaços das pontas; gate de fase: build e typecheck ok, 313 node:test e 236 Vitest passando; revisão do Fábio pendente)
 
 ### T2 [P] Teste que garante o botão de ícone com rótulo só de espaços igual ao vazio
 
@@ -151,7 +151,7 @@ O projeto não tem linter nem formatador configurados e não tem CI (conferido n
 - **Teste:** unitário (Vitest + Testing Library + axe). Sem teste vermelho: o comportamento já é o esperado, e os testes novos passam desde o início; eles só fixam o comportamento.
 - **Gate:** `npm run typecheck` e `npx vitest run src/components/test/IconButton.test.tsx`. Lint e formatação não se aplicam.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit 77a32df, só teste; a verificação de acessibilidade acusa o botão sem nome com espaços, tabulação e quebra de linha, igual ao vazio; mais o teste de que o texto real com espaços nas pontas continua com nome; gate de fase: build e typecheck ok, 313 node:test e 236 Vitest passando; revisão do Fábio pendente)
 
 ### T3 [P] Teste que garante o selo com rótulo só de espaços igual ao vazio
 
@@ -169,7 +169,7 @@ O projeto não tem linter nem formatador configurados e não tem CI (conferido n
 - **Teste:** unitário (Vitest + Testing Library). Sem teste vermelho: o comportamento já é o esperado, e os testes novos passam desde o início; eles só fixam o comportamento.
 - **Gate:** `npm run typecheck` e `npx vitest run src/components/test/Badge.test.tsx`. Lint e formatação não se aplicam.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit b1ddb39, só teste; gate de fase: build e typecheck ok, 313 node:test e 236 Vitest passando; revisão do Fábio pendente)
 
 ## Dúvidas
 
