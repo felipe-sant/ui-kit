@@ -43,6 +43,19 @@ describe("Skeleton", () => {
         expect(screen.queryByRole("status")).toBeNull()
     })
 
+    it.each(["  ", "\t\n ", "\n"])("não cria região de status quando o aviso é só espaços em branco", (label) => {
+        const { container } = render(<Skeleton announceLabel={label} />)
+
+        expect(screen.queryByRole("status")).toBeNull()
+        expect(container.querySelector(".uk-visually-hidden")).toBeNull()
+    })
+
+    it("aviso com texto e espaços ao redor cria a região de status com o texto como veio", () => {
+        render(<Skeleton announceLabel="  Carregando  " />)
+
+        expect(screen.getByRole("status").textContent).toBe("  Carregando  ")
+    })
+
     it("não traz nenhum texto além do aviso recebido", () => {
         const { container, rerender } = render(<Skeleton />)
 

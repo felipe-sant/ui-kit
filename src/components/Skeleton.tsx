@@ -10,7 +10,7 @@ function Skeleton({ shape = "line", width = "full", announceLabel }: SkeletonPro
     return (
         <>
             <span className={`uk-skeleton uk-skeleton--${shape} uk-skeleton--${width}`} aria-hidden="true" />
-            {announceLabel && (
+            {announceLabel?.trim() && (
                 <span className="uk-visually-hidden" role="status">
                     {announceLabel}
                 </span>

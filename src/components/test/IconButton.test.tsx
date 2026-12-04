@@ -91,4 +91,21 @@ describe("IconButton", () => {
 
         expect(violations.some((violation) => violation.startsWith("button-name"))).toBe(true)
     })
+
+    it.each(["  ", "\t\n ", "\n"])(
+        "com rótulo só de espaços em branco, a verificação de acessibilidade acusa botão sem nome como no vazio",
+        async (label) => {
+            const { container } = render(<IconButton icon="close" label={label} />)
+
+            const violations = await runAxe(container)
+
+            expect(violations.some((violation) => violation.startsWith("button-name"))).toBe(true)
+        }
+    )
+
+    it("rótulo com texto e espaços ao redor é o nome acessível como veio", () => {
+        render(<IconButton icon="close" label="  Fechar  " />)
+
+        expect(screen.getByRole("button").getAttribute("aria-label")).toBe("  Fechar  ")
+    })
 })
