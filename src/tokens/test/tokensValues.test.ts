@@ -88,6 +88,10 @@ describe("tokens de layout", () => {
         })
     }
 
+    it("o afastamento do anel de foco vale 2px", () => {
+        assert.ok(rootBlock.includes(declaration("focus-offset", "2px")))
+    })
+
     it("o espaço vertical de controle aponta para o espaço de 0,75rem que já existe", () => {
         assert.ok(rootBlock.includes(declaration("pad-control-y", "var(--space-3)")))
         assert.ok(rootBlock.includes(declaration("space-3", "0.75rem")))
