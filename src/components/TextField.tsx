@@ -5,7 +5,7 @@ import type {
     FocusEventHandler,
     ReactElement,
     ReactNode,
-    RefObject
+    Ref
 } from "react"
 import Icon from "./Icon.tsx"
 import useFocusOnError from "./textField/useFocusOnError.ts"
@@ -24,7 +24,7 @@ type TextFieldProps = {
     focusOnError?: boolean
     announceError?: boolean
     labelAddon?: ReactNode
-    inputRef?: RefObject<FieldElement | null>
+    inputRef?: Ref<FieldElement>
     type?: ComponentPropsWithoutRef<"input">["type"]
     name?: string
     value?: string
@@ -39,7 +39,11 @@ type TextFieldProps = {
 }
 
 const DEFAULT_ROWS = 4
+const MIN_ROWS = 1
 const ERROR_ICON_SIZE = 14
+
+const normalizeRows = (rows: number): number =>
+    Number.isFinite(rows) ? Math.max(MIN_ROWS, Math.trunc(rows)) : DEFAULT_ROWS
 
 const presentText = (text: string | undefined): string | undefined => (text?.trim() ? text : undefined)
 
@@ -67,9 +71,19 @@ function TextField({
     const setFieldRef = useCallback(
         (element: FieldElement | null) => {
             fieldRef.current = element
+            if (typeof inputRef === "function") {
+                const cleanup = inputRef(element)
+                return typeof cleanup === "function"
+                    ? () => {
+                          fieldRef.current = null
+                          cleanup()
+                      }
+                    : undefined
+            }
             if (inputRef) {
                 inputRef.current = element
             }
+            return undefined
         },
         [inputRef]
     )
@@ -105,7 +119,7 @@ function TextField({
             ) : (
                 labelElement
             )}
-            {multiline ? <textarea {...sharedProps} rows={rows} /> : <input {...sharedProps} type={type} />}
+            {multiline ? <textarea {...sharedProps} rows={normalizeRows(rows)} /> : <input {...sharedProps} type={type} />}
             {(message || reserveMessageSpace) && (
                 <div className="uk-text-field__message">
                     {message && (

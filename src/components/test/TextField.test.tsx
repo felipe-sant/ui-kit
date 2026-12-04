@@ -36,6 +36,37 @@ describe("TextField", () => {
         expect(screen.getByLabelText("Mensagem").getAttribute("rows")).toBe("6")
     })
 
+    it.each([
+        [0, "1"],
+        [-3, "1"],
+        [1, "1"],
+        [2.5, "2"],
+        [0.5, "1"],
+        [Number.NaN, "4"],
+        [Number.POSITIVE_INFINITY, "4"]
+    ])("com %s linhas a área de texto mostra %s", (rows, expected) => {
+        render(<TextField label="Mensagem" multiline rows={rows} />)
+
+        expect(screen.getByLabelText("Mensagem").getAttribute("rows")).toBe(expected)
+    })
+
+    it.each([
+        [0.5, "1"],
+        [0.9, "1"],
+        [1.9, "1"],
+        [2.9, "2"]
+    ])("com %s linhas usa a parte inteira e o mínimo, sem arredondar para cima (%s)", (rows, expected) => {
+        render(<TextField label="Mensagem" multiline rows={rows} />)
+
+        expect(screen.getByLabelText("Mensagem").getAttribute("rows")).toBe(expected)
+    })
+
+    it("o campo de uma linha não recebe número de linhas mesmo que ele seja informado", () => {
+        render(<TextField label="Nome" rows={3} />)
+
+        expect(screen.getByLabelText("Nome").hasAttribute("rows")).toBe(false)
+    })
+
     it("repassa os atributos de campo e chama as ações", () => {
         const onChange = vi.fn()
         const onBlur = vi.fn()
@@ -238,6 +269,73 @@ describe("TextField", () => {
 
         expect(inputRef.current).toBe(screen.getByLabelText("Nome"))
         expect(inputRef.current?.tagName).toBe("TEXTAREA")
+    })
+
+    it("entrega o campo pela referência em forma de função, também na troca para várias linhas", () => {
+        const inputRef = vi.fn()
+        const { rerender } = render(<TextField label="Nome" inputRef={inputRef} />)
+
+        expect(inputRef).toHaveBeenLastCalledWith(screen.getByLabelText("Nome"))
+        expect(screen.getByLabelText("Nome").tagName).toBe("INPUT")
+
+        rerender(<TextField label="Nome" multiline inputRef={inputRef} />)
+
+        expect(inputRef).toHaveBeenLastCalledWith(screen.getByLabelText("Nome"))
+        expect(screen.getByLabelText("Nome").tagName).toBe("TEXTAREA")
+    })
+
+    it("avisa a referência em forma de função quando o campo sai da tela", () => {
+        const inputRef = vi.fn()
+        const { unmount } = render(<TextField label="Nome" inputRef={inputRef} />)
+
+        unmount()
+
+        expect(inputRef).toHaveBeenLastCalledWith(null)
+    })
+
+    it("executa a rotina de limpeza devolvida pela referência em forma de função", () => {
+        const cleanup = vi.fn()
+        const inputRef = vi.fn(() => cleanup)
+        const { unmount } = render(<TextField label="Nome" inputRef={inputRef} />)
+
+        expect(cleanup).not.toHaveBeenCalled()
+
+        unmount()
+
+        expect(cleanup).toHaveBeenCalledTimes(1)
+        expect(inputRef).toHaveBeenCalledTimes(1)
+    })
+
+    it("foca o campo quando o erro aparece, com a referência em forma de função", () => {
+        const inputRef = vi.fn()
+        const { rerender } = render(<TextField label="Nome" focusOnError inputRef={inputRef} />)
+
+        rerender(<TextField label="Nome" focusOnError inputRef={inputRef} error="Informe o nome" />)
+
+        expect(document.activeElement).toBe(screen.getByLabelText("Nome"))
+    })
+
+    it("foca o campo quando o erro aparece, com rotina de limpeza na referência", () => {
+        const inputRef = vi.fn(() => () => {})
+        const { rerender } = render(<TextField label="Nome" focusOnError inputRef={inputRef} />)
+
+        rerender(<TextField label="Nome" focusOnError inputRef={inputRef} error="Informe o nome" />)
+
+        expect(document.activeElement).toBe(screen.getByLabelText("Nome"))
+    })
+
+    it("aceita referência de objeto ou de função para um campo de uma linha, de várias ou nenhuma", () => {
+        type Props = ComponentProps<typeof TextField>
+
+        expectTypeOf<{ label: string; inputRef: ReturnType<typeof createRef<HTMLInputElement>> }>().toExtend<Props>()
+        expectTypeOf<{
+            label: string
+            inputRef: ReturnType<typeof createRef<HTMLInputElement | HTMLTextAreaElement>>
+        }>().toExtend<Props>()
+        expectTypeOf<{ label: string; inputRef: (element: HTMLInputElement | null) => void }>().toExtend<Props>()
+        expectTypeOf<{ label: string; inputRef: (element: HTMLTextAreaElement | null) => void }>().toExtend<Props>()
+        expectTypeOf<{ label: string; inputRef: null }>().toExtend<Props>()
+        expectTypeOf<{ label: string }>().toExtend<Props>()
     })
 
     it("não foca o campo com erro quando a opção está desligada", () => {
