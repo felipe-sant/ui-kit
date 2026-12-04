@@ -1,6 +1,6 @@
 # Texto só com espaços é tratado como preenchido no campo de texto e no indicador de carregamento
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: bug
 > Tamanho: media
 > Branch: fix/23-texto-so-com-espacos
@@ -120,7 +120,7 @@ O projeto não tem linter nem formatador configurados (não há configuração d
 - **Teste:** unitário (Vitest + Testing Library). Deve falhar primeiro: "erro só com espaços se comporta como sem erro" (espera campo sem `aria-invalid` e sem alerta; hoje o campo fica inválido).
 - **Gate:** `npm run typecheck` e `npx vitest run src/components/test/TextField.test.tsx`. Lint e formatação não se aplicam.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit 001f520; 8 testes vermelhos antes; TextField.test 36/36; o useFocusOnError não precisou mudar; gate de fase: build ok, npm test com 164 Node e 150 Vitest passando, typecheck ok)
 
 ### T2 [P] Rótulo só com espaços conta como ausente no indicador de carregamento
 
@@ -138,7 +138,7 @@ O projeto não tem linter nem formatador configurados (não há configuração d
 - **Teste:** unitário (Vitest + Testing Library). Deve falhar primeiro: "rótulo só com espaços se comporta como sem rótulo, sem região de status" (hoje aparece a região de status).
 - **Gate:** `npm run typecheck` e `npx vitest run src/components/test/Spinner.test.tsx`. Lint e formatação não se aplicam.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit 4d82c5f; vermelho visto antes; typecheck ok; Spinner.test 13/13; gate de fase: build ok, npm test com 164 Node e 150 Vitest passando, typecheck ok)
 
 ## Dúvidas
 
