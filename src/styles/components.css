@@ -232,7 +232,7 @@
 
 .uk-button--secondary {
     background-color: transparent;
-    border-color: var(--border-strong);
+    border-color: var(--border-control);
     color: var(--text-body);
 }
 
