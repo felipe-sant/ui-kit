@@ -494,6 +494,10 @@ Observações:
 - **Modelo:** economico.
 - **Status:** pendente (bloqueada: espera a mesclagem do trabalho do Bruno).
 
+## Achados
+
+- **Rolagem lateral do catálogo em celular e a issue #29:** a página do catálogo a 375 px já tem rolagem para os lados (largura de 393 px) antes desta tarefa. Isso é a issue #29, não uma regressão; o "sem rolagem lateral nova" do CA-27 se compara com essa situação. Decisão da product-owner (Rika), registrada na #14.
+
 ## Dúvidas
 
 Product-owner
