@@ -154,7 +154,7 @@ O projeto não tem fluxo de CI, lint nem formatador. Os gates usam o que existe 
   - `Spinner.test.tsx`, "mede exatamente %i pixels no limite": os limites passam de 12 e 20 para 12 e 24, e entra a recusa de 11 e 25 no tipo.
 - **Teste:** unitário (Vitest e typecheck) e integração (consumidor do pacote). Deve falhar primeiro: "o tipo de tamanho vai de 12 a 24" e a união esperada de 12 a 24, ambos acusados por `npm run typecheck`, porque o `expectTypeOf` só falha na checagem de tipos. O teste de medida em 24 passa já ao rodar, porque o componente não limita o tamanho em execução; o vermelho dele vem do typecheck ao passar `size={24}`. O vermelho vai no Status.
 - **Gate:** `npm run typecheck`, os testes da tarefa, `npm test`. Lint e formatação não se aplicam.
-- **Status:** pendente.
+- **Status:** feita (commit fe76f35; gate de fase: typecheck ok, vitest 210, node:test 171, build e catalog ok, npm pack --dry-run com 29 arquivos).
 
 ### T1 [P] Travar o desenho e o traço dos 23 ícones com teste
 
@@ -173,7 +173,7 @@ O projeto não tem fluxo de CI, lint nem formatador. Os gates usam o que existe 
   - Gate passando.
 - **Teste:** unitário (Vitest). Teste de caracterização: nasce verde, porque os desenhos já estão certos, e isso deve ser dito no Status. A prova de que o teste testa algo vem de mutações temporárias, nunca commitadas, cada uma registrada no Status com o teste que falhou: (1) traço 1.5 no componente; (2) uma coordenada trocada em um desenho; (3) uma peça removida de um ícone com várias peças, como `mail`; (4) estrela sem preenchimento; (5) um nome a mais e um a menos na lista do kit.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm test`. Lint e formatação não se aplicam.
-- **Status:** pendente.
+- **Status:** feita (commit 0d6b5c3; teste de caracterização, nasceu verde; prova pelas 5 mutações temporárias, não commitadas; gate de fase: typecheck ok, vitest 210, node:test 171, build e catalog ok, npm pack --dry-run com 29 arquivos).
 
 ### T2 Mostrar os ícones no catálogo
 
@@ -195,7 +195,7 @@ O projeto não tem fluxo de CI, lint nem formatador. Os gates usam o que existe 
   - Gate passando.
 - **Teste:** unitário (Vitest para as amostras, `node:test` para o `buildCatalogHtml`) e integração (`node:test` do comando do catálogo). Devem falhar primeiro: "as amostras trazem os 23 ícones do kit, sem marca" (módulo inexistente), "as amostras desenham cada ícone com 24 pixels", "mostra a seção de ícones com o nome de cada um" e "o catálogo gerado tem os 23 ícones".
 - **Gate:** `npm run typecheck`, os testes da tarefa, `npm test`, `npm run catalog`. Lint e formatação não se aplicam.
-- **Status:** pendente.
+- **Status:** feita (commit 3c08e92; gate de fase: typecheck ok, vitest 210, node:test 171, build e catalog ok, npm pack --dry-run com 29 arquivos; pendente a conferência visual a 375 px do CA-12 com o QA).
 
 ### T3 [P] Publicar a lista final de ícones na wiki
 
@@ -218,7 +218,7 @@ O projeto não tem fluxo de CI, lint nem formatador. Os gates usam o que existe 
 - **Pronto quando:** as nove páginas atualizadas; nenhuma página com "14" ou "faltam 11" sobre ícones; nenhuma lista de ícones com GitHub ou LinkedIn; tamanho "12 a 24" no Icon, no Spinner e nos fundamentos; Home, Desenvolvimento, Roadmap-do-pacote-npm e Pontos-a-revisar sem "em revisão" sobre a #9; links conferidos; commit local no clone da wiki. O envio (push) fica para depois que a orchestrator avisar que o reviewer aprovou.
 - **Teste:** nenhum.
 - **Gate:** releitura das páginas alteradas e conferência dos links.
-- **Status:** pendente.
+- **Status:** feita (9 páginas, commit local no clone da wiki, sem push; o envio espera a aprovação do reviewer).
 
 ### T4 [P] Conferência final contra o portfólio
 
@@ -236,7 +236,7 @@ O projeto não tem fluxo de CI, lint nem formatador. Os gates usam o que existe 
   - Gate de fase completo passando.
 - **Teste:** nenhum novo, salvo correção pela CA-06 (aí o teste que reproduz a diferença vem primeiro).
 - **Gate:** `npm run typecheck`, `npm test`, `npm run build`, `npm run catalog`, `npm pack --dry-run`.
-- **Status:** pendente.
+- **Status:** feita (comparação sem diferença, sem commit).
 
 ## Decisões
 
