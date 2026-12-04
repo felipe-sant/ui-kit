@@ -1,6 +1,6 @@
 # Palavra longa em botão e chip e borda do botão secundário
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: bug
 > Tamanho: pequena
 > Branch: fix/22-palavra-longa-em-botao-e-chip
@@ -136,7 +136,7 @@ Fases:
 - **Teste:** unitário (`node:test`). Escrito antes da correção, um para o botão e um para o chip. Deve falhar primeiro, por exemplo: "o botão permite quebrar palavra longa e limita a largura ao espaço em volta", com falha de asserção porque a regra `.uk-button` não tem a quebra. Registrar no status o nome do teste e a mensagem da falha como evidência.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm run test`. Lint e formatação não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit fa84e99; vermelho visto antes; gate de fase: typecheck ok, npm test com 173 node:test e 136 vitest passando, build ok).
 
 ### T2 [P] Trocar a borda do botão secundário pela borda de controle
 
@@ -154,7 +154,7 @@ Fases:
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "a borda do botão secundário tem pelo menos 3:1 sobre o fundo da página nos dois temas", com falha de asserção no tema claro (1,76:1 com `border-strong`). Um teste que só mede `border-control` passaria já hoje e não serve como prova. Registrar no status o nome do teste e a mensagem da falha.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm run test`. Lint e formatação não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 5bb9ee2; vermelho visto antes; gate de fase: typecheck ok, npm test com 173 node:test e 136 vitest passando, build ok).
 
 ### T4 [P] Trocar a borda do botão de tema do catálogo pela borda de controle
 
@@ -172,7 +172,7 @@ Fases:
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "o botão de tema do catálogo usa a borda de controle com pelo menos 3:1 sobre o fundo da página", com falha de asserção porque a regra usa `border-strong`. Registrar no status o nome do teste e a mensagem da falha.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm run test`. Lint e formatação não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 0de7ef4; vermelho visto antes; gate de fase: typecheck ok, npm test com 173 node:test e 136 vitest passando, build ok).
 
 ### T5 [P] Atualizar as descrições de uso das bordas forte e de controle
 
@@ -189,7 +189,7 @@ Fases:
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "o texto de uso da borda forte não diz mais que é a borda do botão secundário", com falha de asserção pelo texto atual; e "o texto de uso da borda de controle cita o botão secundário". Registrar no status os nomes e as mensagens das falhas.
 - **Gate:** `npm run typecheck`, o teste da tarefa, `npm run test`. Lint e formatação não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit d086cbf; vermelho visto antes; gate de fase: typecheck ok, npm test com 173 node:test e 136 vitest passando, build ok).
 
 ### T3 Atualizar a wiki com a borda de controle no botão secundário
 
@@ -208,7 +208,7 @@ Fases:
 - **Teste:** nenhum (documentação).
 - **Gate:** releitura das páginas e conferência dos links.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit local 771cb8c no clone da wiki, 5 páginas, sem push; o envio espera a aprovação do reviewer).
 
 ## Dúvidas
 
