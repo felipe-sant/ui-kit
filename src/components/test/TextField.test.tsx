@@ -138,10 +138,11 @@ describe("TextField", () => {
     })
 
     it("erro com texto e espaços ao redor continua sendo erro", () => {
-        render(<TextField label="Nome" error="  Informe o nome  " />)
+        const { container } = render(<TextField label="Nome" error="  Informe o nome  " />)
 
         expect(screen.getByLabelText("Nome").getAttribute("aria-invalid")).toBe("true")
         expect(screen.getByRole("alert").textContent).toBe("  Informe o nome  ")
+        expect(container.querySelector("svg")).not.toBeNull()
     })
 
     it("dica só com espaços se comporta como sem dica", () => {
@@ -179,12 +180,15 @@ describe("TextField", () => {
         const { rerender } = render(<TextField label="Nome" focusOnError error="Informe o nome" />)
         const outside = document.createElement("button")
         document.body.appendChild(outside)
-        outside.focus()
+        try {
+            outside.focus()
 
-        rerender(<TextField label="Nome" focusOnError error="  " />)
+            rerender(<TextField label="Nome" focusOnError error="  " />)
 
-        expect(document.activeElement).toBe(outside)
-        outside.remove()
+            expect(document.activeElement).toBe(outside)
+        } finally {
+            outside.remove()
+        }
     })
 
     it("a descrição extra vem junto com a da mensagem", () => {
