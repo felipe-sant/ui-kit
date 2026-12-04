@@ -32,4 +32,23 @@ describe("comando catalog", () => {
         assert.equal(html.match(/class="catalog-icon-name"/g)?.length, 23)
         assert.doesNotMatch(html, /github|linkedin/i)
     })
+
+    it("o catálogo gerado carrega as declarações de fonte geradas", () => {
+        const catalogFolder = join(outputFolder, "fonts-catalog")
+
+        execFileSync("node", [scriptPath, catalogFolder])
+
+        const fontsCss = readFileSync(join(catalogFolder, "fonts.css"), "utf8")
+        assert.match(fontsCss, /url\("fonts\/bricolage-grotesque-latin-opsz-normal\.woff2"\)/)
+        assert.match(fontsCss, /font-weight: 600 800;/)
+        assert.match(readFileSync(join(catalogFolder, "index.html"), "utf8"), /<link rel="stylesheet" href="fonts\.css">/)
+    })
+
+    it("o estilo do catálogo não repete declarações de fonte nem o tamanho e a altura de linha do corpo", () => {
+        const catalogCss = readFileSync(join(dirname(scriptPath), "..", "src", "catalog", "catalog.css"), "utf8")
+
+        assert.doesNotMatch(catalogCss, /@font-face/)
+        assert.doesNotMatch(catalogCss, /font-size: 1rem/)
+        assert.doesNotMatch(catalogCss, /line-height: 1\.65/)
+    })
 })
