@@ -48,6 +48,21 @@ describe("Badge", () => {
         expect(container.textContent).toBe("")
     })
 
+    it.each(["  ", "\t\n ", "\n"])("renderiza com rótulo só de espaços em branco como com rótulo vazio", (label) => {
+        const { container } = render(<Badge label={label} />)
+
+        expect(container.querySelector(".uk-badge")).toBeTruthy()
+        expect(container.querySelector(".uk-badge__dot")).toBeTruthy()
+        expect(container.textContent?.trim()).toBe("")
+    })
+
+    it("rótulo com texto e espaços ao redor aparece com o ponto e o texto como veio", () => {
+        const { container } = render(<Badge label="  Disponível  " />)
+
+        expect(container.querySelector(".uk-badge__dot")).toBeTruthy()
+        expect(container.textContent).toBe("  Disponível  ")
+    })
+
     it("recusa tom fora dos três e Badge sem rótulo", () => {
         type BadgeProps = ComponentProps<typeof Badge>
 
