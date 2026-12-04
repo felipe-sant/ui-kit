@@ -492,12 +492,13 @@ Observações:
   - Primeiro deve falhar o teste "o brilho do esqueleto usa a duração de brilho dos tokens".
 - **Gate:** `npm run typecheck` e `node --test "src/styles/**/*.test.ts"`, mais `npx vitest run` para os testes de componente.
 - **Modelo:** economico.
-- **Status:** feita (commit d9461db, `Refactor :recycle: [#13] Troca os valores fixos dos componentes pelos tokens`; revisão do Fábio e QA da Gabi pendentes).
+- **Status:** feita (commit d9461db, `Refactor :recycle: [#13] Troca os valores fixos dos componentes pelos tokens`; revisão do Fábio aprovada; QA da Gabi pendente).
   - Vermelho visto antes: 15 falhas no teste novo `componentTokens.test.ts`, por exemplo "as transições do Button usam a duração rápida e a curva dos tokens".
-  - Pela D-05, quatro testes existentes passaram de "valor fixo" para "usa o token": `spinnerMotion`, `skeletonMotion`, `buttonMotion` e `iconButtonMotion` (foco e degradê).
+  - Quatro testes existentes passaram de "valor fixo" para "usa o token": pela D-05 para o giro e o brilho (`spinnerMotion` e `skeletonMotion`); pela D-01 e pelo CA-24/RN-11 para o foco (`buttonMotion` e `iconButtonMotion`) e para o degradê.
   - Ficam como estavam: a palavra-chave `ease` nas transições de cor, o hover do primário (`brand-hover`), o 1px do `visually-hidden` e o `line-height` 1.2 do Badge.
   - O `.catalog-icon` passou a usar `var(--border-width)`, sugestão do reviewer na #14.
   - Gate de fase: typecheck ok, 313 node:test e 210 Vitest passando, build e catalog ok.
+  - Revisão: o reviewer (Fábio) aprovou a T9 e o rebase. A comparação dos commits antes e depois do rebase (range-diff) mostrou 8 commits idênticos, só a T6 mudou, e os valores dos tokens são iguais aos valores fixos que eles substituíram.
 
 ## Achados
 
