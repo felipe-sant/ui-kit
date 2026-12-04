@@ -143,6 +143,7 @@ const buildCatalogHtml = (tokens: DesignTokens, iconSamples: IconSample[] = []):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catálogo do ui-kit</title>
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="catalog.css">
 <script>${THEME_SCRIPT}</script>

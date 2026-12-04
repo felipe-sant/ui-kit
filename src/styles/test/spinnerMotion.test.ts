@@ -9,9 +9,9 @@ const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf
 const cssOutsideMedia = removeMediaBlocks(css)
 
 describe("movimento do Spinner no components.css", () => {
-    it("gira uma volta a cada 700 ms em ritmo constante e sem fim", () => {
+    it("gira uma volta na duração do token de giro, em ritmo constante e sem fim", () => {
         assert.match(css, /@keyframes uk-spin\s*\{[^}]*\{[^}]*rotate\(360deg\)/)
-        assert.match(css, /\.uk-spinner__arc\s*\{[^}]*animation:\s*uk-spin 700ms linear infinite/)
+        assert.match(css, /\.uk-spinner__arc\s*\{[^}]*animation:\s*uk-spin var\(--dur-spin\) linear infinite/)
     })
 
     it("para o giro quando o sistema pede menos movimento e a página não escolheu outro modo", () => {

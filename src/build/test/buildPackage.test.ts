@@ -28,6 +28,16 @@ describe("buildPackage", () => {
         }
     })
 
+    it("gera o arquivo de fontes com os endereços apontando para a pasta de fontes do pacote", () => {
+        const fontsCss = readFileSync(join(outputFolder, "fonts.css"), "utf8")
+
+        assert.match(fontsCss, /url\("\.\.\/fonts\/[^"]+\.woff2"\)/)
+    })
+
+    it("publica o arquivo de base", () => {
+        assert.ok(existsSync(join(outputFolder, "base.css")))
+    })
+
     it("não deixa caminho absoluto da máquina na biblioteca, mesmo rodando fora da raiz", () => {
         const bundle = readFileSync(join(outputFolder, "index.js"), "utf8")
 

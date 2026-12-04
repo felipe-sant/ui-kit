@@ -53,6 +53,7 @@ describe("buildCatalogHtml", () => {
     it("liga os estilos dos tokens e os estilos do catálogo", () => {
         const html = buildCatalogHtml(createTokens())
 
+        assert.match(html, /<link rel="stylesheet" href="fonts\.css">/)
         assert.match(html, /<link rel="stylesheet" href="tokens\.css">/)
         assert.match(html, /<link rel="stylesheet" href="catalog\.css">/)
     })

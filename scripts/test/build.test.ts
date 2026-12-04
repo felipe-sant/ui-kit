@@ -29,6 +29,17 @@ describe("comando build", () => {
         assert.match(readFileSync(join(outputFolder, "tokens.css"), "utf8"), /--bg-page: #fbf9f5;/)
     })
 
+    it("gera o fonts.css apontando para a pasta de fontes do pacote", () => {
+        const fontsCss = readFileSync(join(outputFolder, "fonts.css"), "utf8")
+
+        assert.match(fontsCss, /font-family: "IBM Plex Sans";/)
+        assert.match(fontsCss, /url\("\.\.\/fonts\/ibm-plex-sans-latin-400-normal\.woff2"\)/)
+    })
+
+    it("publica o arquivo de base", () => {
+        assert.match(readFileSync(join(outputFolder, "base.css"), "utf8"), /box-sizing:\s*border-box/)
+    })
+
     it("não gera saída CommonJS nem UMD", () => {
         const files = readdirSync(outputFolder)
 
@@ -51,7 +62,7 @@ describe("comando build", () => {
     })
 
     it("só usa classes com o prefixo uk-: acusa qual classe está errada", () => {
-        for (const file of ["tokens.css", "components.css"]) {
+        for (const file of ["tokens.css", "components.css", "base.css"]) {
             assert.deepEqual(findUnprefixedClasses(readFileSync(join(outputFolder, file), "utf8")), [], file)
         }
     })

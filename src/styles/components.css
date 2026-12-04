@@ -35,7 +35,7 @@
 
 .uk-spinner__arc {
     display: inline-flex;
-    animation: uk-spin 700ms linear infinite;
+    animation: uk-spin var(--dur-spin) linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -52,7 +52,7 @@
     display: inline-flex;
     align-items: center;
     padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--border-subtle);
+    border: var(--border-width) solid var(--border-subtle);
     border-radius: var(--radius);
     background-color: transparent;
     color: var(--text-body);
@@ -124,7 +124,7 @@
         var(--skeleton-base) 75%
     );
     background-size: 200% 100%;
-    animation: uk-shimmer 1.4s linear infinite;
+    animation: uk-shimmer var(--dur-shimmer) linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -152,7 +152,7 @@
 }
 
 .uk-skeleton--media {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--ratio-media);
 }
 
 .uk-skeleton--photo {
@@ -181,7 +181,7 @@
     justify-content: center;
     gap: var(--space-2);
     min-height: var(--hit-min);
-    border: 1px solid transparent;
+    border: var(--border-width) solid transparent;
     border-radius: var(--radius);
     font-family: var(--font-body);
     font-weight: 600;
@@ -190,19 +190,19 @@
     overflow-wrap: anywhere;
     cursor: pointer;
     transition:
-        color 120ms ease,
-        background-color 120ms ease,
-        border-color 120ms ease,
-        transform 120ms cubic-bezier(0.2, 0, 0.2, 1);
+        color var(--dur-fast) ease,
+        background-color var(--dur-fast) ease,
+        border-color var(--dur-fast) ease,
+        transform var(--dur-fast) var(--ease);
 }
 
 .uk-button:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--border-width-active) solid var(--focus-ring);
+    outline-offset: var(--focus-offset);
 }
 
 .uk-button:active:not(:disabled):not([aria-disabled="true"]) {
-    transform: scale(0.97);
+    transform: scale(var(--press-scale));
 }
 
 .uk-button:disabled {
@@ -231,7 +231,7 @@
 }
 
 .uk-button--primary {
-    background-image: linear-gradient(180deg, var(--brand-primary), var(--brand-variant));
+    background-image: var(--brand-gradient);
     background-origin: border-box;
     color: var(--brand-ink);
 }
@@ -294,24 +294,24 @@
     width: var(--hit-min);
     height: var(--hit-min);
     padding: 0;
-    border: 1px solid transparent;
+    border: var(--border-width) solid transparent;
     border-radius: var(--radius);
     background-color: transparent;
     color: var(--text-strong);
     cursor: pointer;
     transition:
-        color 120ms ease,
-        background-color 120ms ease,
-        transform 120ms cubic-bezier(0.2, 0, 0.2, 1);
+        color var(--dur-fast) ease,
+        background-color var(--dur-fast) ease,
+        transform var(--dur-fast) var(--ease);
 }
 
 .uk-icon-button:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--border-width-active) solid var(--focus-ring);
+    outline-offset: var(--focus-offset);
 }
 
 .uk-icon-button:active:not(:disabled):not([aria-disabled="true"]) {
-    transform: scale(0.97);
+    transform: scale(var(--press-scale));
 }
 
 .uk-icon-button:disabled,
@@ -354,8 +354,8 @@
     color: var(--text-label);
     font-family: var(--font-mono);
     font-size: var(--font-size-label);
-    font-weight: 500;
-    letter-spacing: 0.08em;
+    font-weight: var(--font-weight-label);
+    letter-spacing: var(--letter-spacing-label);
     text-transform: uppercase;
 }
 
@@ -376,7 +376,7 @@
     width: 100%;
     min-height: var(--hit-min);
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--border-control);
+    border: var(--border-width) solid var(--border-control);
     border-radius: var(--radius);
     background-color: var(--bg-page);
     color: var(--text-strong);
@@ -389,8 +389,8 @@
 }
 
 .uk-text-field__control:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--border-width-active) solid var(--focus-ring);
+    outline-offset: var(--focus-offset);
 }
 
 .uk-text-field__control:disabled {
@@ -417,7 +417,7 @@ textarea.uk-text-field__control {
     gap: var(--space-2);
     margin: 0;
     font-size: var(--font-size-caption);
-    line-height: 1.5;
+    line-height: var(--line-height-caption);
 }
 
 .uk-text-field__hint {
