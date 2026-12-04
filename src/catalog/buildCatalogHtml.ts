@@ -4,6 +4,7 @@ import type TextStyleGroup from "#src/tokens/types/TextStyleGroup.ts"
 import type ThemedToken from "#src/tokens/types/ThemedToken.ts"
 import colorGroupLabels from "./colorGroupLabels.ts"
 import escapeHtml from "./escapeHtml.ts"
+import type IconSample from "./IconSample.ts"
 import groupTokensByPrefix from "./groupTokensByPrefix.ts"
 import initThemeSwitcher from "./initThemeSwitcher.ts"
 import type ThemeSwitcherOptions from "./ThemeSwitcherOptions.ts"
@@ -124,7 +125,19 @@ const renderShadows = (tokens: ThemedToken[]): string => {
     return `<section id="sombra"><h2 class="catalog-section-title">Sombra</h2><div class="catalog-grid">${boxes.join("\n")}</div></section>`
 }
 
-const buildCatalogHtml = (tokens: DesignTokens): string => `<!doctype html>
+const renderIcons = (samples: IconSample[]): string => {
+    if (samples.length === 0) {
+        return ""
+    }
+    const cells = samples.map(
+        (sample) => `<div class="catalog-icon">${sample.markup}
+    <span class="catalog-icon-name">${escapeHtml(sample.name)}</span>
+</div>`
+    )
+    return `<section id="icones"><h2 class="catalog-section-title">Ícones</h2><div class="catalog-icon-grid">${cells.join("\n")}</div></section>`
+}
+
+const buildCatalogHtml = (tokens: DesignTokens, iconSamples: IconSample[] = []): string => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -145,6 +158,7 @@ ${renderTypography(tokens.type?.groups ?? [])}
 ${renderSpacing(tokens.spacing?.tokens ?? [])}
 ${renderRadius(tokens.radius?.tokens ?? [])}
 ${renderShadows(tokens.shadow?.tokens ?? [])}
+${renderIcons(iconSamples)}
 </main>
 <script>${THEME_SCRIPT}</script>
 </body>

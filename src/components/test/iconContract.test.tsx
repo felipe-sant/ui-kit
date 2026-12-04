@@ -49,11 +49,11 @@ describe("contrato dos ícones", () => {
         expectTypeOf<IconName>().toEqualTypeOf<(typeof iconNames)[number]>()
     })
 
-    it("o tipo de tamanho vai de 12 a 20 e recusa 11 e 21", () => {
+    it("o tipo de tamanho vai de 12 a 24 e recusa 11 e 25", () => {
         expectTypeOf<12>().toExtend<IconSize>()
         expectTypeOf<16>().toExtend<IconSize>()
-        expectTypeOf<20>().toExtend<IconSize>()
+        expectTypeOf<24>().toExtend<IconSize>()
         expectTypeOf<11>().not.toExtend<IconSize>()
-        expectTypeOf<21>().not.toExtend<IconSize>()
+        expectTypeOf<25>().not.toExtend<IconSize>()
     })
 })

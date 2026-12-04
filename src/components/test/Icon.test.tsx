@@ -36,7 +36,7 @@ describe("Icon", () => {
         expect(icon.getAttribute("height")).toBe("16")
     })
 
-    it.each([12, 20] as const)("mede exatamente %i pixels no limite", (size) => {
+    it.each([12, 24] as const)("mede exatamente %i pixels no limite", (size) => {
         const icon = renderIcon({ name: "search", size })
 
         expect(icon.getAttribute("width")).toBe(String(size))
@@ -62,21 +62,22 @@ describe("Icon", () => {
         expect(icon.getAttribute("aria-label")).toBeNull()
     })
 
-    it("recusa ícone de marca, nome inexistente e tamanho fora de 12 a 20", () => {
+    it("recusa ícone de marca, nome inexistente e tamanho fora de 12 a 24", () => {
         type Props = ComponentProps<typeof Icon>
 
         expectTypeOf<{ name: "github" }>().not.toExtend<Props>()
         expectTypeOf<{ name: "linkedin" }>().not.toExtend<Props>()
         expectTypeOf<{ name: "inexistente" }>().not.toExtend<Props>()
         expectTypeOf<{ name: "search"; size: 11 }>().not.toExtend<Props>()
-        expectTypeOf<{ name: "search"; size: 21 }>().not.toExtend<Props>()
+        expectTypeOf<{ name: "search"; size: 25 }>().not.toExtend<Props>()
         expectTypeOf<{ name: "search"; size: 12 }>().toExtend<Props>()
+        expectTypeOf<{ name: "search"; size: 24 }>().toExtend<Props>()
         expectTypeOf<{}>().not.toExtend<Props>()
     })
 
     it("expõe os tipos de nome e de tamanho pela entrada pública", () => {
         expectTypeOf<IconName>().toEqualTypeOf<(typeof iconNames)[number]>()
-        expectTypeOf<IconSize>().toEqualTypeOf<12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20>()
+        expectTypeOf<IconSize>().toEqualTypeOf<12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24>()
     })
 
     it("não tem violação de acessibilidade dentro de um botão com nome", async () => {

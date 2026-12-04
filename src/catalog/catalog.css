@@ -224,3 +224,28 @@ body {
     font-size: var(--font-size-h4);
     font-weight: var(--font-weight-h4);
 }
+
+.catalog-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--space-4);
+}
+
+.catalog-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-raised);
+    color: var(--text-body);
+}
+
+.catalog-icon-name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+}
