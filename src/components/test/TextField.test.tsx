@@ -36,6 +36,26 @@ describe("TextField", () => {
         expect(screen.getByLabelText("Mensagem").getAttribute("rows")).toBe("6")
     })
 
+    it.each([
+        [0, "1"],
+        [-3, "1"],
+        [1, "1"],
+        [2.5, "2"],
+        [0.5, "1"],
+        [Number.NaN, "4"],
+        [Number.POSITIVE_INFINITY, "4"]
+    ])("com %s linhas a área de texto mostra %s", (rows, expected) => {
+        render(<TextField label="Mensagem" multiline rows={rows} />)
+
+        expect(screen.getByLabelText("Mensagem").getAttribute("rows")).toBe(expected)
+    })
+
+    it("o campo de uma linha não recebe número de linhas mesmo que ele seja informado", () => {
+        render(<TextField label="Nome" rows={3} />)
+
+        expect(screen.getByLabelText("Nome").hasAttribute("rows")).toBe(false)
+    })
+
     it("repassa os atributos de campo e chama as ações", () => {
         const onChange = vi.fn()
         const onBlur = vi.fn()

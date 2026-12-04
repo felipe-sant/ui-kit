@@ -39,7 +39,11 @@ type TextFieldProps = {
 }
 
 const DEFAULT_ROWS = 4
+const MIN_ROWS = 1
 const ERROR_ICON_SIZE = 14
+
+const normalizeRows = (rows: number): number =>
+    Number.isFinite(rows) ? Math.max(MIN_ROWS, Math.trunc(rows)) : DEFAULT_ROWS
 
 const presentText = (text: string | undefined): string | undefined => (text?.trim() ? text : undefined)
 
@@ -105,7 +109,7 @@ function TextField({
             ) : (
                 labelElement
             )}
-            {multiline ? <textarea {...sharedProps} rows={rows} /> : <input {...sharedProps} type={type} />}
+            {multiline ? <textarea {...sharedProps} rows={normalizeRows(rows)} /> : <input {...sharedProps} type={type} />}
             {(message || reserveMessageSpace) && (
                 <div className="uk-text-field__message">
                     {message && (
