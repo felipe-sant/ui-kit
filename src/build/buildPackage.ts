@@ -15,6 +15,7 @@ const buildPackage = async (projectRoot: string, entry: string, outputFolder: st
     await buildLibrary(projectRoot, entry, outputFolder)
     emitDeclarations(join(projectRoot, "tsconfig.build.json"), entry, outputFolder)
     copyFileSync(join(projectRoot, "src", "styles", "components.css"), join(outputFolder, "components.css"))
+    copyFileSync(join(projectRoot, "src", "styles", "base.css"), join(outputFolder, "base.css"))
 }
 
 export default buildPackage

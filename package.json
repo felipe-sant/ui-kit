@@ -10,6 +10,7 @@
     "dist/components.css",
     "dist/tokens.css",
     "dist/fonts.css",
+    "dist/base.css",
     "fonts/"
   ],
   "engines": {
@@ -68,6 +69,7 @@
     },
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css",
+    "./base.css": "./dist/base.css",
     "./components.css": "./dist/components.css"
   }
 }

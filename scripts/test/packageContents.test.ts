@@ -43,6 +43,7 @@ describe("conteúdo do pacote", () => {
             "dist/index.js",
             "dist/components.css",
             "dist/fonts.css",
+            "dist/base.css",
             "dist/tokens.css",
             ...listFontFiles(),
             ...listDeclarationFiles(),
@@ -98,6 +99,11 @@ describe("conteúdo do pacote", () => {
     })
 
     const manifest = JSON.parse(readFileSync(join(repositoryRoot, "package.json"), "utf8"))
+
+    it("exporta o arquivo de base", () => {
+        assert.equal(manifest.exports["./base.css"], "./dist/base.css")
+        assert.ok(manifest.files.includes("dist/base.css"))
+    })
 
     it("exporta o arquivo de fontes", () => {
         assert.equal(manifest.exports["./fonts.css"], "./dist/fonts.css")

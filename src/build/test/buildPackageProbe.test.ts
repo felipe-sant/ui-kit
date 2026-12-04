@@ -21,6 +21,7 @@ describe("buildPackage com componentes em subpastas", () => {
             compilerOptions: { rootDir: "src", types: [] }
         }))
         writeFileSync(join(probeFolder, "src", "styles", "components.css"), ".uk-probe { box-sizing: border-box }")
+        writeFileSync(join(probeFolder, "src", "styles", "base.css"), "body { margin: 0 }")
         writeFileSync(join(probeFolder, "src", "components", "B.ts"), "export const label: string = 'b'\nexport type Size = 1 | 2\n")
         writeFileSync(
             join(probeFolder, "src", "components", "A.ts"),
