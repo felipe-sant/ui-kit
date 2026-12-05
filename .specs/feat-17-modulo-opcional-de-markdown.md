@@ -20,10 +20,13 @@ Criar um módulo de Markdown que quem usa o kit importa por uma entrada separada
 - RN-04: Links aceitam só endereços `http`, `https`, `mailto` e relativos (inclusive os que levam a um título da própria página, como `#instalacao`). (product-owner e usuário)
 - RN-05: Imagens aceitam só endereços `http`, `https` e relativos. `mailto` não vale para imagem. (product-owner e usuário)
 - RN-06: Qualquer outro formato de endereço, como `javascript:`, `data:` ou `vbscript:`, é descartado, sem importar letras maiúsculas ou minúsculas e espaços antes. Um endereço vazio também é descartado. (product-owner e usuário; letras, espaços e vazio: consequência da regra, a confirmar na revisão)
-- RN-07: HTML escrito no meio do texto em Markdown não vira HTML de verdade na tela. (padrão de segurança do projeto: escapar o que vai para a tela; forma exata em Dúvidas)
+- RN-06a: Endereço que começa com `//` (outro site, sem formato escrito) não conta como relativo e é descartado como perigoso, em link e em imagem. (product-owner, por segurança; confirmado pelo usuário)
+- RN-06b: Quando um endereço é descartado, o link vira texto comum, sem levar a lugar nenhum, e a imagem some por inteiro, sem mostrar o texto alternativo. (product-owner e usuário)
+- RN-07: HTML escrito no meio do texto em Markdown não vira HTML de verdade na tela. O HTML some do resultado, sem aparecer como texto. (padrão de segurança do projeto; forma decidida pelo product-owner e pelo usuário)
+- RN-07a: Quem usa o módulo não pode passar plugins nem componentes próprios nesta entrega, para não contornar a lista permitida. (product-owner e usuário)
 - RN-08: O módulo mostra tabelas no formato do GitHub (com alinhamento de colunas). (issue #17)
 - RN-09: Cada título ganha uma âncora criada a partir do texto dele, para que se possa ligar direto àquele trecho. Títulos com o mesmo texto ganham âncoras diferentes. (issue #17)
-- RN-10: Blocos de código com a linguagem informada aparecem com realce de cores. Bloco sem linguagem, ou com linguagem que o módulo não conhece, aparece como texto simples dentro do bloco de código, sem erro. (issue #17; sem linguagem e linguagem desconhecida: consequência da regra, a confirmar na revisão)
+- RN-10: Blocos de código com a linguagem informada aparecem com realce de cores. O módulo conhece o conjunto comum de linguagens do highlight.js (37 linguagens). Bloco sem linguagem, ou com linguagem fora desse conjunto, aparece como texto simples dentro do bloco de código, sem erro. (issue #17; conjunto comum: product-owner e usuário; sem linguagem e linguagem desconhecida: consequência da regra, a confirmar na revisão)
 - RN-11: Os estilos do módulo (documento, bloco de código, tabela e cores do realce) ficam em um arquivo de estilos separado, que só quem usa o módulo importa. (usuário)
 - RN-12: Os estilos funcionam no tema claro e no escuro usando só os tokens que o kit já tem, sem cores escritas à mão. (issue #17 e usuário)
 - RN-13: As cores do realce de código são definidas pela designer (Helena). A especificação não define cores. (usuário)
@@ -51,8 +54,10 @@ Endereços permitidos:
 - CA-11: QUANDO uma imagem usa `data:`, `javascript:`, `mailto:` ou qualquer outro formato fora da lista ENTÃO o endereço DEVE ser descartado. (RN-05, RN-06)
 - CA-12: QUANDO o formato perigoso vem com letras maiúsculas ou misturadas (como `JavaScript:`), com espaços ou caracteres invisíveis antes, ou escrito com códigos de caractere do Markdown (como `&#106;avascript:`) ENTÃO o endereço DEVE ser descartado do mesmo jeito. (RN-06)
 - CA-13: QUANDO um link ou uma imagem tem endereço vazio ENTÃO o endereço DEVE ser descartado. (RN-06)
-- CA-14: QUANDO um endereço é descartado ENTÃO o que aparece na tela DEVE seguir a decisão registrada em Dúvidas (proposta: o link vira texto comum, sem levar a lugar nenhum, e a imagem não aparece), e nunca DEVE sobrar um endereço que leve à própria página no lugar do descartado. (RN-06)
-- CA-15: QUANDO o texto traz HTML escrito no meio (como uma marcação de script ou de imagem) ENTÃO esse HTML NÃO DEVE virar elemento na tela nem executar nada. (RN-07)
+- CA-13a: QUANDO um link ou uma imagem usa endereço que começa com `//` (como `//site.com/x`, `//site.com` ou `///x`) ou com barras invertidas (como `\\site.com`) ENTÃO o endereço DEVE ser descartado. (RN-06a)
+- CA-14: QUANDO o endereço de um link é descartado ENTÃO o texto do link DEVE aparecer como texto comum, sem levar a lugar nenhum, e nunca DEVE sobrar um endereço que leve à própria página. (RN-06b)
+- CA-14a: QUANDO o endereço de uma imagem é descartado ENTÃO a imagem DEVE sumir por inteiro, sem mostrar o texto alternativo. (RN-06b)
+- CA-15: QUANDO o texto traz HTML escrito no meio (como uma marcação de script ou de imagem) ENTÃO esse HTML DEVE sumir do resultado, sem virar elemento, sem aparecer como texto e sem executar nada. (RN-07)
 
 Tabelas, títulos e código:
 
@@ -62,6 +67,7 @@ Tabelas, títulos e código:
 - CA-19: QUANDO um bloco de código informa uma linguagem conhecida ENTÃO as partes do código DEVEM aparecer marcadas para o realce de cores. (RN-10)
 - CA-20: QUANDO um bloco de código não informa linguagem, ou informa uma que o módulo não conhece ENTÃO o código DEVE aparecer como texto simples dentro do bloco, sem erro e sem quebrar o resto do texto. (RN-10)
 - CA-21: QUANDO o texto está vazio ENTÃO o módulo DEVE mostrar o documento vazio, sem erro. (RN-01)
+- CA-21a: QUANDO se confere o que o componente aceita ENTÃO ele DEVE receber só o texto, sem opção de plugins nem de componentes próprios. (RN-07a)
 
 Estilos:
 
@@ -69,7 +75,7 @@ Estilos:
 - CA-23: QUANDO a página está no tema escuro (escolhido ou vindo do sistema) ENTÃO documento, tabela e bloco de código DEVEM usar as cores do tema escuro, sem nenhuma regra própria do módulo para isso. (RN-12)
 - CA-24: QUANDO o arquivo de estilos do kit (componentes) é importado sem o do módulo ENTÃO nada do módulo DEVE vir junto, e o arquivo de estilos dos componentes DEVE ser idêntico ao de antes. (RN-11, RN-16)
 - CA-25: QUANDO as cores do realce são entregues ENTÃO elas DEVEM ser as definidas pela designer, usando tokens, para os dois temas. (RN-12, RN-13)
-- CA-26 (celular, proposta a confirmar): QUANDO uma tabela larga ou uma linha longa de código aparece em tela de celular ENTÃO a página NÃO DEVE ganhar rolagem lateral, e a tabela ou o código DEVEM rolar de lado dentro do próprio bloco (como decidido para o catálogo na issue #29). (RN-11)
+- CA-26 (celular): QUANDO uma tabela larga ou uma linha longa de código aparece em tela de celular ENTÃO a página NÃO DEVE ganhar rolagem lateral, e a tabela ou o código DEVEM rolar de lado dentro do próprio bloco (como decidido para o catálogo na issue #29). (RN-11; product-owner e usuário)
 - CA-27 (computador): QUANDO o documento aparece em tela de computador ENTÃO tabela e código DEVEM caber na largura do documento sem rolagem quando o conteúdo couber, e os componentes do conjunto básico DEVEM continuar exatamente como antes. (RN-11, RN-16)
 - CA-28: QUANDO o sistema pede alto contraste ENTÃO bordas de tabela e de bloco de código DEVEM continuar visíveis, como já acontece nos componentes do kit. (RN-12)
 
@@ -89,7 +95,7 @@ Dependências e documentação:
 
 - Componentes das issues #15 e #16.
 - Qualquer mudança no conjunto básico além de garantir que ele não leva o módulo (RN-16).
-- Recursos próprios do Markdown do portfólio que a issue não pede: rebaixar o nível dos títulos, numerar tabelas e blocos de código, caixa de tarefa personalizada, código em linha e partes do código com componentes próprios, e bloquear imagens. Ficam no portfólio até alguém pedir (ver Dúvidas).
+- Recursos próprios do Markdown do portfólio que a issue não pede: rebaixar o nível dos títulos, numerar tabelas e blocos de código, caixa de tarefa personalizada, código em linha e partes do código com componentes próprios, e bloquear imagens. Ficam no portfólio até alguém pedir. (product-owner e usuário)
 - Trocar o Markdown do portfólio pelo módulo: é trabalho do portfólio.
 - Publicar o pacote no npm.
 - Escolher as cores do realce: são da designer (RN-13).
@@ -104,8 +110,10 @@ Conferido em 2026-12-05 com `npm view`, `gh api` (situação do repositório) e 
 | remark-gfm | 4.0.1 | Sim. Versão de 2025-02, não obsoleta. | Nenhum aberto | Sem dependência de React. Traz tipos. | Sim. Dá as tabelas do GitHub (RN-08); 22 kB. |
 | rehype-slug | 6.0.0 | Estável desde 2023-11, sem versão nova porque não precisou; não obsoleta, mesmo grupo de mantenedores do react-markdown. | Nenhum aberto | Traz tipos. | Sim. Cria a âncora dos títulos (RN-09); 12 kB. |
 | rehype-autolink-headings | 7.1.0 | Estável desde 2023-11; não obsoleta, mesmo grupo. | Nenhum aberto | Traz tipos. | Sim. Põe o link para a âncora no título (RN-09); 30 kB. |
-| rehype-highlight | 7.0.2 | Sim. Versão de 2025-02, repositório não arquivado. | Nenhum aberto | Traz tipos. Usa lowlight 3.3.0 e highlight.js 11.12.0 (atualizado em 2026-08). | Sim. Faz o realce (RN-10); 26 kB. O highlight.js tem 5,5 MB sem compactar, mas só o conjunto comum de linguagens entra no projeto de quem usa o módulo (ver Dúvidas). |
+| rehype-highlight | 7.0.2 | Sim. Versão de 2025-02, repositório não arquivado. | Nenhum aberto | Traz tipos. Usa lowlight 3.3.0 e highlight.js 11.12.0 (atualizado em 2026-08). | Sim. Faz o realce (RN-10); 26 kB. O highlight.js tem 5,5 MB sem compactar, mas só o núcleo e o conjunto comum de linguagens entram no projeto de quem usa o módulo (peso medido abaixo). |
 | rehype-sanitize | 6.0.0 | Estável desde 2023-11. | Nenhum aberto | Traz tipos. | **Não entra.** Ver decisão abaixo. |
+
+Peso do realce, medido em 2026-12-05 no highlight.js 11.12.0 instalado no portfólio (arquivos sem minificar; a compressão é gzip): o conjunto comum tem 37 linguagens, que somam 320 kB (104 kB comprimidos), em média 8,6 kB por linguagem (cerca de 2,8 kB comprimidos). A maior é `swift`, com 23 kB (6,9 kB comprimidos), seguida de `less`, `arduino`, `typescript` e `scss`, entre 20 e 22 kB. O núcleo do highlight.js soma mais 76 kB (22 kB comprimidos). Esse peso só aparece para quem importa o módulo. O tamanho final depois da minificação no projeto de quem usa não foi medido.
 
 Resultado do `npm audit` no projeto de teste: 0 vulnerabilidades em 115 pacotes (114 das bibliotecas e 2 de React). A compatibilidade com TypeScript 7 e Vite 8 só fica provada na instalação real: é condição de pronto da T1 e da T5, com a regra de parar e relatar se falhar.
 
@@ -122,16 +130,19 @@ O portfólio já usa a mesma técnica, o que reforça a escolha (mas com outra l
 
 Peças e contratos entre elas:
 
+0. **Convivência com as issues #15 e #16.** Elas editam os mesmos arquivos compartilhados. Por isso a entrada `src/markdown.ts` e os arquivos novos (`src/markdown/`, `src/styles/markdown.css` e os testes novos) só **acrescentam linhas** nos arquivos compartilhados, sem reorganizar, reordenar nem reformatar o que já existe. Os arquivos compartilhados são: `package.json` (`exports`, `files`, `peerDependencies`), `scripts/build.ts`, `src/build/buildPackage.ts`, o catálogo e os testes de pacote (`scripts/test/build.test.ts` e `scripts/test/packageContents.test.ts`).
+
 1. **Contrato do pacote (T1).**
    - Entrada nova `./markdown`: tipos em `./dist/markdown.d.ts` e código em `./dist/markdown.js`. Estilos em `./markdown.css`, apontando para `./dist/markdown.css`. Os três entram em `files`.
    - O ponto de entrada do código é `src/markdown.ts`. Com o `rootDir` em `src`, os tipos saem em `dist/markdown.d.ts`, o que bate com o `exports`. Esse caminho fica fixo.
    - `peerDependencies` ganha `react-markdown ^10.1.0`, `remark-gfm ^4.0.1`, `rehype-slug ^6.0.0`, `rehype-autolink-headings ^7.1.0` e `rehype-highlight ^7.0.2`, cada um marcado como opcional em `peerDependenciesMeta`. As mesmas versões entram em `devDependencies`, para os testes e o typecheck. Nenhuma entra em `dependencies`.
-2. **Filtro de endereços (T2).** Uma função pura recebe o endereço, o nome do atributo e o elemento, no formato `UrlTransform` exportado pelo react-markdown. Devolve o endereço quando ele é permitido e `undefined` quando não é. Não devolve texto vazio, porque um `href` vazio leva à própria página. É relativo o endereço sem `:` antes do primeiro `/`, `?` ou `#`, o mesmo critério do react-markdown. Antes de conferir o formato, a função tira espaços e caracteres de controle do começo e compara sem diferenciar maiúsculas.
+2. **Filtro de endereços (T2).** Uma função pura recebe o endereço, o nome do atributo e o elemento, no formato `UrlTransform` exportado pelo react-markdown. Devolve o endereço quando ele é permitido e `undefined` quando não é. Não devolve texto vazio, porque um `href` vazio leva à própria página. É relativo o endereço que não começa com `//` nem com `\` e não tem `:` antes do primeiro `/`, `?` ou `#`. Isso é mais estrito que o critério do react-markdown, que aceita `//`. Antes de conferir o formato, a função tira espaços e caracteres de controle do começo e compara sem diferenciar maiúsculas.
 3. **Componente (T3).** `Markdown`, exportado só por `src/markdown.ts`, em `src/markdown/Markdown.tsx`.
-   - Recebe o texto em `content`, o mesmo nome do portfólio para facilitar a troca. Não aceita plugins nem componentes de fora (ver Dúvidas).
+   - Recebe o texto em `content`, o mesmo nome do portfólio para facilitar a troca. Não aceita plugins nem componentes de fora (RN-07a).
    - Mostra um elemento raiz com a classe `uk-markdown`.
-   - Usa `remarkGfm`, `rehypeSlug`, `rehypeAutolinkHeadings` com `behavior: "wrap"` (proposta, ver Dúvidas: não cria ícone nem classe sem prefixo) e `rehypeHighlight` com `prefix: "uk-code-"`, para as classes do realce terem o prefixo do kit. Também usa `skipHtml` (RN-07) e o filtro da T2 em `urlTransform`.
-   - Se a Dúvida sobre a imagem descartada for aceita como proposta, uma troca de `img` não mostra a imagem sem endereço.
+   - Usa `remarkGfm`, `rehypeSlug`, `rehypeAutolinkHeadings` com `behavior: "wrap"` (proposta, ver Dúvidas: não cria ícone nem classe sem prefixo) e `rehypeHighlight` com `prefix: "uk-code-"`, para as classes do realce terem o prefixo do kit. Também usa `skipHtml` (RN-07: o HTML some) e o filtro da T2 em `urlTransform`.
+   - Uma troca de `img` não mostra nada quando a imagem ficou sem endereço (RN-06b). O link sem endereço sai sem `href`, como texto comum.
+   - `rehypeHighlight` usa o conjunto comum de linguagens, que já é o padrão dele.
    - Os plugins de HTML rodam nesta ordem: âncora (`rehypeSlug`), link do título (`rehypeAutolinkHeadings`) e realce (`rehypeHighlight`).
    - Com o prefixo `uk-code-`, o rehype-highlight 7.0.2 também põe a classe `uk` no elemento do código. Ela vem do prefixo até o primeiro hífen. É esperada e não deve ser usada como seletor. Nenhum teste deve exigir que toda classe que aparece na tela comece com `uk-`: a checagem de prefixo vale para o arquivo de estilos.
    - Não importa nada de `src/components` nem de `src/index.ts`. Assim as duas entradas não compartilham módulo e o build não cria arquivo compartilhado.
@@ -194,7 +205,7 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
 - **Dev:** Marcos
 - **Depende de:** T1
 - **Reaproveita:** o tipo `UrlTransform` do react-markdown. A ideia de `isAllowedMarkdownUrl` do portfólio serve só como referência, porque a lista do kit é outra.
-- **Atende:** RN-04, RN-05, RN-06; CA-08 a CA-13
+- **Atende:** RN-04, RN-05, RN-06, RN-06a; CA-08 a CA-13a
 - **Pronto quando:**
   - Os formatos permitidos ficam em constantes com nome, uma para links e outra para imagens.
   - Os testes cobrem:
@@ -204,7 +215,7 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
     - Imagem: `data:image/png;base64,x`, `javascript:x` e `mailto:a@b.com` são descartados.
     - Endereço vazio é descartado nos dois.
   - Descartado significa devolver `undefined`, nunca `""`.
-  - `//host/x` segue a decisão da Dúvida. Proposta: mantido, como relativo.
+  - Descartados em link e em imagem: `//host/x`, `//host`, `///x` e `\\host` (RN-06a).
   - Gate verde.
 - **Teste:** unitário. Deve falhar primeiro: "descarta link com javascript:" (a função ainda não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
@@ -218,7 +229,7 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
 - **Dev:** Marcos
 - **Depende de:** T2
 - **Reaproveita:** o filtro da T2, `src/testing/setupTests.ts` e o estilo dos testes de `src/components/test/`.
-- **Atende:** RN-01, RN-04 a RN-10; CA-12 (códigos de caractere), CA-14 a CA-21
+- **Atende:** RN-01, RN-04 a RN-10; CA-12 (códigos de caractere), CA-14 a CA-21a
 - **Pronto quando:**
   - O componente tem a configuração do Desenho, item 3, e não importa nada de `src/components` nem de `src/index.ts`.
   - Testes renderizam texto real com o react-markdown verdadeiro, sem dublê, e conferem:
@@ -230,7 +241,7 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
     - Texto vazio sem erro.
     - Link com `&#106;avascript:` sem endereço.
     - Link descartado sem atributo `href` e com o texto visível.
-    - Imagem descartada conforme a Dúvida.
+    - Link descartado aparece como texto comum. Imagem descartada some por inteiro, sem texto alternativo.
     - HTML escrito no texto (por exemplo, `<script>` e `<img onerror>`) não vira elemento.
     - Raiz com a classe `uk-markdown`.
   - Gate verde.
@@ -348,21 +359,17 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
 
 ## Dúvidas
 
-Product-owner (nenhuma bloqueia o início: cada uma tem proposta e pode ser respondida até a T3):
+Respondidas (product-owner e usuário):
 
-- O que a pessoa vê quando um endereço é descartado? Proposta: o link vira texto comum, sem levar a lugar nenhum, e a imagem não aparece. A alternativa é mostrar o texto alternativo da imagem no lugar dela.
-- Um endereço que começa com `//` (outro site, mesmo protocolo da página) conta como relativo? Proposta: sim, porque na prática ele vira `http` ou `https`, que já são aceitos.
-- HTML escrito no meio do texto deve sumir ou aparecer como texto puro? Proposta: sumir, como o portfólio já faz.
-- Quem usa o módulo pode passar plugins ou componentes próprios? Proposta: não nesta entrega, porque isso permitiria contornar a lista permitida. Fica para uma issue futura, se o portfólio precisar.
-- O realce deve conhecer só o conjunto comum de linguagens do highlight.js (cerca de 37, o padrão) ou uma lista menor e mais leve? Proposta: o conjunto comum.
-- Confirmar que os recursos próprios do Markdown do portfólio ficam fora desta entrega: rebaixar títulos, numerar tabelas e código, caixa de tarefa personalizada e bloqueio de imagens.
-- Confirmar o comportamento em celular do CA-26: rolagem lateral dentro da tabela e do bloco de código, nunca na página.
+- Endereço descartado: o link vira texto comum e a imagem some, sem texto alternativo (RN-06b).
+- Endereço com `//`: não é relativo e é descartado (RN-06a).
+- HTML no meio do texto: some (RN-07).
+- Plugins e componentes próprios: não nesta entrega (RN-07a).
+- Realce: conjunto comum de linguagens do highlight.js (RN-10). O peso está no registro do roteiro.
+- Recursos próprios do portfólio ficam fora (Fora do escopo).
+- Celular: tabela e código rolam de lado dentro do bloco, nunca a página (CA-26).
 
 Designer (Helena), via orchestrator:
 
 - Quais cores o realce de código usa no tema claro e no escuro, e para quais partes do código (palavra-chave, texto, número, comentário, função etc.), usando tokens existentes? Bloqueia a T6.
 - A âncora do título deve ser o próprio título como link (proposta, sem ícone) ou um ícone ao lado do título? Se for ícone, ele precisa usar um ícone do kit e classes com o prefixo `uk-`.
-
-Usuário:
-
-- Nenhuma.
