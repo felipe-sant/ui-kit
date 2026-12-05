@@ -1,6 +1,6 @@
 # Componentes com comportamento, lote A: diálogo, ampliação de imagem e menu suspenso
 
-> Status: em-revisao
+> Status: aprovada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/16-componentes-com-comportamento-lote-a
@@ -54,11 +54,12 @@ Ampliação de imagem:
 - RN-20: A ampliação tem o mesmo comportamento de camada do diálogo: foco preso, Esc, clique fora, trava de rolagem, devolução do foco, empilhamento e renderização no servidor (RN-10 a RN-18). (product-owner, Rika, D-06 e D-07)
 - RN-21: A ampliação mostra uma lista de imagens, uma por vez, com botões de anterior e próxima e um contador "n de m". Os rótulos dos botões e o formato do contador vêm por propriedade. (usuário, D-13)
 - RN-22: Com a ampliação aberta, as setas esquerda e direita do teclado trocam para a imagem anterior e a próxima. (usuário, D-13)
+- RN-22a: A navegação é circular: a próxima, a partir da última imagem, vai para a primeira, e a anterior, a partir da primeira, vai para a última. Com mais de uma imagem, os botões de anterior e próxima nunca ficam indisponíveis. (usuário)
 - RN-23: Cada imagem tem texto alternativo, que é propriedade obrigatória e sem valor padrão; o texto vazio é aceito, para quem decide que a imagem é decorativa. (product-owner, Rika, D-15)
 - RN-24: Ao trocar de imagem, o leitor de tela é avisado da nova imagem. (usuário)
 - RN-25: A ampliação tem nome para o leitor de tela e botão de fechar com rótulo, ambos por propriedade. (usuário, pela RN-01)
-- RN-26: A ampliação é só a camada ampliada, aberta por quem usa o kit; não inclui a miniatura que a abre. (recomendação do product-owner, Rika, adotada; a confirmar com o usuário, D-19)
-- RN-27: Quando uma imagem não carrega, a ampliação não mostra reserva; isso é assunto da issue #15. (recomendação do product-owner, Rika, adotada; a confirmar com o usuário, D-14)
+- RN-26: A ampliação é só a camada ampliada, aberta por quem usa o kit; não inclui a miniatura que a abre. (recomendação do product-owner, Rika, confirmada pelo usuário, D-19)
+- RN-27: Quando uma imagem não carrega, a ampliação não mostra reserva; isso é assunto da issue #15. (recomendação do product-owner, Rika, confirmada pelo usuário, D-14)
 
 Menu suspenso:
 
@@ -68,7 +69,7 @@ Menu suspenso:
 - RN-31: O menu fecha quando perde o foco: Tab para fora ou clique fora. (product-owner, Rika, D-08)
 - RN-32: Ao escolher uma opção, o menu fecha e o foco volta ao botão. (product-owner, Rika, D-11)
 - RN-33: O Esc fecha o menu e devolve o foco ao botão. (product-owner, Rika, D-12)
-- RN-34: O menu não trava a rolagem da página. (proposta desta especificação, pelo comportamento de menus comuns; a confirmar na revisão)
+- RN-34: O menu não trava a rolagem da página. (proposta desta especificação, pelo comportamento de menus comuns; aprovada pelo usuário com a especificação)
 
 ## Critérios de aceite
 
@@ -96,7 +97,7 @@ Diálogo:
 - CA-14: QUANDO o diálogo está aberto e a pessoa aperta Esc ENTÃO o sistema DEVE pedir o fechamento a quem usa o kit (avisando pela ação de fechar), uma vez; QUANDO o diálogo está fechado e a pessoa aperta Esc ENTÃO o sistema NÃO DEVE pedir o fechamento. (RN-11)
 - CA-15: QUANDO a pessoa clica ou aciona pelo teclado o botão de fechar ENTÃO o sistema DEVE pedir o fechamento a quem usa o kit. (RN-19)
 - CA-16: QUANDO a pessoa clica no fundo, fora da caixa do diálogo, ENTÃO o sistema DEVE pedir o fechamento; QUANDO clica dentro da caixa ENTÃO NÃO DEVE. (RN-12)
-- CA-17: QUANDO a pessoa aperta o botão do mouse dentro da caixa e solta fora (por exemplo, ao selecionar texto) ENTÃO o sistema NÃO DEVE pedir o fechamento. (RN-12; proposta desta especificação, igual ao portfólio, a confirmar na revisão)
+- CA-17: QUANDO a pessoa aperta o botão do mouse dentro da caixa e solta fora (por exemplo, ao selecionar texto) ENTÃO o sistema NÃO DEVE pedir o fechamento. (RN-12; proposta desta especificação, igual ao portfólio, aprovada pelo usuário com a especificação)
 - CA-18: QUANDO o diálogo fecha ENTÃO o foco DEVE voltar ao elemento que o tinha antes de ele abrir; QUANDO esse elemento já saiu da página ENTÃO o sistema NÃO DEVE dar erro. (RN-15)
 - CA-19: QUANDO o diálogo abre ENTÃO a página atrás NÃO DEVE rolar; QUANDO ele fecha ENTÃO a rolagem DEVE voltar ao estado de antes. (RN-16)
 - CA-20: QUANDO o diálogo sai da tela sem passar pelo fechamento (por exemplo, a tela de quem usa o kit some) ENTÃO a rolagem e o resto da página DEVEM voltar ao normal e nenhum atalho de teclado do diálogo DEVE continuar ativo. (RN-11, RN-13, RN-16)
@@ -112,12 +113,12 @@ Ampliação de imagem:
 - CA-27: QUANDO a imagem atual tem legenda ENTÃO ela DEVE aparecer junto da imagem; sem legenda, nada é mostrado no lugar. (RN-21)
 - CA-28: QUANDO a ampliação tem várias imagens ENTÃO DEVE mostrar o botão de anterior, o de próxima e o contador, com os rótulos e o formato vindos por propriedade (por exemplo, "2 de 5"). (RN-21)
 - CA-29: QUANDO a pessoa aciona o botão de próxima, por clique ou teclado, ou aperta a seta para a direita ENTÃO a ampliação DEVE pedir a troca para a imagem seguinte; QUANDO aciona o de anterior ou aperta a seta para a esquerda ENTÃO DEVE pedir a troca para a imagem anterior. (RN-21, RN-22)
-- CA-30: QUANDO a imagem atual é a primeira ENTÃO o botão de anterior DEVE aparecer indisponível e a seta para a esquerda NÃO DEVE trocar de imagem; QUANDO é a última ENTÃO o mesmo vale para o botão de próxima e a seta para a direita. Não há volta da última para a primeira. (RN-21; **proposta desta especificação, a confirmar**: o portfólio hoje volta da última para a primeira)
-- CA-31: QUANDO um botão de anterior ou próxima fica indisponível estando com o foco ENTÃO o foco NÃO DEVE sair da ampliação. (RN-10, RN-20; proposta de CA-30, a confirmar junto)
+- CA-30: QUANDO a imagem atual é a última e a pessoa aciona a próxima ou aperta a seta para a direita ENTÃO a ampliação DEVE pedir a troca para a primeira; QUANDO é a primeira e a pessoa aciona a anterior ou aperta a seta para a esquerda ENTÃO DEVE pedir a troca para a última. (RN-21, RN-22a; usuário)
+- CA-31: QUANDO a ampliação tem mais de uma imagem ENTÃO os botões de anterior e próxima NUNCA DEVEM aparecer indisponíveis, em nenhuma posição. (RN-22a; usuário)
 - CA-32: QUANDO a ampliação tem uma imagem só ENTÃO NÃO DEVE mostrar os botões de anterior e próxima nem o contador, e as setas não fazem nada. (RN-21; Helena)
-- CA-33: QUANDO a ampliação é aberta com a lista de imagens vazia ENTÃO o sistema DEVE se comportar como fechado: não mostra nada, não trava a rolagem e não mexe no foco. (RN-21; **proposta desta especificação, a confirmar**)
-- CA-34: QUANDO a imagem atual pedida não existe na lista (número fora dela) ENTÃO a ampliação DEVE mostrar a imagem válida mais próxima (a primeira ou a última). (RN-21; **proposta desta especificação, a confirmar**)
-- CA-35: QUANDO a imagem atual muda ENTÃO o leitor de tela DEVE ser avisado, de forma educada (sem interromper), com o contador e a legenda da nova imagem, quando existirem. (RN-24; forma do aviso: proposta desta especificação, a confirmar)
+- CA-33: QUANDO a ampliação é aberta com a lista de imagens vazia ENTÃO o sistema DEVE se comportar como fechado: não mostra nada, não trava a rolagem e não mexe no foco. (RN-21; proposta desta especificação, aprovada pelo usuário com a especificação)
+- CA-34: QUANDO a imagem atual pedida não existe na lista (número fora dela) ENTÃO a ampliação DEVE mostrar a imagem válida mais próxima (a primeira ou a última). (RN-21; proposta desta especificação, aprovada pelo usuário com a especificação)
+- CA-35: QUANDO a imagem atual muda ENTÃO o leitor de tela DEVE ser avisado, de forma educada (sem interromper), com o contador e a legenda da nova imagem, quando existirem. (RN-24; forma do aviso: proposta desta especificação, aprovada pelo usuário com a especificação)
 - CA-36: QUANDO a ampliação está aberta e a pessoa usa só o teclado ENTÃO DEVE conseguir chegar com Tab ao botão de fechar e aos de anterior e próxima e acioná-los com Enter ou Espaço, e o foco DEVE ficar dentro da ampliação enquanto ela estiver aberta. (RN-10, RN-20)
 - CA-37: QUANDO a ampliação abre ENTÃO o foco DEVE ir para o primeiro elemento focável dela, já que ela não tem título visível. (RN-14, RN-20)
 - CA-38: QUANDO a ampliação está aberta e a pessoa aperta Esc ou clica no fundo, fora da imagem e dos controles, ENTÃO o sistema DEVE pedir o fechamento; QUANDO fecha ENTÃO o foco DEVE voltar ao elemento que o tinha antes, a rolagem DEVE voltar e o resto da página DEVE voltar ao normal. (RN-11, RN-12, RN-13, RN-15, RN-16, RN-20)
@@ -128,14 +129,14 @@ Ampliação de imagem:
 Menu suspenso:
 
 - CA-42: QUANDO o menu está fechado ENTÃO o botão DEVE informar ao leitor de tela que está fechado, e as opções NÃO DEVEM estar visíveis nem ao alcance do Tab. (RN-29)
-- CA-43: QUANDO o botão recebe um ícone ENTÃO DEVE mostrar só o ícone, com o nome passado por propriedade como nome para o leitor de tela; QUANDO não recebe ícone ENTÃO DEVE mostrar o nome como texto. (RN-29; forma da propriedade: proposta desta especificação, a confirmar)
-- CA-44: QUANDO a pessoa aciona o botão com clique, Enter ou Espaço ENTÃO o menu DEVE abrir, o botão DEVE informar que está aberto, o leitor de tela DEVE anunciar um menu com os itens, e o foco DEVE ir para a primeira opção; acionando o botão de novo com o menu aberto, ele DEVE fechar. (RN-28, RN-29, RN-30; foco na primeira opção ao abrir: proposta desta especificação, pelo padrão de menus, a confirmar)
-- CA-45: QUANDO o menu está aberto e a pessoa aperta seta para baixo ou para cima ENTÃO o foco DEVE ir para a opção seguinte ou anterior; da última, a seta para baixo DEVE ir para a primeira, e da primeira, a seta para cima DEVE ir para a última. (RN-30; volta nas pontas: proposta desta especificação, pelo padrão de menus, a confirmar)
+- CA-43: QUANDO o botão recebe um ícone ENTÃO DEVE mostrar só o ícone, com o nome passado por propriedade como nome para o leitor de tela; QUANDO não recebe ícone ENTÃO DEVE mostrar o nome como texto. (RN-29; forma da propriedade: proposta desta especificação, aprovada pelo usuário com a especificação)
+- CA-44: QUANDO a pessoa aciona o botão com clique, Enter ou Espaço ENTÃO o menu DEVE abrir, o botão DEVE informar que está aberto, o leitor de tela DEVE anunciar um menu com os itens, e o foco DEVE ir para a primeira opção; acionando o botão de novo com o menu aberto, ele DEVE fechar. (RN-28, RN-29, RN-30; foco na primeira opção ao abrir: proposta desta especificação, pelo padrão de menus, aprovada pelo usuário com a especificação)
+- CA-45: QUANDO o menu está aberto e a pessoa aperta seta para baixo ou para cima ENTÃO o foco DEVE ir para a opção seguinte ou anterior; da última, a seta para baixo DEVE ir para a primeira, e da primeira, a seta para cima DEVE ir para a última. (RN-30; volta nas pontas: proposta desta especificação, pelo padrão de menus, aprovada pelo usuário com a especificação)
 - CA-46: QUANDO o menu está aberto e a pessoa aperta Home ou End ENTÃO o foco DEVE ir para a primeira ou a última opção. Opcional: só vale se for implementado, e então com teste. (RN-30)
 - CA-47: QUANDO a pessoa escolhe uma opção, por clique, Enter ou Espaço, ENTÃO o sistema DEVE avisar quem usa o kit qual opção foi escolhida, o menu DEVE fechar e o foco DEVE voltar ao botão. (RN-32)
 - CA-48: QUANDO o menu está aberto e a pessoa aperta Esc ENTÃO o menu DEVE fechar e o foco DEVE voltar ao botão. (RN-33)
 - CA-49: QUANDO o menu está aberto e a pessoa aperta Tab ou clica fora dele ENTÃO o menu DEVE fechar, sem escolher nenhuma opção, e o foco DEVE seguir para onde a pessoa mandou. (RN-30, RN-31)
-- CA-50: QUANDO o menu está aberto dentro de um diálogo e a pessoa aperta Esc ENTÃO só o menu DEVE fechar, e o diálogo continua aberto. (RN-17, RN-33; proposta desta especificação, pela mesma lógica do Esc que fecha só o de cima, a confirmar)
+- CA-50: QUANDO o menu está aberto dentro de um diálogo e a pessoa aperta Esc ENTÃO só o menu DEVE fechar, e o diálogo continua aberto. (RN-17, RN-33; proposta desta especificação, pela mesma lógica do Esc que fecha só o de cima, aprovada pelo usuário com a especificação)
 - CA-51: QUANDO o menu está aberto ENTÃO a página atrás DEVE continuar rolando normalmente. (RN-34)
 
 ## Critérios de sucesso
@@ -152,8 +153,8 @@ Menu suspenso:
 - Lote B da issue #16: entrada ao rolar, seção com título, alternador entre esqueleto, erro e dados, e cartão de estado. Saem em outro PR.
 - Componentes da issue #15 e o módulo de Markdown da issue #17.
 - Detalhes visuais que a issue não define: a orientação é da Helena (RN-07).
-- Reserva quando a imagem da ampliação não carrega: fica com a #15 (RN-27, a confirmar com o usuário).
-- Miniatura que abre a ampliação: quem usa o kit faz (RN-26, a confirmar com o usuário).
+- Reserva quando a imagem da ampliação não carrega: fica com a #15 (RN-27, confirmado pelo usuário).
+- Miniatura que abre a ampliação: quem usa o kit faz (RN-26, confirmado pelo usuário).
 - Tamanho largo e subtítulo do diálogo: ficam para uma issue futura (Helena, D-17).
 - Envio (push) da wiki: só depois do merge, com autorização do usuário.
 - Mudanças nos componentes existentes.
@@ -164,7 +165,7 @@ Menu suspenso:
 
 - **Comportamento de camada**: uma peça interna, usada pelo diálogo e pela ampliação. Ela cuida de prender o foco, ouvir o Esc, tirar o resto da página do alcance, devolver o foco ao fechar, travar a rolagem e manter a pilha de camadas abertas (só a de cima responde ao Esc; a trava e o resto da página só voltam quando a última fecha). Só age no navegador, depois que o componente aparece na tela, nunca na importação.
 - **Diálogo** e **ampliação de imagem**: só existem na tela quando abertos e depois que a página carregou no navegador (RN-18). São colocados no fim da página, fora da árvore de quem usa o kit, para ficarem por cima de tudo. Fechados, ou no servidor, não desenham nada.
-- **Resto da página fora do alcance** (RN-13): os outros filhos diretos do corpo da página ficam inertes enquanto a camada está aberta, e voltam exatamente ao estado de antes ao fechar (inclusive os que já estavam inertes). Com camadas empilhadas, a de baixo também fica inerte. Forma técnica: proposta, a confirmar na revisão.
+- **Resto da página fora do alcance** (RN-13): os outros filhos diretos do corpo da página ficam inertes enquanto a camada está aberta, e voltam exatamente ao estado de antes ao fechar (inclusive os que já estavam inertes). Com camadas empilhadas, a de baixo também fica inerte. Forma técnica: proposta, aprovada pelo usuário com a especificação.
 - **Menu suspenso**: fica no lugar onde é usado, não sobe para o fim da página, não trava a rolagem e não usa a peça de camada; usa o mesmo cuidado de só ouvir eventos enquanto aberto. O Esc dentro do menu não chega à camada de baixo.
 - **Abrir e fechar é controlado por quem usa o kit** (proposta desta especificação, igual ao portfólio): o diálogo e a ampliação recebem se estão abertos e uma ação de fechar; Esc, clique fora e botão de fechar só chamam essa ação. O menu guarda o próprio estado de aberto.
 - **Imagem atual da ampliação controlada por quem usa o kit** (proposta desta especificação, igual ao portfólio): a ampliação recebe o número da imagem atual e uma ação de troca; botões e setas só pedem a troca. Assim quem usa o kit pode abrir já na imagem clicada.
@@ -197,7 +198,7 @@ Ampliação de imagem:
 
 Menu (DropdownMenu):
 
-- Botão com o ícone `chevronDown`. Conciliação com D-16, **proposta a confirmar com a Helena**: sem ícone próprio, o botão mostra o texto com o `chevronDown` no fim; com ícone próprio, mostra só esse ícone.
+- Botão com o ícone `chevronDown`. Conciliação com D-16 (proposta aprovada pelo usuário com a especificação): sem ícone próprio, o botão mostra o texto com o `chevronDown` no fim; com ícone próprio, mostra só esse ícone.
 - Aberto: painel abaixo do botão, com fundo `bg-raised`, borda `border-subtle`, cantos `radius` e sombra `shadow-modal`.
 - Opção com altura mínima `hit-min`, hover com fundo `bg-placeholder` (só onde há ponteiro, no formato que os testes de hover do kit exigem) e anel de foco `focus-ring`.
 
@@ -371,12 +372,12 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Onde:** `src/components/Lightbox.tsx` e `src/components/test/Lightbox.test.tsx`.
 - **Dev:** Tiago
 - **Depende de:** T5
-- **Reaproveita:** `IconButton` com os ícones `chevronLeft` e `chevronRight`, que já existem no kit e a navegação do portfólio como referência, sem a volta circular.
-- **Atende:** RN-21, RN-22, RN-24; CA-28, CA-29, CA-30, CA-31, CA-32, CA-35
+- **Reaproveita:** `IconButton` com os ícones `chevronLeft` e `chevronRight`, que já existem no kit e a navegação circular do portfólio como referência.
+- **Atende:** RN-21, RN-22, RN-22a, RN-24; CA-28, CA-29, CA-30, CA-31, CA-32, CA-35
 - **Pronto quando:**
   - Com várias imagens: botões de anterior e próxima com os rótulos passados e o contador com o texto devolvido por `counterLabel` (posição a partir de 1 e total).
   - Próxima e seta para a direita chamam `onIndexChange` com o número seguinte; anterior e seta para a esquerda, com o anterior.
-  - Na primeira imagem, anterior indisponível (sem perder o foco: continua focável e anunciado como indisponível) e seta para a esquerda sem efeito; na última, o mesmo para a próxima.
+  - Navegação circular: na última imagem, próxima e seta para a direita chamam `onIndexChange` com 0; na primeira, anterior e seta para a esquerda chamam com o número da última. Testes de limite cobrem as duas pontas e conferem que os botões nunca ficam indisponíveis com mais de uma imagem.
   - Com uma imagem só: sem anterior, próxima e contador; setas sem efeito.
   - A troca de imagem atualiza uma região de aviso educado com o contador e a legenda da nova imagem.
   - As setas só agem com a ampliação aberta.
@@ -493,7 +494,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Depende de:** T4
 - **Reaproveita:** o fundo `overlay` de T4 e o IconButton com `chevronLeft`, `chevronRight` e `close`, sem regra nova de tamanho.
 - **Atende:** RN-07, RN-07c, RN-08; CA-08, CA-08c, CA-08d (ampliação), CA-09
-- **Pronto quando:** imagem centralizada, no máximo 90% da altura da tela, `object-fit: contain` e sem passar da largura no celular; anterior e próxima nas laterais; contador embaixo em `var(--text-body)` sobre faixa `var(--bg-raised)`; o botão indisponível é distinguível do disponível; transição e movimento reduzido como em T4; gate verde.
+- **Pronto quando:** imagem centralizada, no máximo 90% da altura da tela, `object-fit: contain` e sem passar da largura no celular; anterior e próxima nas laterais; contador embaixo em `var(--text-body)` sobre faixa `var(--bg-raised)`; transição e movimento reduzido como em T4; gate verde.
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "a imagem ampliada fica inteira, sem corte, até 90% da altura".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
@@ -626,7 +627,7 @@ Usuário:
 - **D-13:** a ampliação tem várias imagens, com anterior, próxima e contador, todos os textos por propriedade; setas esquerda e direita trocam de imagem (RN-21, RN-22).
 - **D-16:** o componente se chama DropdownMenu; o botão mostra texto ou ícone, por propriedade, sem texto padrão (RN-29).
 
-Recomendação do product-owner (Rika) adotada, **a confirmar com o usuário** (não bloqueia):
+Recomendação do product-owner (Rika), confirmada pelo usuário:
 
 - **D-14:** sem reserva quando a imagem não carrega; isso é da #15 (RN-27).
 - **D-19:** a ampliação é só a camada, aberta por quem usa o kit, sem a miniatura (RN-26).
@@ -638,17 +639,15 @@ Designer (Helena), em 2026-12-05:
 
 ### Dúvidas em aberto
 
-Nenhuma dúvida de regra bloqueia. Pendentes:
+Nenhuma.
 
-- **D-14 e D-19:** confirmação do usuário das recomendações adotadas (ver acima).
-- **Botão do menu (Helena):** conciliar o `chevronDown` com o botão de texto ou ícone da D-16. Proposta no Desenho: sem ícone próprio, texto com `chevronDown` no fim; com ícone próprio, só esse ícone. Afeta CA-43, T8 e T11.
 
-Propostas desta especificação, a confirmar na revisão (não bloqueiam; se forem recusadas, os critérios e tarefas indicados mudam):
+Propostas desta especificação, aprovadas pelo usuário com a especificação (2026-12-05):
 
+- Usuário: navegação circular na ampliação, com botões nunca indisponíveis com mais de uma imagem (RN-22a, CA-30, CA-31). Substitui a proposta anterior de parar nas pontas.
 - Abrir, fechar e a imagem atual da ampliação controlados por quem usa o kit (Desenho).
-- Ampliação: sem volta da última imagem para a primeira, com o botão do limite indisponível e ainda focável (CA-30, CA-31); o portfólio hoje volta.
 - Ampliação com lista vazia se comporta como fechada (CA-33); número fora da lista usa a imagem mais próxima (CA-34).
 - Aviso da troca de imagem com o contador e a legenda (CA-35).
 - Apertar dentro do diálogo e soltar fora não fecha (CA-17).
-- Menu: foco na primeira opção ao abrir (CA-44), volta nas pontas com as setas (CA-45), Esc dentro de um diálogo fecha só o menu (CA-50), não trava a rolagem (RN-34) e forma do botão com texto ou ícone (CA-43).
+- Menu: foco na primeira opção ao abrir (CA-44), volta nas pontas com as setas (CA-45), Esc dentro de um diálogo fecha só o menu (CA-50), não trava a rolagem (RN-34) e botão com texto e `chevronDown` no fim, ou só o ícone próprio (CA-43).
 - Resto da página fora do alcance pelos outros filhos diretos do corpo da página ficarem inertes (Desenho).
