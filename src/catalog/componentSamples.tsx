@@ -1,8 +1,13 @@
 import type ComponentSample from "./ComponentSample.ts"
 import ButtonLink from "../components/ButtonLink.tsx"
 import CopyButton from "../components/CopyButton.tsx"
+import FallbackImage from "../components/FallbackImage.tsx"
 import SkipLink from "../components/SkipLink.tsx"
 import VisuallyHidden from "../components/VisuallyHidden.tsx"
+
+const LOADED_IMAGE_SOURCE = `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><rect width="320" height="180" fill="#7a5af8"/></svg>'
+)}`
 
 const componentSamples: ComponentSample[] = [
     {
@@ -65,6 +70,18 @@ const componentSamples: ComponentSample[] = [
                 Copiar texto
             </CopyButton>
         )
+    },
+    {
+        name: "fallback-image-loaded",
+        title: "FallbackImage, imagem que carrega",
+        legend: "A imagem aparece normalmente, ocupando a largura disponível.",
+        render: () => <FallbackImage src={LOADED_IMAGE_SOURCE} alt="Retângulo colorido de exemplo" />
+    },
+    {
+        name: "fallback-image-broken",
+        title: "FallbackImage, imagem que não carrega",
+        legend: "O endereço não existe, então aparece o bloco liso de reserva no lugar da imagem.",
+        render: () => <FallbackImage src="imagem-que-nao-existe.png" alt="Imagem que não existe" />
     }
 ]
 

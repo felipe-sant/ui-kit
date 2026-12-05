@@ -478,3 +478,19 @@ textarea.uk-text-field__control {
 .uk-button.uk-copy-button--success:hover:not(:disabled):not([aria-disabled="true"]) {
     color: var(--success-ink);
 }
+
+.uk-fallback-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    object-fit: cover;
+}
+
+.uk-fallback-image__placeholder {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: var(--ratio-media);
+    background-color: var(--bg-placeholder);
+}
