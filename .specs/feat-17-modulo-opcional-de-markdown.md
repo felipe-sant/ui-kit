@@ -1,6 +1,6 @@
 # Módulo opcional de Markdown
 
-> Status: em-revisao
+> Status: aprovada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/17-modulo-opcional-de-markdown
