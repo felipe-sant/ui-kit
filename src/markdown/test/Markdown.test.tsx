@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react"
 import Markdown from "../Markdown.tsx"
 import runAxe from "../../testing/runAxe.ts"
 
-const renderMarkdown = (content: string) => render(<Markdown content={content} />)
+const renderMarkdown = (content: string, labels: { tableLabel?: string; codeLabel?: string } = {}) => render(<Markdown content={content} {...labels} />)
 
 const TABLE = "| Nome | Idade | Cidade |\n| :--- | :---: | ---: |\n| Ana | 30 | Recife |\n| Bia | 25 | Natal |"
 
@@ -133,6 +133,50 @@ describe("Markdown", () => {
         expect(container.querySelector("img")).toBeNull()
         expect(container.querySelector("b")).toBeNull()
         expect(container.innerHTML).not.toContain("onerror")
+    })
+
+    it("põe cada tabela dentro de um contêiner que o teclado alcança", () => {
+        const { container } = renderMarkdown(`${TABLE}\n\nTexto\n\n${TABLE}`)
+
+        const wrappers = [...container.querySelectorAll(".uk-markdown__table")]
+        expect(wrappers).toHaveLength(2)
+        for (const wrapper of wrappers) {
+            expect(wrapper.tagName).toBe("DIV")
+            expect(wrapper.getAttribute("tabindex")).toBe("0")
+            expect(wrapper.firstElementChild?.tagName).toBe("TABLE")
+        }
+    })
+
+    it("deixa o bloco de código alcançável pelo teclado", () => {
+        const { container } = renderMarkdown("```ts\nconst a = 1\n```")
+
+        expect(container.querySelector("pre")?.getAttribute("tabindex")).toBe("0")
+    })
+
+    it("não põe rótulo nem papel na tabela e no bloco de código quando nenhum rótulo é pedido", () => {
+        const { container } = renderMarkdown(`${TABLE}\n\n\`\`\`ts\nconst a = 1\n\`\`\``)
+
+        for (const scrollable of [container.querySelector(".uk-markdown__table"), container.querySelector("pre")]) {
+            expect(scrollable?.getAttribute("aria-label")).toBeNull()
+            expect(scrollable?.getAttribute("role")).toBeNull()
+        }
+    })
+
+    it("rotula a tabela e o bloco de código como regiões quando os rótulos são pedidos", () => {
+        const { container } = renderMarkdown(`${TABLE}\n\n\`\`\`ts\nconst a = 1\n\`\`\``, { tableLabel: "Tabela de preços", codeLabel: "Exemplo de código" })
+
+        const table = container.querySelector(".uk-markdown__table")
+        const code = container.querySelector("pre")
+        expect(table?.getAttribute("role")).toBe("region")
+        expect(table?.getAttribute("aria-label")).toBe("Tabela de preços")
+        expect(code?.getAttribute("role")).toBe("region")
+        expect(code?.getAttribute("aria-label")).toBe("Exemplo de código")
+    })
+
+    it("não tem violações de acessibilidade com os rótulos pedidos", async () => {
+        const { container } = renderMarkdown(`${TABLE}\n\n\`\`\`ts\nconst a = 1\n\`\`\``, { tableLabel: "Tabela de preços", codeLabel: "Exemplo de código" })
+
+        expect(await runAxe(container)).toEqual([])
     })
 
     it("não tem violações de acessibilidade com tabela, título, link e código", async () => {
