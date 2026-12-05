@@ -1,4 +1,5 @@
 import type ComponentSample from "./ComponentSample.ts"
+import SkipLink from "../components/SkipLink.tsx"
 import VisuallyHidden from "../components/VisuallyHidden.tsx"
 
 const componentSamples: ComponentSample[] = [
@@ -11,6 +12,17 @@ const componentSamples: ComponentSample[] = [
                 Texto visível
                 <VisuallyHidden>Texto lido só pelo leitor de tela</VisuallyHidden>
             </p>
+        )
+    },
+    {
+        name: "skip-link",
+        title: "SkipLink",
+        legend: "Fica fora da vista até receber foco. Clique no texto abaixo e aperte Tab para ver o link aparecer no canto da página.",
+        render: () => (
+            <>
+                <p>Clique aqui e aperte Tab</p>
+                <SkipLink targetId="componentes">Pular para os componentes</SkipLink>
+            </>
         )
     }
 ]

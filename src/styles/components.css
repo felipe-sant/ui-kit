@@ -442,3 +442,29 @@ textarea.uk-text-field__control {
 .uk-text-field__error {
     color: var(--danger-ink);
 }
+
+.uk-skip-link {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit-min);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius);
+    background-color: var(--bg-page);
+    color: var(--text-strong);
+    font-family: var(--font-body);
+    font-weight: 600;
+    transform: translateY(-200%);
+}
+
+.uk-skip-link:focus {
+    transform: translateY(0);
+}
+
+.uk-skip-link:focus-visible {
+    outline: var(--border-width-active) solid var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}
