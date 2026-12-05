@@ -89,8 +89,28 @@
 .uk-markdown h4 a,
 .uk-markdown h5 a,
 .uk-markdown h6 a {
-    color: inherit;
+    color: var(--text-strong);
     text-decoration: none;
+}
+
+.uk-markdown h1 a:focus-visible,
+.uk-markdown h2 a:focus-visible,
+.uk-markdown h3 a:focus-visible,
+.uk-markdown h4 a:focus-visible,
+.uk-markdown h5 a:focus-visible,
+.uk-markdown h6 a:focus-visible {
+    text-decoration: underline;
+}
+
+@media (hover: hover) {
+    .uk-markdown h1 a:hover,
+    .uk-markdown h2 a:hover,
+    .uk-markdown h3 a:hover,
+    .uk-markdown h4 a:hover,
+    .uk-markdown h5 a:hover,
+    .uk-markdown h6 a:hover {
+        text-decoration: underline;
+    }
 }
 
 .uk-markdown ul,
@@ -141,6 +161,7 @@
     font-family: var(--font-mono);
     font-size: var(--font-size-body-sm);
     line-height: var(--line-height-body-sm);
+    white-space: pre;
     overflow-wrap: normal;
 }
 
@@ -148,30 +169,88 @@
     font-size: inherit;
 }
 
-.uk-markdown table {
-    display: block;
+.uk-markdown__table {
     max-width: 100%;
     overflow-x: auto;
+}
+
+.uk-markdown__table:focus-visible,
+.uk-markdown pre:focus-visible {
+    outline: var(--border-width-active) solid var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}
+
+.uk-markdown table {
     border-collapse: collapse;
     overflow-wrap: normal;
 }
 
 .uk-markdown th,
 .uk-markdown td {
+    min-width: var(--space-16);
     padding: var(--space-2) var(--space-3);
     border: var(--border-width) solid var(--border-subtle);
+    font-size: var(--font-size-body-sm);
+    line-height: var(--line-height-body-sm);
+    text-align: left;
 }
 
 .uk-markdown th {
     background-color: var(--bg-raised);
     color: var(--text-strong);
-    font-weight: var(--font-weight-label);
+    font-weight: 600;
+}
+
+.uk-markdown .uk-code-comment,
+.uk-markdown .uk-code-quote {
+    color: var(--code-comment);
+    font-style: italic;
+}
+
+.uk-markdown .uk-code-keyword,
+.uk-markdown .uk-code-literal {
+    color: var(--code-keyword);
+    font-weight: 700;
+}
+
+.uk-markdown .uk-code-string {
+    color: var(--code-string);
+}
+
+.uk-markdown .uk-code-number,
+.uk-markdown .uk-code-symbol {
+    color: var(--code-number);
+}
+
+.uk-markdown .uk-code-title,
+.uk-markdown .uk-code-function_ {
+    color: var(--code-function);
+}
+
+.uk-markdown .uk-code-type,
+.uk-markdown .uk-code-class_,
+.uk-markdown .uk-code-attr,
+.uk-markdown .uk-code-attribute {
+    color: var(--code-type);
+}
+
+.uk-markdown .uk-code-operator,
+.uk-markdown .uk-code-variable {
+    color: var(--code-text);
+}
+
+@media (max-width: 40rem) {
+    .uk-markdown pre {
+        font-size: var(--font-size-caption);
+        line-height: var(--line-height-caption);
+    }
 }
 
 @media (forced-colors: active) {
     .uk-markdown pre,
+    .uk-markdown__table,
     .uk-markdown th,
     .uk-markdown td {
-        border-color: CanvasText;
+        border: 1px solid CanvasText;
     }
 }

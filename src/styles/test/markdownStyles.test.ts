@@ -16,9 +16,9 @@ const forcedColorsCss = extractMediaBlocks(markdownCss, "(forced-colors: active)
 const rules = findRules(cssOutsideMedia)
 
 const declarationsOf = (selector: string): string => {
-    const rule = rules.find((candidate) => candidate.selectors.includes(selector))
-    assert.ok(rule, `regra ${selector} não encontrada`)
-    return rule.declarations
+    const matching = rules.filter((candidate) => candidate.selectors.includes(selector))
+    assert.ok(matching.length > 0, `regra ${selector} não encontrada`)
+    return matching.map((rule) => rule.declarations).join("\n")
 }
 
 const NAMED_COLORS = /(?<![\w-])(red|green|blue|black|white|gray|grey|orange|yellow|purple|pink|brown|silver|gold|navy|teal|maroon|olive|lime|aqua|fuchsia|cyan|magenta|transparent)(?![\w-])/i
@@ -63,8 +63,8 @@ describe("estilo do módulo de Markdown", () => {
         assert.match(declarations, /font-size:\s*var\(--font-size-body\)/)
     })
 
-    it("a tabela rola de lado dentro dela mesma e não passa da largura do documento", () => {
-        const declarations = declarationsOf(".uk-markdown table")
+    it("o contêiner da tabela rola de lado dentro dele mesmo e não passa da largura do documento", () => {
+        const declarations = declarationsOf(".uk-markdown__table")
 
         assert.match(declarations, /overflow-x:\s*auto/)
         assert.match(declarations, /max-width:\s*100%/)
@@ -91,15 +91,13 @@ describe("estilo do módulo de Markdown", () => {
         assert.match(declarationsOf(".uk-markdown td"), /border:\s*var\(--border-width\) solid var\(--border-subtle\)/)
     })
 
-    it("no alto contraste as bordas da tabela e do bloco de código usam a cor do sistema", () => {
+    it("no alto contraste a tabela e o bloco de código têm borda de 1px na cor do sistema", () => {
+        const selectors = [".uk-markdown pre", ".uk-markdown__table", ".uk-markdown th", ".uk-markdown td"]
         const rule = findRules(forcedColorsCss).find((candidate) => candidate.selectors.includes(".uk-markdown pre"))
 
         assert.ok(rule, "regra do bloco de código não encontrada")
-        assert.deepEqual(
-            [".uk-markdown pre", ".uk-markdown th", ".uk-markdown td"].filter((selector) => !rule.selectors.includes(selector)),
-            []
-        )
-        assert.match(rule.declarations, /border-color:\s*CanvasText/)
+        assert.deepEqual(selectors.filter((selector) => !rule.selectors.includes(selector)), [])
+        assert.match(rule.declarations, /border:\s*1px solid CanvasText/)
     })
 
     it("o link usa a cor de link e o foco usa o anel de foco do kit", () => {
@@ -117,5 +115,96 @@ describe("estilo do módulo de Markdown", () => {
 
     it("o documento quebra palavra longa sem criar rolagem na página", () => {
         assert.match(declarationsOf(".uk-markdown"), /overflow-wrap:\s*anywhere/)
+    })
+
+    it("a tabela não vira bloco, para manter a semântica de tabela", () => {
+        assert.doesNotMatch(declarationsOf(".uk-markdown table"), /display:\s*block|overflow-x|overflow:/)
+    })
+
+    it("o cabeçalho da tabela usa o fundo elevado e peso 600, e as células usam o texto pequeno e o espaço da designer", () => {
+        const header = declarationsOf(".uk-markdown th")
+
+        assert.match(header, /background-color:\s*var\(--bg-raised\)/)
+        assert.match(header, /font-weight:\s*600/)
+        for (const selector of [".uk-markdown th", ".uk-markdown td"]) {
+            const declarations = declarationsOf(selector)
+
+            assert.match(declarations, /padding:\s*var\(--space-2\) var\(--space-3\)/, selector)
+            assert.match(declarations, /font-size:\s*var\(--font-size-body-sm\)/, selector)
+            assert.match(declarations, /min-width:/, selector)
+        }
+    })
+
+    it("o bloco de código não quebra linha e usa o texto pequeno no celular", () => {
+        assert.match(declarationsOf(".uk-markdown pre"), /white-space:\s*pre(;|\s*$)/)
+
+        const mobile = findRules(extractMediaBlocks(markdownCss, "(max-width: 40rem)")).find((rule) => rule.selectors.includes(".uk-markdown pre"))
+
+        assert.ok(mobile, "regra do celular não encontrada")
+        assert.match(mobile.declarations, /font-size:\s*var\(--font-size-caption\)/)
+    })
+
+    it("o título-link usa a cor forte do texto, sem sublinhado, e sublinha no foco e no hover", () => {
+        assert.match(declarationsOf(".uk-markdown h2 a"), /color:\s*var\(--text-strong\)/)
+        assert.match(declarationsOf(".uk-markdown h2 a"), /text-decoration:\s*none/)
+        assert.match(declarationsOf(".uk-markdown h2 a:focus-visible"), /text-decoration:\s*underline/)
+
+        const hover = findRules(extractMediaBlocks(markdownCss, "(hover: hover)")).find((rule) => rule.selectors.includes(".uk-markdown h2 a:hover"))
+
+        assert.ok(hover, "regra de hover não encontrada")
+        assert.match(hover.declarations, /text-decoration:\s*underline/)
+    })
+
+    it("o título-link não remove o anel de foco do kit que o link já tem", () => {
+        assert.doesNotMatch(declarationsOf(".uk-markdown h2 a:focus-visible"), /outline/)
+        assert.doesNotMatch(declarationsOf(".uk-markdown h2 a"), /outline/)
+    })
+
+    it("o contêiner da tabela e o bloco de código mostram o anel de foco do kit quando o teclado chega neles", () => {
+        for (const selector of [".uk-markdown__table:focus-visible", ".uk-markdown pre:focus-visible"]) {
+            const declarations = declarationsOf(selector)
+
+            assert.match(declarations, /outline:\s*var\(--border-width-active\) solid var\(--focus-ring\)/, selector)
+            assert.match(declarations, /outline-offset:\s*var\(--focus-offset\)/, selector)
+        }
+    })
+})
+
+const highlightColors: [string, string[], string][] = [
+    ["comentário", ["comment", "quote"], "code-comment"],
+    ["palavra-chave e literal", ["keyword", "literal"], "code-keyword"],
+    ["texto entre aspas", ["string"], "code-string"],
+    ["número e símbolo", ["number", "symbol"], "code-number"],
+    ["função e título", ["title", "function_"], "code-function"],
+    ["tipo, classe e atributo", ["type", "class_", "attr", "attribute"], "code-type"],
+    ["operador e variável", ["operator", "variable"], "code-text"]
+]
+
+describe("realce do código usa os tokens definidos pela designer", () => {
+    for (const [label, classNames, token] of highlightColors) {
+        for (const className of classNames) {
+            it(`${label}: .uk-code-${className} usa ${token}`, () => {
+                assert.match(declarationsOf(`.uk-markdown .uk-code-${className}`), new RegExp(`color:\\s*var\\(--${token}\\)`))
+            })
+        }
+    }
+
+    it("o comentário fica em itálico", () => {
+        for (const className of ["comment", "quote"]) {
+            assert.match(declarationsOf(`.uk-markdown .uk-code-${className}`), /font-style:\s*italic/)
+        }
+    })
+
+    it("a palavra-chave e o literal ficam em negrito", () => {
+        for (const className of ["keyword", "literal"]) {
+            assert.match(declarationsOf(`.uk-markdown .uk-code-${className}`), /font-weight:\s*(700|bold)/)
+        }
+    })
+
+    it("a classe tem a cor de tipo mesmo quando o título de função vem junto", () => {
+        const positionOf = (selector: string): number => rules.findIndex((rule) => rule.selectors.includes(selector))
+
+        assert.ok(positionOf(".uk-markdown .uk-code-title") >= 0)
+        assert.ok(positionOf(".uk-markdown .uk-code-class_") > positionOf(".uk-markdown .uk-code-title"))
     })
 })
