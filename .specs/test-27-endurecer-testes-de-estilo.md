@@ -92,7 +92,9 @@ Fases:
 - **Teste:** unitário (`node:test`). O vermelho é o próprio teste endurecido rodando contra cada mutação (feitas na worktree isolada), não contra o CSS atual. Registre no status a mutação, o resultado no teste antigo (passa) e no novo (falha).
 - **Gate:** `npx tsc`, `node --test src/styles/test/iconButtonMotion.test.ts src/styles/test/buttonMotion.test.ts` e `npm test`. Lint e formatação não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 1392b64; ajuste da revisão em fe12aae). Gate: `npx tsc` ok, testes de estilo ok, `npm test` ok (325 de node, 254 de componentes), `npm run build` ok.
+  - Mutações na worktree isolada (removida), cada uma no fim da folha de estilos, nos dois botões. Teste antigo passou e o novo falhou em: exclusões em elemento filho, em elemento pai, dentro de `:is()` e em componente vizinho (8 casos). Já falhavam no antigo e continuam falhando: uma exclusão a menos e hover em lista com outro componente (4 casos). Sem mutação, tudo passa.
+  - Revisão (S1): o auxiliar passou a aceitar as exclusões em qualquer ordem e antes do hover, exige-as fora de `:is()` e `:where()` e não corta o seletor em `~` dentro de colchetes. Teste do auxiliar novo (`availableHover.test.ts`): antes da mudança falhavam "outra ordem" e "exclusões antes do hover" (as exclusões esperadas só aceitavam a ordem fixa e depois do hover). As 12 mutações foram repetidas e continuam falhando.
 
 ### T2 Exigir que a última opacidade do botão de ícone desabilitado seja a metade
 
@@ -114,7 +116,8 @@ Fases:
 - **Teste:** unitário (`node:test`). O vermelho vem das mutações na worktree isolada, como na T1. Registre cada mutação e o resultado nos dois testes, o antigo e o novo.
 - **Gate:** `npx tsc`, `node --test src/styles/test/iconButtonMotion.test.ts` e `npm test`. Lint e formatação não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit e0a25d8). Gate: `npx tsc` ok, teste do botão de ícone ok, `npm test` ok, build ok.
+  - Mutações na worktree isolada, no fim da folha de estilos. Teste antigo passou e o novo falhou em: `.uk-icon-button:disabled { opacity: 1; }`, `.uk-icon-button[aria-disabled="true"] { opacity: 100%; }` e a regra em lista com `opacity: 1` (neste último o novo falhou nos dois testes). Sem mutação, passa.
 
 ### Inventário do item 3 (busca exaustiva)
 
@@ -171,7 +174,7 @@ Observações:
 - **Teste:** nenhum novo. É refatoração de tipos, coberta pela suíte e pelo typecheck. A contagem de testes não diminui.
 - **Gate:** `npx tsc`, `node --test src/tokens/test/*.test.ts src/styles/test/*.test.ts` e `npm test`. Lint e formatação não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 27968e9). Gate: `npx tsc` ok, testes de tokens e estilo ok (207), `npm test` ok. O `as const` da linha 396 de `buildTokensCss.test.ts` saiu no commit da T6 (15c733a), e não neste.
 
 ### T4 [P] Tirar conversões do teste do catálogo
 
@@ -188,7 +191,7 @@ Observações:
 - **Teste:** nenhum novo. É refatoração de tipos, coberta pela suíte e pelo typecheck.
 - **Gate:** `npx tsc`, `node --test src/catalog/test/buildCatalogHtml.test.ts` e `npm test`. Lint e formatação não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit aa82618). Gate: `npx tsc` ok, teste do catálogo ok, `npm test` ok. As conversões de `globalThis` foram trocadas por `Reflect.get`, `Reflect.set` e `Reflect.deleteProperty`.
 
 ### T5 [P] Tirar asserções de não nulo do teste do pacote e do teste do estilo base
 
@@ -205,7 +208,7 @@ Observações:
 - **Teste:** nenhum novo. É refatoração de tipos, coberta pela suíte e pelo typecheck.
 - **Gate:** `npx tsc`, `node --test scripts/test/packageContents.test.ts src/styles/test/base.test.ts` e `npm test`. Lint e formatação não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 6ea7139; ajuste da revisão em 825d7d6). A linha 34 de `packageContents.test.ts` ficou de fora, por decisão (D-03). Gate: `npx tsc` ok, testes do pacote e do estilo base ok, `npm test` ok.
 
 ### T6 [P] Tirar `as const` dos testes
 
@@ -222,7 +225,7 @@ Observações:
 - **Teste:** nenhum novo. É refatoração de tipos, coberta pela suíte e pelo typecheck.
 - **Gate:** `npx tsc`, `npx vitest run src/components/test`, `node --test src/catalog/test/catalogThemeButton.test.ts src/styles/test/secondaryButtonBorder.test.ts` e `npm test`. Lint e formatação não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 15c733a). Gate: `npx tsc` ok, testes de componentes ok (254), `npm test` ok, build ok. Inclui a linha 396 de `buildTokensCss.test.ts`, que o plano previa na T3.
 
 ## Dúvidas
 
