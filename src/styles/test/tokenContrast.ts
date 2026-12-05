@@ -6,11 +6,11 @@ export const MINIMUM_CONTROL_CONTRAST = 3
 type Theme = "light" | "dark"
 
 const luminanceOf = (hex: string): number => {
-    const channels = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255)
-    const [red, green, blue] = channels.map((channel) =>
-        channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-    ) as [number, number, number]
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    const linearChannelAt = (start: number): number => {
+        const channel = parseInt(hex.slice(start, start + 2), 16) / 255
+        return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * linearChannelAt(1) + 0.7152 * linearChannelAt(3) + 0.0722 * linearChannelAt(5)
 }
 
 const colorOf = (tokenName: string, theme: Theme): string => {
@@ -24,9 +24,10 @@ const colorOf = (tokenName: string, theme: Theme): string => {
 }
 
 export const contrastOverPage = (tokenName: string, theme: Theme): number => {
-    const [lighter, darker] = [luminanceOf(colorOf(tokenName, theme)), luminanceOf(colorOf("bg-page", theme))].sort(
-        (a, b) => b - a
-    ) as [number, number]
+    const tokenLuminance = luminanceOf(colorOf(tokenName, theme))
+    const pageLuminance = luminanceOf(colorOf("bg-page", theme))
+    const lighter = Math.max(tokenLuminance, pageLuminance)
+    const darker = Math.min(tokenLuminance, pageLuminance)
     return (lighter + 0.05) / (darker + 0.05)
 }
 

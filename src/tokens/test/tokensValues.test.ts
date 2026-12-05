@@ -129,25 +129,26 @@ describe("degradê e fundo da marca", () => {
 
 type ThemeName = "light" | "dark"
 
-const colorTokens = designSystemTokens.color.tokens as { name: string; value: Record<ThemeName, string> }[]
+const colorTokens = designSystemTokens.color.tokens
 
 const resolveColor = (name: string, theme: ThemeName): string => {
     const token = colorTokens.find((candidate) => candidate.name === name)
     assert.ok(token, `falta o token ${name}`)
-    const reference = token.value[theme].match(/^var\(--([a-z0-9-]+)\)$/)
-    return reference ? resolveColor(reference[1] as string, theme) : token.value[theme]
+    const referencedName = token.value[theme].match(/^var\(--([a-z0-9-]+)\)$/)?.[1]
+    return referencedName ? resolveColor(referencedName, theme) : token.value[theme]
 }
 
 const luminanceOf = (hex: string): number => {
-    const channels = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255)
-    const [red, green, blue] = channels.map((channel) =>
-        channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-    ) as [number, number, number]
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    const linearChannelAt = (start: number): number => {
+        const channel = parseInt(hex.slice(start, start + 2), 16) / 255
+        return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * linearChannelAt(1) + 0.7152 * linearChannelAt(3) + 0.0722 * linearChannelAt(5)
 }
 
 const contrastBetween = (first: string, second: string): number => {
-    const [lighter, darker] = [luminanceOf(first), luminanceOf(second)].sort((a, b) => b - a) as [number, number]
+    const lighter = Math.max(luminanceOf(first), luminanceOf(second))
+    const darker = Math.min(luminanceOf(first), luminanceOf(second))
     return (lighter + 0.05) / (darker + 0.05)
 }
 
