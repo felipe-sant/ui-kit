@@ -310,6 +310,7 @@ const contrastBetween = (first: string, second: string): number => {
     return (lighter + 0.05) / (darker + 0.05)
 }
 
+const themes: ("light" | "dark")[] = ["light", "dark"]
 const MINIMUM_TEXT_CONTRAST = 4.5
 const MINIMUM_CONTROL_CONTRAST = 3
 
@@ -395,7 +396,7 @@ describe("tokens do Skeleton e do hover do botão principal", () => {
     it("o texto sobre o hover do botão principal passa 4,5:1 nos dois temas", () => {
         const ink = findColorToken("brand-ink").value
 
-        for (const theme of ["light", "dark"] as const) {
+        for (const theme of themes) {
             for (const name of ["brand-hover-start", "brand-hover-end"]) {
                 assert.ok(contrastBetween(ink[theme], findColorToken(name).value[theme]) >= MINIMUM_TEXT_CONTRAST, `${name} ${theme}`)
             }

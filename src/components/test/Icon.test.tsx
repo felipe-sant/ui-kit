@@ -6,6 +6,8 @@ import iconNames from "../icon/iconNames.ts"
 import type { IconName, IconSize } from "../../index.ts"
 import runAxe from "../../testing/runAxe.ts"
 
+const limitSizes: IconSize[] = [12, 24]
+
 const renderIcon = (props: ComponentProps<typeof Icon>): SVGElement => {
     const { container } = render(<Icon {...props} />)
     const svg = container.querySelector("svg")
@@ -36,7 +38,7 @@ describe("Icon", () => {
         expect(icon.getAttribute("height")).toBe("16")
     })
 
-    it.each([12, 24] as const)("mede exatamente %i pixels no limite", (size) => {
+    it.each(limitSizes)("mede exatamente %i pixels no limite", (size) => {
         const icon = renderIcon({ name: "search", size })
 
         expect(icon.getAttribute("width")).toBe(String(size))

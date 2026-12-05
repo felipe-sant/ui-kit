@@ -4,6 +4,9 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import Button from "../Button.tsx"
 import runAxe from "../../testing/runAxe.ts"
 
+const variants: NonNullable<ComponentProps<typeof Button>["variant"]>[] = ["primary", "secondary", "ghost"]
+const sizes: NonNullable<ComponentProps<typeof Button>["size"]>[] = ["sm", "md", "lg"]
+
 describe("Button", () => {
     it("é principal, médio, do tipo botão e sem ícone por padrão", () => {
         render(<Button>Enviar</Button>)
@@ -14,13 +17,13 @@ describe("Button", () => {
         expect(button.querySelector("svg")).toBeNull()
     })
 
-    it.each(["primary", "secondary", "ghost"] as const)("aplica a classe da variação %s", (variant) => {
+    it.each(variants)("aplica a classe da variação %s", (variant) => {
         render(<Button variant={variant}>Enviar</Button>)
 
         expect(screen.getByRole("button").classList.contains(`uk-button--${variant}`)).toBe(true)
     })
 
-    it.each(["sm", "md", "lg"] as const)("aplica a classe do tamanho %s", (size) => {
+    it.each(sizes)("aplica a classe do tamanho %s", (size) => {
         render(<Button size={size}>Enviar</Button>)
 
         expect(screen.getByRole("button").classList.contains(`uk-button--${size}`)).toBe(true)

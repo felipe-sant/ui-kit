@@ -5,6 +5,8 @@ export const MINIMUM_CONTROL_CONTRAST = 3
 
 type Theme = "light" | "dark"
 
+export const THEMES: Theme[] = ["light", "dark"]
+
 const luminanceOf = (hex: string): number => {
     const linearChannelAt = (start: number): number => {
         const channel = parseInt(hex.slice(start, start + 2), 16) / 255

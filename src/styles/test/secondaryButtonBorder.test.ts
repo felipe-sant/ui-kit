@@ -6,7 +6,7 @@ import { describe, it } from "node:test"
 import { extractMediaBlocks } from "./extractMediaBlocks.ts"
 import { removeMediaBlocks } from "./cssOutsideMedia.ts"
 import { findRules } from "./findRules.ts"
-import { MINIMUM_CONTROL_CONTRAST, borderTokenOf, contrastOverPage } from "./tokenContrast.ts"
+import { MINIMUM_CONTROL_CONTRAST, THEMES, borderTokenOf, contrastOverPage } from "./tokenContrast.ts"
 
 const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf8")
 
@@ -21,7 +21,7 @@ describe("borda do botão secundário", () => {
     it("tem pelo menos 3:1 sobre o fundo da página nos dois temas", () => {
         assert.ok(normalBorderToken, "o botão secundário não define uma borda de token")
 
-        for (const theme of ["light", "dark"] as const) {
+        for (const theme of THEMES) {
             const contrast = contrastOverPage(normalBorderToken, theme)
             assert.ok(contrast >= MINIMUM_CONTROL_CONTRAST, `${normalBorderToken} no tema ${theme}: ${contrast.toFixed(2)}:1`)
         }

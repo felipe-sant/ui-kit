@@ -2,7 +2,10 @@ import type { ComponentProps } from "react"
 import { assert, describe, it, expect, expectTypeOf } from "vitest"
 import { render, screen } from "@testing-library/react"
 import Spinner from "../Spinner.tsx"
+import type { IconSize } from "../../index.ts"
 import runAxe from "../../testing/runAxe.ts"
+
+const limitSizes: IconSize[] = [12, 24]
 
 describe("Spinner", () => {
     it("sem rótulo é escondido do leitor de tela e mede 14 pixels", () => {
@@ -55,7 +58,7 @@ describe("Spinner", () => {
         expect(screen.getByRole("status").textContent).toBe("  Carregando  ")
     })
 
-    it.each([12, 24] as const)("mede exatamente %i pixels no limite", (size) => {
+    it.each(limitSizes)("mede exatamente %i pixels no limite", (size) => {
         const { container } = render(<Spinner size={size} />)
         const icon = container.querySelector("svg")
         assert.isNotNull(icon)
