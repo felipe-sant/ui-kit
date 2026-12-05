@@ -446,3 +446,7 @@ textarea.uk-text-field__control {
 .uk-scroll-locked {
     overflow: hidden;
 }
+
+.uk-dropdown-menu__item {
+    min-height: var(--hit-min);
+}

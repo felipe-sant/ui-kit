@@ -14,7 +14,7 @@ const projectRoot = dirname(dirname(import.meta.dirname))
 const scriptPath = join(projectRoot, "scripts", "build.ts")
 const workFolder = mkdtempSync(join(tmpdir(), "ui-kit-build-"))
 const outputFolder = join(workFolder, "dist")
-const componentNames = ["Badge", "Button", "Chip", "Icon", "IconButton", "Lightbox", "Modal", "Skeleton", "Spinner", "TextField"]
+const componentNames = ["Badge", "Button", "Chip", "DropdownMenu", "Icon", "IconButton", "Lightbox", "Modal", "Skeleton", "Spinner", "TextField"]
 
 describe("comando build", () => {
     before(() => {
