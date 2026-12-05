@@ -175,3 +175,130 @@ describe("DropdownMenu: botão, abrir e fechar e opções", () => {
         expect(violations.some((violation) => violation.startsWith("button-name"))).toBe(true)
     })
 })
+
+function openMenu(): void {
+    fireEvent.click(getTrigger())
+}
+
+function pressKey(key: string): boolean {
+    return fireEvent.keyDown(document.activeElement ?? document.body, { key })
+}
+
+describe("DropdownMenu: setas e escolha de uma opção", () => {
+    it("seta para baixo leva o foco à opção seguinte", () => {
+        renderMenu()
+        openMenu()
+
+        pressKey("ArrowDown")
+
+        expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Duplicar" }))
+    })
+
+    it("seta para cima leva o foco à opção anterior", () => {
+        renderMenu()
+        openMenu()
+        pressKey("ArrowDown")
+        pressKey("ArrowDown")
+
+        pressKey("ArrowUp")
+
+        expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Duplicar" }))
+    })
+
+    it("da última opção, a seta para baixo volta à primeira", () => {
+        renderMenu()
+        openMenu()
+        screen.getByRole("menuitem", { name: "Excluir" }).focus()
+
+        pressKey("ArrowDown")
+
+        expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Editar" }))
+    })
+
+    it("da primeira opção, a seta para cima vai à última", () => {
+        renderMenu()
+        openMenu()
+
+        pressKey("ArrowUp")
+
+        expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Excluir" }))
+    })
+
+    it("com uma opção só, as setas mantêm o foco nela", () => {
+        renderMenu({ items: [{ id: "unica", label: "Única" }] })
+        openMenu()
+
+        pressKey("ArrowDown")
+        expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Única" }))
+
+        pressKey("ArrowUp")
+        expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Única" }))
+    })
+
+    it("as setas não rolam a página enquanto movem o foco", () => {
+        renderMenu()
+        openMenu()
+
+        expect(pressKey("ArrowDown")).toBe(false)
+        expect(pressKey("ArrowUp")).toBe(false)
+    })
+
+    it("Home vai à primeira opção e End vai à última", () => {
+        renderMenu()
+        openMenu()
+
+        pressKey("End")
+        expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Excluir" }))
+
+        pressKey("Home")
+        expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Editar" }))
+    })
+
+    it("outras teclas não mexem no foco", () => {
+        renderMenu()
+        openMenu()
+
+        expect(pressKey("a")).toBe(true)
+
+        expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Editar" }))
+    })
+
+    it("escolher uma opção chama onSelect com o id dela", () => {
+        const { props } = renderMenu()
+        openMenu()
+
+        fireEvent.click(screen.getByRole("menuitem", { name: "Duplicar" }))
+
+        expect(props.onSelect).toHaveBeenCalledExactlyOnceWith("duplicar")
+    })
+
+    it("escolher uma opção fecha o menu e devolve o foco ao botão", () => {
+        renderMenu()
+        openMenu()
+
+        fireEvent.click(screen.getByRole("menuitem", { name: "Excluir" }))
+
+        expect(screen.queryByRole("menu")).toBeNull()
+        expect(getTrigger().getAttribute("aria-expanded")).toBe("false")
+        expect(document.activeElement).toBe(getTrigger())
+    })
+
+    it("abrir o menu e fechá-lo pelo botão sem escolher não chama onSelect", () => {
+        const { props } = renderMenu()
+
+        openMenu()
+        fireEvent.click(getTrigger())
+
+        expect(props.onSelect).not.toHaveBeenCalled()
+    })
+
+    it("depois de escolher, o menu pode ser aberto de novo com o foco na primeira opção", () => {
+        renderMenu()
+        openMenu()
+        fireEvent.click(screen.getByRole("menuitem", { name: "Excluir" }))
+
+        openMenu()
+
+        expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Editar" }))
+    })
+})
