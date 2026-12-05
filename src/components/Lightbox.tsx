@@ -1,4 +1,4 @@
-import type { ReactElement } from "react"
+import { useEffect, type ReactElement } from "react"
 import { createPortal } from "react-dom"
 import IconButton from "./IconButton.tsx"
 import usePortalTarget from "./layer/usePortalTarget.ts"
@@ -38,19 +38,75 @@ function Lightbox({ open, images, index, ...layerProps }: LightboxProps): ReactE
 
 type LightboxLayerProps = Omit<LightboxProps, "open">
 
-function LightboxLayer({ onClose, images, index, label, closeLabel }: LightboxLayerProps): ReactElement {
+function LightboxLayer({
+    onClose,
+    images,
+    index,
+    onIndexChange,
+    label,
+    closeLabel,
+    previousLabel,
+    nextLabel,
+    counterLabel
+}: LightboxLayerProps): ReactElement {
     const current = images[index]
+    const total = images.length
+    const hasSeveralImages = total > 1
+    const counterText = counterLabel(index + 1, total)
+    const announcement = [counterText, current?.caption].filter(Boolean).join(" ")
+
+    function goTo(step: number): void {
+        onIndexChange((index + step + total) % total)
+    }
+
+    useEffect(() => {
+        if (!hasSeveralImages) {
+            return
+        }
+
+        function handleKeyDown(event: KeyboardEvent): void {
+            if (event.key === "ArrowRight") {
+                goTo(1)
+            } else if (event.key === "ArrowLeft") {
+                goTo(-1)
+            }
+        }
+
+        document.addEventListener("keydown", handleKeyDown)
+        return () => document.removeEventListener("keydown", handleKeyDown)
+    })
 
     return (
         <div className="uk-lightbox">
             <div role="dialog" aria-modal="true" aria-label={label} className="uk-lightbox__content">
                 <IconButton icon="close" label={closeLabel} className="uk-lightbox__close" onClick={onClose} />
+                {hasSeveralImages && (
+                    <IconButton
+                        icon="chevronLeft"
+                        label={previousLabel}
+                        className="uk-lightbox__previous"
+                        onClick={() => goTo(-1)}
+                    />
+                )}
+                {hasSeveralImages && (
+                    <IconButton icon="chevronRight" label={nextLabel} className="uk-lightbox__next" onClick={() => goTo(1)} />
+                )}
                 <figure className="uk-lightbox__figure">
                     <img src={current?.src} alt={current?.alt} className="uk-lightbox__image" />
                     {current?.caption !== undefined && (
                         <figcaption className="uk-lightbox__caption">{current.caption}</figcaption>
                     )}
                 </figure>
+                {hasSeveralImages && (
+                    <>
+                        <p className="uk-lightbox__counter" aria-hidden="true">
+                            {counterText}
+                        </p>
+                        <div className="uk-visually-hidden" aria-live="polite" aria-atomic="true">
+                            {announcement}
+                        </div>
+                    </>
+                )}
             </div>
         </div>
     )

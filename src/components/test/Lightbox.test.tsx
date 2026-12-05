@@ -185,3 +185,190 @@ describe("Lightbox: estrutura, imagem atual e fechar", () => {
         expect(violations.some((violation) => violation.startsWith("aria-dialog-name"))).toBe(true)
     })
 })
+
+function pressKey(key: string): void {
+    fireEvent.keyDown(document.activeElement ?? document.body, { key })
+}
+
+describe("Lightbox: anterior, próxima, setas, contador e aviso da troca", () => {
+    it("com várias imagens, mostra os botões com os rótulos passados e o contador", () => {
+        renderLightbox({ index: 1 })
+
+        expect(screen.getByRole("button", { name: "Imagem anterior" })).toBeTruthy()
+        expect(screen.getByRole("button", { name: "Próxima imagem" })).toBeTruthy()
+        expect(document.querySelector(".uk-lightbox__counter")?.textContent).toBe("2 de 3")
+    })
+
+    it("o contador usa o texto devolvido por counterLabel com a posição a partir de 1 e o total", () => {
+        const counterLabel = vi.fn((position: number, total: number) => `${position}/${total}`)
+        renderLightbox({ index: 2, counterLabel })
+
+        expect(document.querySelector(".uk-lightbox__counter")?.textContent).toBe("3/3")
+        expect(counterLabel).toHaveBeenCalledWith(3, 3)
+    })
+
+    it("próxima pede a imagem seguinte por clique", () => {
+        const { props } = renderLightbox({ index: 0 })
+
+        fireEvent.click(screen.getByRole("button", { name: "Próxima imagem" }))
+
+        expect(props.onIndexChange).toHaveBeenCalledExactlyOnceWith(1)
+    })
+
+    it("anterior pede a imagem anterior por clique", () => {
+        const { props } = renderLightbox({ index: 2 })
+
+        fireEvent.click(screen.getByRole("button", { name: "Imagem anterior" }))
+
+        expect(props.onIndexChange).toHaveBeenCalledExactlyOnceWith(1)
+    })
+
+    it("a seta para a direita pede a próxima imagem", () => {
+        const { props } = renderLightbox({ index: 1 })
+
+        pressKey("ArrowRight")
+
+        expect(props.onIndexChange).toHaveBeenCalledExactlyOnceWith(2)
+    })
+
+    it("a seta para a esquerda pede a imagem anterior", () => {
+        const { props } = renderLightbox({ index: 1 })
+
+        pressKey("ArrowLeft")
+
+        expect(props.onIndexChange).toHaveBeenCalledExactlyOnceWith(0)
+    })
+
+    it("na última imagem, próxima e seta para a direita voltam à primeira", () => {
+        const { props } = renderLightbox({ index: 2 })
+
+        fireEvent.click(screen.getByRole("button", { name: "Próxima imagem" }))
+        pressKey("ArrowRight")
+
+        expect(props.onIndexChange).toHaveBeenCalledTimes(2)
+        expect(props.onIndexChange).toHaveBeenNthCalledWith(1, 0)
+        expect(props.onIndexChange).toHaveBeenNthCalledWith(2, 0)
+    })
+
+    it("na primeira imagem, anterior e seta para a esquerda vão à última", () => {
+        const { props } = renderLightbox({ index: 0 })
+
+        fireEvent.click(screen.getByRole("button", { name: "Imagem anterior" }))
+        pressKey("ArrowLeft")
+
+        expect(props.onIndexChange).toHaveBeenCalledTimes(2)
+        expect(props.onIndexChange).toHaveBeenNthCalledWith(1, 2)
+        expect(props.onIndexChange).toHaveBeenNthCalledWith(2, 2)
+    })
+
+    it("com duas imagens, a navegação circular alterna entre elas", () => {
+        const two = images.slice(0, 2)
+        const { props } = renderLightbox({ images: two, index: 1 })
+
+        pressKey("ArrowRight")
+        fireEvent.click(screen.getByRole("button", { name: "Imagem anterior" }))
+
+        expect(props.onIndexChange).toHaveBeenNthCalledWith(1, 0)
+        expect(props.onIndexChange).toHaveBeenNthCalledWith(2, 0)
+    })
+
+    it.each([0, 1, 2])("com várias imagens, anterior e próxima nunca ficam indisponíveis na posição %i", (index) => {
+        renderLightbox({ index })
+
+        for (const name of ["Imagem anterior", "Próxima imagem"]) {
+            const button = screen.getByRole("button", { name })
+
+            expect(button.hasAttribute("disabled")).toBe(false)
+            expect(button.getAttribute("aria-disabled")).toBeNull()
+        }
+    })
+
+    it("com número fora da lista, a navegação parte da imagem mostrada", () => {
+        const { props } = renderLightbox({ index: 9 })
+
+        pressKey("ArrowRight")
+
+        expect(props.onIndexChange).toHaveBeenCalledExactlyOnceWith(0)
+    })
+
+    it("com uma imagem só, não mostra anterior, próxima nem contador", () => {
+        renderLightbox({ images: images.slice(0, 1) })
+
+        expect(screen.queryByRole("button", { name: "Imagem anterior" })).toBeNull()
+        expect(screen.queryByRole("button", { name: "Próxima imagem" })).toBeNull()
+        expect(document.querySelector(".uk-lightbox__counter")).toBeNull()
+        expect(screen.getAllByRole("button")).toHaveLength(1)
+    })
+
+    it("com uma imagem só, as setas não fazem nada", () => {
+        const { props } = renderLightbox({ images: images.slice(0, 1) })
+
+        pressKey("ArrowRight")
+        pressKey("ArrowLeft")
+
+        expect(props.onIndexChange).not.toHaveBeenCalled()
+    })
+
+    it("fechada, as setas não fazem nada", () => {
+        const { props } = renderLightbox({ open: false })
+
+        pressKey("ArrowRight")
+        pressKey("ArrowLeft")
+
+        expect(props.onIndexChange).not.toHaveBeenCalled()
+    })
+
+    it("depois de fechar ou sair da tela, as setas deixam de ser ouvidas", () => {
+        const { props, unmount } = renderLightbox()
+
+        unmount()
+        pressKey("ArrowRight")
+
+        expect(props.onIndexChange).not.toHaveBeenCalled()
+    })
+
+    it("outras teclas não pedem troca de imagem", () => {
+        const { props } = renderLightbox()
+
+        pressKey("ArrowUp")
+        pressKey("a")
+
+        expect(props.onIndexChange).not.toHaveBeenCalled()
+    })
+
+    it("a região de aviso educado traz o contador e a legenda da imagem atual", () => {
+        renderLightbox({ index: 0 })
+        const region = document.querySelector("[aria-live]")
+        assert.isNotNull(region)
+
+        expect(region.getAttribute("aria-live")).toBe("polite")
+        expect(region.textContent).toBe("1 de 3 Legenda um")
+    })
+
+    it("sem legenda, a região de aviso traz só o contador", () => {
+        renderLightbox({ index: 1 })
+
+        expect(document.querySelector("[aria-live]")?.textContent).toBe("2 de 3")
+    })
+
+    it("ao trocar de imagem, a mesma região passa a trazer o contador e a legenda da nova", () => {
+        const props = createProps({ index: 0 })
+        const { rerender } = render(<Lightbox {...props} />)
+        const region = document.querySelector("[aria-live]")
+        assert.isNotNull(region)
+
+        rerender(<Lightbox {...props} index={2} />)
+
+        expect(document.querySelector("[aria-live]")).toBe(region)
+        expect(region.textContent).toBe("3 de 3 Legenda três")
+    })
+
+    it("não tem violação de acessibilidade na primeira, numa do meio e na última imagem", async () => {
+        for (const index of [0, 1, 2]) {
+            const { unmount } = renderLightbox({ index })
+
+            expect(await runAxe(getOverlay())).toEqual([])
+            unmount()
+        }
+    })
+})
