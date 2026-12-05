@@ -1,6 +1,8 @@
-import { useEffect, type ReactElement } from "react"
+import { useEffect, useRef, type ReactElement } from "react"
 import { createPortal } from "react-dom"
 import IconButton from "./IconButton.tsx"
+import useBackdropClick from "./layer/useBackdropClick.ts"
+import useLayer from "./layer/useLayer.ts"
 import usePortalTarget from "./layer/usePortalTarget.ts"
 
 type LightboxImage = {
@@ -49,11 +51,19 @@ function LightboxLayer({
     nextLabel,
     counterLabel
 }: LightboxLayerProps): ReactElement {
+    const overlayRef = useRef<HTMLDivElement>(null)
+    const contentRef = useRef<HTMLDivElement>(null)
+    const backdropHandlers = useBackdropClick(
+        onClose,
+        (target, currentTarget) => target === currentTarget || target === contentRef.current
+    )
     const current = images[index]
     const total = images.length
     const hasSeveralImages = total > 1
     const counterText = counterLabel(index + 1, total)
     const announcement = [counterText, current?.caption].filter(Boolean).join(" ")
+
+    useLayer(overlayRef, onClose)
 
     function goTo(step: number): void {
         onIndexChange((index + step + total) % total)
@@ -77,8 +87,8 @@ function LightboxLayer({
     })
 
     return (
-        <div className="uk-lightbox">
-            <div role="dialog" aria-modal="true" aria-label={label} className="uk-lightbox__content">
+        <div ref={overlayRef} className="uk-lightbox" {...backdropHandlers}>
+            <div ref={contentRef} role="dialog" aria-modal="true" aria-label={label} className="uk-lightbox__content">
                 <IconButton icon="close" label={closeLabel} className="uk-lightbox__close" onClick={onClose} />
                 {hasSeveralImages && (
                     <IconButton

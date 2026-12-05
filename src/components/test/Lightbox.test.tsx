@@ -1,6 +1,10 @@
 import type { ComponentProps } from "react"
 import { assert, describe, it, expect, expectTypeOf, vi } from "vitest"
+import { act } from "react"
+import { hydrateRoot } from "react-dom/client"
+import { renderToString } from "react-dom/server"
 import { fireEvent, render, screen } from "@testing-library/react"
+import Modal from "../Modal.tsx"
 import Lightbox from "../Lightbox.tsx"
 import runAxe from "../../testing/runAxe.ts"
 
@@ -370,5 +374,174 @@ describe("Lightbox: anterior, próxima, setas, contador e aviso da troca", () =>
             expect(await runAxe(getOverlay())).toEqual([])
             unmount()
         }
+    })
+})
+
+function renderWithOpener(open = true) {
+    const props = createProps({ open })
+    const tree = (isOpen: boolean) => (
+        <>
+            <button type="button">Abrir</button>
+            <Lightbox {...props} open={isOpen} />
+        </>
+    )
+    const view = render(tree(false))
+    const opener = screen.getByRole("button", { name: "Abrir" })
+    opener.focus()
+    if (open) {
+        view.rerender(tree(true))
+    }
+    return { props, opener, tree, ...view }
+}
+
+describe("Lightbox: comportamento de camada", () => {
+    const lockClass = "uk-scroll-locked"
+
+    it("ao abrir, o foco vai para o primeiro elemento focável, o botão de fechar", () => {
+        renderWithOpener()
+
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fechar galeria" }))
+    })
+
+    it("Tab alcança anterior e próxima e, no último controle, volta ao primeiro", () => {
+        renderWithOpener()
+        const next = screen.getByRole("button", { name: "Próxima imagem" })
+        next.focus()
+
+        pressKey("Tab")
+
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fechar galeria" }))
+    })
+
+    it("Shift+Tab no primeiro controle leva ao último", () => {
+        renderWithOpener()
+        screen.getByRole("button", { name: "Fechar galeria" }).focus()
+
+        fireEvent.keyDown(document.activeElement ?? document.body, { key: "Tab", shiftKey: true })
+
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "Próxima imagem" }))
+    })
+
+    it("Esc com a ampliação aberta pede o fechamento uma vez", () => {
+        const { props } = renderWithOpener()
+
+        pressKey("Escape")
+
+        expect(props.onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it("Esc com a ampliação fechada não pede o fechamento", () => {
+        const { props } = renderWithOpener(false)
+
+        pressKey("Escape")
+
+        expect(props.onClose).not.toHaveBeenCalled()
+    })
+
+    it("clicar no fundo pede o fechamento", () => {
+        const { props } = renderWithOpener()
+
+        fireEvent.click(getOverlay())
+
+        expect(props.onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it("clicar no espaço livre da área da ampliação, fora da imagem e dos controles, pede o fechamento", () => {
+        const { props } = renderWithOpener()
+
+        fireEvent.click(screen.getByRole("dialog"))
+
+        expect(props.onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it("clicar na imagem, na legenda ou nos controles de navegação não pede o fechamento", () => {
+        const { props } = renderWithOpener()
+
+        fireEvent.click(screen.getByRole("img", { name: "Primeira vista" }))
+        fireEvent.click(screen.getByText("Legenda um"))
+        fireEvent.click(screen.getByRole("button", { name: "Próxima imagem" }))
+        fireEvent.click(screen.getByRole("button", { name: "Imagem anterior" }))
+
+        expect(props.onClose).not.toHaveBeenCalled()
+    })
+
+    it("apertar o botão do mouse na imagem e soltar no fundo não pede o fechamento", () => {
+        const { props } = renderWithOpener()
+
+        fireEvent.mouseDown(screen.getByRole("img", { name: "Primeira vista" }))
+        fireEvent.click(getOverlay())
+
+        expect(props.onClose).not.toHaveBeenCalled()
+    })
+
+    it("depois de um clique que começou na imagem, um clique seguinte no fundo pede o fechamento", () => {
+        const { props } = renderWithOpener()
+
+        fireEvent.mouseDown(screen.getByRole("img", { name: "Primeira vista" }))
+        fireEvent.click(screen.getByRole("img", { name: "Primeira vista" }))
+        fireEvent.click(getOverlay())
+
+        expect(props.onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it("aberta, trava a rolagem e deixa o resto da página inerte; ao fechar, tudo volta e o foco retorna", () => {
+        const { opener, tree, rerender } = renderWithOpener()
+        const outside = opener.parentElement
+        assert.isNotNull(outside)
+
+        expect(document.body.classList.contains(lockClass)).toBe(true)
+        expect(outside.hasAttribute("inert")).toBe(true)
+        expect(getOverlay().hasAttribute("inert")).toBe(false)
+
+        rerender(tree(false))
+
+        expect(document.body.classList.contains(lockClass)).toBe(false)
+        expect(outside.hasAttribute("inert")).toBe(false)
+        expect(document.activeElement).toBe(opener)
+    })
+
+    it("ao sair da tela sem fechar, a trava, o inerte e o Esc saem", () => {
+        const { props, unmount } = renderWithOpener()
+
+        unmount()
+        pressKey("Escape")
+
+        expect(document.body.classList.contains(lockClass)).toBe(false)
+        expect(document.querySelector("[inert]")).toBeNull()
+        expect(props.onClose).not.toHaveBeenCalled()
+    })
+
+    it("aberta sobre um diálogo, o Esc fecha só a ampliação", () => {
+        const onCloseModal = vi.fn()
+        const props = createProps()
+        render(
+            <>
+                <Modal open onClose={onCloseModal} title="Diálogo" closeLabel="Fechar diálogo">
+                    <p>Texto</p>
+                </Modal>
+                <Lightbox {...props} />
+            </>
+        )
+
+        pressKey("Escape")
+
+        expect(props.onClose).toHaveBeenCalledTimes(1)
+        expect(onCloseModal).not.toHaveBeenCalled()
+    })
+
+    it("marcada como aberta desde o servidor, aparece aberta depois que a página carrega, com foco e trava", async () => {
+        const element = <Lightbox {...createProps()} />
+        const container = document.createElement("div")
+        document.body.appendChild(container)
+        container.innerHTML = renderToString(element)
+        expect(container.querySelector("[role=dialog]")).toBeNull()
+
+        await act(async () => {
+            hydrateRoot(container, element)
+        })
+
+        expect(screen.getByRole("dialog", { name: "Galeria ampliada" })).toBeTruthy()
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fechar galeria" }))
+        expect(document.body.classList.contains(lockClass)).toBe(true)
     })
 })

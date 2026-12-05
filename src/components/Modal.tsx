@@ -1,6 +1,7 @@
-import { useId, useRef, type MouseEvent, type ReactElement, type ReactNode } from "react"
+import { useId, useRef, type ReactElement, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import IconButton from "./IconButton.tsx"
+import useBackdropClick from "./layer/useBackdropClick.ts"
 import useLayer from "./layer/useLayer.ts"
 import usePortalTarget from "./layer/usePortalTarget.ts"
 
@@ -25,27 +26,14 @@ function Modal({ open, ...layerProps }: ModalProps): ReactElement | null {
 
 function ModalLayer({ onClose, title, closeLabel, children, footer }: Omit<ModalProps, "open">): ReactElement {
     const titleId = useId()
-    const pressStartedInsideBox = useRef(false)
     const overlayRef = useRef<HTMLDivElement>(null)
     const titleRef = useRef<HTMLHeadingElement>(null)
+    const backdropHandlers = useBackdropClick(onClose, (target, currentTarget) => target === currentTarget)
 
     useLayer(overlayRef, onClose, titleRef)
 
-    function handleMouseDown(event: MouseEvent<HTMLDivElement>): void {
-        pressStartedInsideBox.current = event.target !== event.currentTarget
-    }
-
-    function handleClick(event: MouseEvent<HTMLDivElement>): void {
-        const startedInside = pressStartedInsideBox.current
-        pressStartedInsideBox.current = false
-
-        if (event.target === event.currentTarget && !startedInside) {
-            onClose()
-        }
-    }
-
     return (
-        <div ref={overlayRef} className="uk-modal" onMouseDown={handleMouseDown} onClick={handleClick}>
+        <div ref={overlayRef} className="uk-modal" {...backdropHandlers}>
             <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="uk-modal__box">
                 <div className="uk-modal__header">
                     <h2 id={titleId} ref={titleRef} tabIndex={-1} className="uk-modal__title">
