@@ -1,6 +1,6 @@
 # Endurecer os testes de estilo e limpar conversões de tipo da suíte
 
-> Status: aprovada
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: media
 > Branch: test/27-endurecer-testes-de-estilo
