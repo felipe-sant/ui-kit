@@ -201,3 +201,11 @@ body {
     font-size: var(--font-size-caption);
     line-height: var(--line-height-caption);
 }
+
+.catalog-component {
+    margin: 0 0 var(--space-6);
+}
+
+.catalog-component-sample {
+    margin: var(--space-3) 0 0;
+}

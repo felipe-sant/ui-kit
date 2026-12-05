@@ -51,4 +51,16 @@ describe("comando catalog", () => {
         assert.doesNotMatch(catalogCss, /font-size: 1rem/)
         assert.doesNotMatch(catalogCss, /line-height: 1\.65/)
     })
+
+    it("o catálogo gerado traz o estilo e o script dos componentes, com o script clássico", () => {
+        const catalogFolder = join(outputFolder, "components-catalog")
+
+        execFileSync("node", [scriptPath, catalogFolder])
+
+        assert.match(readFileSync(join(catalogFolder, "components.css"), "utf8"), /\.uk-visually-hidden/)
+        const script = readFileSync(join(catalogFolder, "components.js"), "utf8")
+        assert.ok(script.length > 0)
+        assert.doesNotMatch(script, /^\s*(import|export)\s/m)
+        assert.match(readFileSync(join(catalogFolder, "index.html"), "utf8"), /<script src="components\.js"><\/script>/)
+    })
 })

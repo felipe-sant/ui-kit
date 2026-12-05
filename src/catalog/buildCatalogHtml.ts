@@ -5,6 +5,7 @@ import type ThemedToken from "#src/tokens/types/ThemedToken.ts"
 import colorGroupLabels from "./colorGroupLabels.ts"
 import escapeHtml from "./escapeHtml.ts"
 import type IconSample from "./IconSample.ts"
+import type RenderedComponentSample from "./RenderedComponentSample.ts"
 import groupTokensByPrefix from "./groupTokensByPrefix.ts"
 import initThemeSwitcher from "./initThemeSwitcher.ts"
 import type ThemeSwitcherOptions from "./ThemeSwitcherOptions.ts"
@@ -137,7 +138,25 @@ const renderIcons = (samples: IconSample[]): string => {
     return `<section id="icones"><h2 class="catalog-section-title">Ícones</h2><div class="catalog-icon-grid">${cells.join("\n")}</div></section>`
 }
 
-const buildCatalogHtml = (tokens: DesignTokens, iconSamples: IconSample[] = []): string => `<!doctype html>
+const renderComponents = (samples: RenderedComponentSample[]): string => {
+    if (samples.length === 0) {
+        return ""
+    }
+    const articles = samples.map(
+        (sample) => `<article class="catalog-component">
+    <h3 class="catalog-group-title">${escapeHtml(sample.title)}</h3>
+    <p class="catalog-token-usage">${escapeHtml(sample.legend)}</p>
+    <div class="catalog-component-sample" data-component-sample="${escapeHtml(sample.name)}">${sample.markup}</div>
+</article>`
+    )
+    return `<section id="componentes"><h2 class="catalog-section-title">Componentes</h2>${articles.join("\n")}</section>`
+}
+
+const buildCatalogHtml = (
+    tokens: DesignTokens,
+    iconSamples: IconSample[] = [],
+    componentSamples: RenderedComponentSample[] = []
+): string => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -145,6 +164,7 @@ const buildCatalogHtml = (tokens: DesignTokens, iconSamples: IconSample[] = []):
 <title>Catálogo do ui-kit</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="catalog.css">
 <script>${THEME_SCRIPT}</script>
 </head>
@@ -160,8 +180,10 @@ ${renderSpacing(tokens.spacing?.tokens ?? [])}
 ${renderRadius(tokens.radius?.tokens ?? [])}
 ${renderShadows(tokens.shadow?.tokens ?? [])}
 ${renderIcons(iconSamples)}
+${renderComponents(componentSamples)}
 </main>
 <script>${THEME_SCRIPT}</script>
+<script src="components.js"></script>
 </body>
 </html>
 `
