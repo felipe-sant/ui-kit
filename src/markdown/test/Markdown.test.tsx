@@ -65,6 +65,15 @@ describe("Markdown", () => {
         expect(container.querySelector("pre code")?.textContent).toBe("const total: number = 1\n")
     })
 
+    it("dá o prefixo do kit também às classes de realce que o realce deixa sem prefixo", () => {
+        const { container } = renderMarkdown("```ts\nclass Pessoa {}\nfunction falar() {}\n```")
+
+        const names = [...container.querySelectorAll("pre code span")].flatMap((part) => [...part.classList])
+        expect(names).toContain("uk-code-class_")
+        expect(names).toContain("uk-code-function_")
+        expect(names.filter((name) => !name.startsWith("uk-code-"))).toEqual([])
+    })
+
     it("mostra o código sem linguagem como texto simples dentro do bloco", () => {
         const { container } = renderMarkdown("```\nconst total = 1\n```")
 

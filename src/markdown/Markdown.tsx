@@ -6,6 +6,7 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings"
 import rehypeHighlight from "rehype-highlight"
 import rehypeSlug from "rehype-slug"
 import remarkGfm from "remark-gfm"
+import prefixHighlightClasses from "./prefixHighlightClasses.ts"
 import transformMarkdownUrl from "./transformMarkdownUrl.ts"
 
 type MarkdownProps = {
@@ -23,7 +24,8 @@ const REMARK_PLUGINS = [remarkGfm]
 const REHYPE_PLUGINS: NonNullable<Parameters<typeof ReactMarkdown>[0]["rehypePlugins"]> = [
     rehypeSlug,
     [rehypeAutolinkHeadings, { behavior: "wrap" }],
-    [rehypeHighlight, { prefix: CODE_CLASS_PREFIX }]
+    [rehypeHighlight, { prefix: CODE_CLASS_PREFIX }],
+    [prefixHighlightClasses, { prefix: CODE_CLASS_PREFIX }]
 ]
 
 const labelAttributes = (label: string | undefined): ScrollableLabelAttributes => (label === undefined ? {} : { role: "region", "aria-label": label })
