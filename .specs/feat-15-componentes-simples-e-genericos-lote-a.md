@@ -369,7 +369,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 
 - **H-01 Proporção da reserva da imagem:** qual proporção o bloco de reserva usa. Sugestão: a proporção de mídia do kit (16:9), que fica como provisória até a resposta.
 - **H-02 Cores forçadas:** como o link de pular e a reserva da imagem aparecem no modo de cores forçadas do sistema, como o ponto do Badge ganhou regra na #25. Sugestão: borda visível com as cores do sistema nos dois.
-- **H-03 Ícone do botão que copia:** se o ícone continua "copiar" no sucesso e na falha ou troca (por exemplo, para "confirmação" no sucesso). Sugestão: manter "copiar", como no portfólio.
+- **H-03 Ícone do botão que copia (respondida pela designer):** no sucesso, o ícone troca para `check` e o texto de sucesso usa a cor `success-ink`. Ver D-06.
 
 ### Para o product-owner
 
