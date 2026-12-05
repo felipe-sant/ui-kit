@@ -157,3 +157,282 @@ describe("Modal", () => {
         expect(violations.some((violation) => violation.startsWith("button-name"))).toBe(true)
     })
 })
+
+function pressKey(key: string, options: { shiftKey?: boolean } = {}): void {
+    const target = document.activeElement ?? document.body
+    fireEvent.keyDown(target, { key, ...options })
+}
+
+function renderWithOpener(open = true) {
+    const onClose = vi.fn()
+    const tree = (isOpen: boolean, handleClose = onClose) => (
+        <>
+            <button type="button">Abrir</button>
+            <Modal open={isOpen} onClose={handleClose} title="Título" closeLabel="Fechar">
+                <input aria-label="Primeiro" />
+                <input aria-label="Segundo" />
+            </Modal>
+        </>
+    )
+    const view = render(tree(false))
+    const opener = screen.getByRole("button", { name: "Abrir" })
+    opener.focus()
+    if (open) {
+        view.rerender(tree(true))
+    }
+    return { onClose, opener, tree, ...view }
+}
+
+describe("Modal: foco, Esc e resto da página", () => {
+    it("ao abrir, o foco vai para o título", () => {
+        renderWithOpener()
+
+        expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Título" }))
+    })
+
+    it("Tab no último elemento focável leva ao primeiro", () => {
+        renderWithOpener()
+        screen.getByRole("textbox", { name: "Segundo" }).focus()
+
+        pressKey("Tab")
+
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fechar" }))
+    })
+
+    it("Shift+Tab no primeiro elemento focável leva ao último", () => {
+        renderWithOpener()
+        screen.getByRole("button", { name: "Fechar" }).focus()
+
+        pressKey("Tab", { shiftKey: true })
+
+        expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Segundo" }))
+    })
+
+    it("Shift+Tab no título leva ao último elemento focável", () => {
+        renderWithOpener()
+
+        pressKey("Tab", { shiftKey: true })
+
+        expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Segundo" }))
+    })
+
+    it("Tab no meio do diálogo não mexe no foco", () => {
+        renderWithOpener()
+        const first = screen.getByRole("textbox", { name: "Primeiro" })
+        first.focus()
+
+        const notPrevented = fireEvent.keyDown(first, { key: "Tab" })
+
+        expect(notPrevented).toBe(true)
+        expect(document.activeElement).toBe(first)
+    })
+
+    it("só com o botão de fechar, Tab e Shift+Tab mantêm o foco dentro do diálogo", () => {
+        render(
+            <Modal open onClose={() => {}} title="Título" closeLabel="Fechar">
+                <p>Texto</p>
+            </Modal>
+        )
+        const close = screen.getByRole("button", { name: "Fechar" })
+        close.focus()
+
+        pressKey("Tab")
+        expect(document.activeElement).toBe(close)
+
+        pressKey("Tab", { shiftKey: true })
+        expect(document.activeElement).toBe(close)
+    })
+
+    it("se o foco estiver fora do diálogo, Tab traz o foco para dentro", () => {
+        const { opener } = renderWithOpener()
+        opener.focus()
+
+        pressKey("Tab")
+
+        expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true)
+    })
+
+    it("Esc com o diálogo aberto chama onClose uma vez", () => {
+        const { onClose } = renderWithOpener()
+
+        pressKey("Escape")
+
+        expect(onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it("Esc com o diálogo fechado não chama onClose", () => {
+        const { onClose } = renderWithOpener(false)
+
+        pressKey("Escape")
+
+        expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it("outras teclas não chamam onClose", () => {
+        const { onClose } = renderWithOpener()
+
+        pressKey("Enter")
+        pressKey("a")
+
+        expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it("Esc parado por um elemento de dentro não fecha o diálogo", () => {
+        const onClose = vi.fn()
+        render(
+            <Modal open onClose={onClose} title="Título" closeLabel="Fechar">
+                <input aria-label="Campo" onKeyDown={(event) => event.stopPropagation()} />
+            </Modal>
+        )
+        screen.getByRole("textbox", { name: "Campo" }).focus()
+
+        pressKey("Escape")
+
+        expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it("ao fechar, o foco volta ao elemento que o tinha antes de abrir", () => {
+        const { opener, tree, rerender } = renderWithOpener()
+
+        rerender(tree(false))
+
+        expect(document.activeElement).toBe(opener)
+    })
+
+    it("o foco volta a quem abriu mesmo com um campo com foco automático dentro", () => {
+        const onClose = vi.fn()
+        const tree = (open: boolean) => (
+            <>
+                <button type="button">Abrir</button>
+                <Modal open={open} onClose={onClose} title="Título" closeLabel="Fechar">
+                    <input aria-label="Automático" autoFocus />
+                </Modal>
+            </>
+        )
+        const { rerender } = render(tree(false))
+        const opener = screen.getByRole("button", { name: "Abrir" })
+        opener.focus()
+
+        rerender(tree(true))
+        rerender(tree(false))
+
+        expect(document.activeElement).toBe(opener)
+    })
+
+    it("se quem abriu já saiu da página, fechar não dá erro", () => {
+        const onClose = vi.fn()
+        const tree = (showOpener: boolean, open: boolean) => (
+            <>
+                {showOpener && <button type="button">Abrir</button>}
+                <Modal open={open} onClose={onClose} title="Título" closeLabel="Fechar">
+                    <p>Texto</p>
+                </Modal>
+            </>
+        )
+        const { rerender } = render(tree(true, false))
+        screen.getByRole("button", { name: "Abrir" }).focus()
+        rerender(tree(true, true))
+        rerender(tree(false, true))
+
+        expect(() => rerender(tree(false, false))).not.toThrow()
+    })
+
+    it("uma nova renderização de quem usa não leva o foco de volta ao título e usa o onClose novo", () => {
+        const first = vi.fn()
+        const second = vi.fn()
+        const { tree, rerender } = renderWithOpener()
+        const input = screen.getByRole("textbox", { name: "Primeiro" })
+        input.focus()
+
+        rerender(tree(true, first))
+        rerender(tree(true, second))
+        pressKey("Escape")
+
+        expect(document.activeElement).toBe(input)
+        expect(first).not.toHaveBeenCalled()
+        expect(second).toHaveBeenCalledTimes(1)
+    })
+
+    it("aberto, os outros filhos do corpo da página ficam inertes; ao fechar, voltam", () => {
+        const { tree, rerender } = renderWithOpener()
+        const outside = screen.getByRole("button", { name: "Abrir", hidden: true }).parentElement
+        assert.isNotNull(outside)
+
+        expect(outside.hasAttribute("inert")).toBe(true)
+        expect(getOverlay().hasAttribute("inert")).toBe(false)
+
+        rerender(tree(false))
+
+        expect(outside.hasAttribute("inert")).toBe(false)
+    })
+
+    it("ao fechar, quem já era inerte antes continua inerte", () => {
+        const alreadyInert = document.createElement("div")
+        alreadyInert.setAttribute("inert", "")
+        document.body.appendChild(alreadyInert)
+        const { tree, rerender } = renderWithOpener()
+
+        rerender(tree(false))
+
+        expect(alreadyInert.hasAttribute("inert")).toBe(true)
+        alreadyInert.remove()
+    })
+
+    it("ao sair da tela sem fechar, o resto da página volta e o Esc deixa de ser ouvido", () => {
+        const { onClose, unmount } = renderWithOpener()
+        const outside = document.body.firstElementChild
+        assert.isNotNull(outside)
+
+        unmount()
+        pressKey("Escape")
+
+        expect(outside.hasAttribute("inert")).toBe(false)
+        expect(document.querySelector("[inert]")).toBeNull()
+        expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it("com dois diálogos abertos, o Esc chama só o de cima e o de baixo fica inerte", () => {
+        const lower = vi.fn()
+        const upper = vi.fn()
+        render(
+            <>
+                <Modal open onClose={lower} title="Baixo" closeLabel="Fechar baixo">
+                    <p>Baixo</p>
+                </Modal>
+                <Modal open onClose={upper} title="Cima" closeLabel="Fechar cima">
+                    <p>Cima</p>
+                </Modal>
+            </>
+        )
+
+        pressKey("Escape")
+
+        expect(upper).toHaveBeenCalledTimes(1)
+        expect(lower).not.toHaveBeenCalled()
+        const overlays = Array.from(document.querySelectorAll(".uk-modal"))
+        expect(overlays.map((overlay) => overlay.hasAttribute("inert"))).toEqual([true, false])
+    })
+
+    it("ao fechar o de cima, o foco volta para dentro do de baixo e ele deixa de ser inerte", () => {
+        const noop = () => {}
+        const tree = (upperOpen: boolean) => (
+            <>
+                <Modal open onClose={noop} title="Baixo" closeLabel="Fechar baixo">
+                    <input aria-label="Campo de baixo" />
+                </Modal>
+                <Modal open={upperOpen} onClose={noop} title="Cima" closeLabel="Fechar cima">
+                    <p>Cima</p>
+                </Modal>
+            </>
+        )
+        const { rerender } = render(tree(false))
+        const field = screen.getByRole("textbox", { name: "Campo de baixo" })
+        field.focus()
+
+        rerender(tree(true))
+        rerender(tree(false))
+
+        expect(document.activeElement).toBe(field)
+        expect(field.closest(".uk-modal")?.hasAttribute("inert")).toBe(false)
+    })
+})
