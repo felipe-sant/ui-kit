@@ -45,6 +45,8 @@ describe("conteúdo do pacote", () => {
             "dist/components.css",
             "dist/fonts.css",
             "dist/base.css",
+            "dist/markdown.js",
+            "dist/markdown.css",
             "dist/tokens.css",
             ...listFontFiles(),
             ...listDeclarationFiles(),
