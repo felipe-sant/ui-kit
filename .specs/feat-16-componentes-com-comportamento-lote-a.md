@@ -12,11 +12,11 @@ Issue: #16 (lote A de dois; o lote B sai em outro PR)
 
 Levar ao kit três componentes com comportamento que o portfólio ainda mantém por conta própria:
 
-1. **Diálogo** (Modal): janela sobre a página, que prende o foco, fecha com Esc, devolve o foco a quem a abriu e trava a rolagem da página enquanto está aberta.
-2. **Ampliação de imagem** (Lightbox): mostra uma imagem grande sobre a página e funciona só com o teclado.
-3. **Menu suspenso**: um botão que abre e fecha um painel de opções e funciona só com o teclado.
+1. **Diálogo** (Modal): janela sobre a página, que prende o foco, fecha com Esc ou clique fora, devolve o foco a quem a abriu e trava a rolagem da página enquanto está aberta.
+2. **Ampliação de imagem** (Lightbox): mostra várias imagens grandes sobre a página, uma por vez, com anterior, próxima e contador, e funciona só com o teclado.
+3. **Menu suspenso** (DropdownMenu): um botão que abre uma lista de ações, anunciada como menu, e funciona só com o teclado.
 
-Cada um nasce com teste escrito antes, passa na verificação automática de acessibilidade, carrega sem acessar a janela do navegador (para funcionar em sites renderizados no servidor), aparece no catálogo e ganha página na wiki.
+Cada um nasce com teste escrito antes, passa na verificação automática de acessibilidade, carrega sem acessar a janela do navegador (para funcionar em sites renderizados no servidor), aparece no catálogo com interação de verdade e ganha página na wiki.
 
 Sem eles, o portfólio não consegue usar o kit por inteiro.
 
@@ -24,79 +24,114 @@ Sem eles, o portfólio não consegue usar o kit por inteiro.
 
 Gerais (valem para os três):
 
-- RN-01: Nenhum componente novo traz texto padrão, em nenhum idioma. Todo texto visível e todo texto lido pelo leitor de tela (título do diálogo, rótulo do botão de fechar, texto alternativo e legenda da imagem, nome do menu, nome de cada opção) chega por propriedade. (usuário)
+- RN-01: Nenhum componente novo traz texto padrão, em nenhum idioma. Todo texto visível e todo texto lido pelo leitor de tela (título do diálogo, rótulo do botão de fechar, texto alternativo e legenda de cada imagem, rótulos de anterior e próxima, formato do contador, nome do menu, nome de cada opção) chega por propriedade. (usuário)
 - RN-02: Cada componente tem os testes escritos antes do código, vistos falhando pelo motivo certo. (issue #16)
 - RN-03: Cada componente passa na verificação automática de acessibilidade do kit no uso correto. (issue #16)
 - RN-04: Importar o kit não acessa a janela do navegador; o componente fechado pode ser renderizado no servidor. (issue #16)
-- RN-05: Cada componente aparece no catálogo do kit. (issue #16)
+- RN-05: Cada componente aparece no catálogo do kit com interação de verdade (abrir, usar e fechar). O código de interação do catálogo é leve, sem pesar além do necessário. (issue #16; forma decidida pelo usuário, D-01)
 - RN-06: Cada componente tem página na wiki, no mesmo roteiro das páginas existentes, e entra nas listas de componentes da wiki. (issue #16)
-- RN-07: O visual (cores, espaços, cantos, sombras, animação, aparência no celular) é decidido pela designer, Helena. Usa só os tokens que já existem e classes com o prefixo `uk-`, como todo o kit. A issue não define o visual. (usuário)
+- RN-07: O visual (cores, espaços, cantos, sombras, animação, aparência no celular) é orientado pela designer, Helena, e escrito pelo dev seguindo essa orientação. Usa só os tokens que já existem e classes com o prefixo `uk-`, como todo o kit. A issue não define o visual. (usuário; divisão do trabalho: decisão provisória da orchestrator, D-20)
 - RN-08: Os componentes existentes continuam iguais, na aparência e no comportamento. (usuário)
+- RN-09: Todo controle que se toca (botão de fechar, anterior, próxima, botão do menu e cada opção) tem pelo menos o alvo mínimo de toque do kit, o mesmo já usado no Button e no IconButton. (usuário, pela regra de celular da especificação; o valor vem do token de alvo mínimo de toque existente)
 
-Diálogo:
+Diálogo (e camada em geral, que a ampliação também segue):
 
-- RN-09: O diálogo prende o foco: enquanto aberto, o Tab e o Shift+Tab só circulam pelo que está dentro dele. (issue #16)
-- RN-10: O diálogo fecha com a tecla Esc. (issue #16)
-- RN-11: Ao fechar, o foco volta para o elemento que estava com o foco quando o diálogo abriu, se ele ainda estiver na página. (issue #16)
-- RN-12: Enquanto o diálogo está aberto, a página atrás dele não rola. Ao fechar, a rolagem volta a ser como era antes. (issue #16)
-- RN-13: O diálogo tem nome para o leitor de tela, vindo do título passado por propriedade, e um botão de fechar com rótulo passado por propriedade. (usuário, pela RN-01)
+- RN-10: O diálogo prende o foco: enquanto aberto, o Tab e o Shift+Tab só circulam pelo que está dentro dele. (issue #16)
+- RN-11: O diálogo fecha com a tecla Esc. Com o diálogo fechado, o Esc não faz nada. (issue #16)
+- RN-12: Clicar fora do diálogo (no fundo) fecha o diálogo. (product-owner, Rika, D-02)
+- RN-13: Enquanto o diálogo está aberto, o resto da página fica fora do alcance do teclado, do leitor de tela e do mouse. (product-owner, Rika, D-03)
+- RN-14: Ao abrir, o foco vai para o título; se não houver título, vai para o primeiro elemento focável. (product-owner, Rika, D-04)
+- RN-15: Ao fechar, o foco volta para o elemento que estava com o foco quando o diálogo abriu, se ele ainda estiver na página. (issue #16)
+- RN-16: Enquanto o diálogo está aberto, a página atrás dele não rola. Ao fechar, a rolagem volta a ser como era antes. (issue #16)
+- RN-17: Pode haver um diálogo aberto sobre outro (inclusive a ampliação sobre um diálogo). O Esc fecha só o de cima, e a rolagem só volta quando o último fechar. (product-owner, Rika, D-05)
+- RN-18: Um diálogo marcado como aberto, quando renderizado no servidor, sai fechado e só aparece aberto depois que a página carrega no navegador. (product-owner, Rika, D-18)
+- RN-19: O diálogo tem nome para o leitor de tela, vindo do título passado por propriedade, e um botão de fechar com rótulo passado por propriedade. (usuário, pela RN-01)
 
 Ampliação de imagem:
 
-- RN-14: A ampliação de imagem funciona só com o teclado: dá para chegar a todos os seus controles, usá-los e fechá-la sem mouse. (issue #16)
-- RN-15: A imagem ampliada tem texto alternativo passado por propriedade. A ampliação tem nome para o leitor de tela e botão de fechar com rótulo, ambos por propriedade. (usuário, pela RN-01)
+- RN-20: A ampliação tem o mesmo comportamento de camada do diálogo: foco preso, Esc, clique fora, trava de rolagem, devolução do foco, empilhamento e renderização no servidor (RN-10 a RN-18). (product-owner, Rika, D-06 e D-07)
+- RN-21: A ampliação mostra uma lista de imagens, uma por vez, com botões de anterior e próxima e um contador "n de m". Os rótulos dos botões e o formato do contador vêm por propriedade. (usuário, D-13)
+- RN-22: Com a ampliação aberta, as setas esquerda e direita do teclado trocam para a imagem anterior e a próxima. (usuário, D-13)
+- RN-23: Cada imagem tem texto alternativo, que é propriedade obrigatória e sem valor padrão; o texto vazio é aceito, para quem decide que a imagem é decorativa. (product-owner, Rika, D-15)
+- RN-24: Ao trocar de imagem, o leitor de tela é avisado da nova imagem. (usuário)
+- RN-25: A ampliação tem nome para o leitor de tela e botão de fechar com rótulo, ambos por propriedade. (usuário, pela RN-01)
+- RN-26: A ampliação é só a camada ampliada, aberta por quem usa o kit; não inclui a miniatura que a abre. (recomendação do product-owner, Rika, adotada; a confirmar com o usuário, D-19)
+- RN-27: Quando uma imagem não carrega, a ampliação não mostra reserva; isso é assunto da issue #15. (recomendação do product-owner, Rika, adotada; a confirmar com o usuário, D-14)
 
 Menu suspenso:
 
-- RN-16: O menu suspenso funciona só com o teclado: dá para abrir, chegar às opções, escolher uma e fechar sem mouse. (issue #16)
-- RN-17: O botão que abre o menu tem nome para o leitor de tela passado por propriedade e informa ao leitor de tela se o menu está aberto ou fechado. (usuário, pela RN-01)
+- RN-28: O menu suspenso se chama DropdownMenu, é uma lista de ações e é anunciado como menu ao leitor de tela, com cada opção anunciada como item de menu. (usuário, D-09 e D-16)
+- RN-29: O botão que abre o menu mostra texto ou ícone, conforme propriedade, sem texto padrão; tem nome para o leitor de tela passado por propriedade e informa se o menu está aberto ou fechado. (usuário, D-16, e RN-01)
+- RN-30: Com o menu aberto, as setas para cima e para baixo andam entre as opções. O Tab sai do menu. As teclas Home e End, que vão para a primeira e a última opção, são opcionais. (product-owner, Rika, D-10)
+- RN-31: O menu fecha quando perde o foco: Tab para fora ou clique fora. (product-owner, Rika, D-08)
+- RN-32: Ao escolher uma opção, o menu fecha e o foco volta ao botão. (product-owner, Rika, D-11)
+- RN-33: O Esc fecha o menu e devolve o foco ao botão. (product-owner, Rika, D-12)
+- RN-34: O menu não trava a rolagem da página. (proposta desta especificação, pelo comportamento de menus comuns; a confirmar na revisão)
 
 ## Critérios de aceite
 
 Gerais:
 
-- CA-01: QUANDO quem usa o kit tenta usar um dos três componentes sem um texto obrigatório (por exemplo, sem o título do diálogo ou sem o rótulo do botão de fechar) ENTÃO o projeto dele DEVE dar erro na checagem de tipos. (RN-01)
-- CA-02: QUANDO um dos três componentes é mostrado sem nenhum texto passado por quem usa ENTÃO o sistema NÃO DEVE mostrar nem anunciar nenhum texto escrito pelo kit. (RN-01)
+- CA-01: QUANDO quem usa o kit tenta usar um dos três componentes sem um texto obrigatório (por exemplo, sem o título do diálogo, sem o rótulo do botão de fechar, sem o texto alternativo de uma imagem ou sem o nome do menu) ENTÃO o projeto dele DEVE dar erro na checagem de tipos. (RN-01, RN-23)
+- CA-02: QUANDO um dos três componentes é mostrado ENTÃO o sistema NÃO DEVE mostrar nem anunciar nenhum texto escrito pelo kit; só o que quem usa passou. (RN-01)
 - CA-03: QUANDO cada componente é usado do jeito certo, aberto e fechado ENTÃO a verificação automática de acessibilidade NÃO DEVE acusar violação. (RN-03)
 - CA-04: QUANDO o kit é importado num ambiente sem janela de navegador (como um servidor) ENTÃO a importação DEVE funcionar sem erro, e cada um dos três componentes, fechado, DEVE ser renderizado sem erro. (RN-04)
-- CA-05: QUANDO alguém abre o catálogo ENTÃO DEVE encontrar os três componentes, cada um com o nome e uma amostra. A forma da amostra depende da dúvida D-01. (RN-05)
-- CA-06: QUANDO alguém abre o catálogo num computador ENTÃO o que já existia (tokens, ícones e o que mais houver) DEVE aparecer como antes. (RN-08)
+- CA-05: QUANDO alguém abre o catálogo ENTÃO DEVE encontrar os três componentes, cada um com o nome e um exemplo que de fato abre, funciona pelo mouse e pelo teclado e fecha. (RN-05)
+- CA-06: QUANDO alguém abre o catálogo num computador ENTÃO o que já existia (tokens, ícones, troca de tema e o que mais houver) DEVE aparecer e funcionar como antes. (RN-08)
 - CA-07: QUANDO alguém lê a wiki ENTÃO DEVE encontrar uma página para cada componente novo, com quando usar, propriedades, exemplo, aparência e acessibilidade, e os três nas listas de componentes. (RN-06)
-- CA-08: QUANDO cada componente é aberto num celular (tela estreita, toque) ENTÃO ele DEVE caber na tela sem rolagem lateral e o botão de fechar e as opções DEVEM ter o alvo de toque mínimo do kit; os demais detalhes de aparência seguem a orientação da Helena. (RN-07)
+- CA-08: QUANDO cada componente é aberto num celular (tela estreita, toque) ENTÃO ele DEVE caber na tela sem rolagem lateral, e o botão de fechar, os botões de anterior e próxima, o botão do menu e cada opção DEVEM ter pelo menos o alvo mínimo de toque do kit (2,75rem, o mesmo do Button e do IconButton); os demais detalhes de aparência seguem a orientação da Helena. (RN-07, RN-09)
 - CA-09: QUANDO a suíte completa roda depois da entrega ENTÃO os testes dos componentes existentes DEVEM passar sem alteração. (RN-08)
 
 Diálogo:
 
-- CA-10: QUANDO o diálogo está fechado ENTÃO o sistema NÃO DEVE mostrar nada dele na tela nem para o leitor de tela. (RN-13)
-- CA-11: QUANDO o diálogo abre ENTÃO o leitor de tela DEVE anunciá-lo como diálogo, com o título passado como nome, e o resto da página DEVE ficar fora do alcance enquanto ele está aberto. (RN-09, RN-13)
-- CA-12: QUANDO o foco está no último elemento focável do diálogo e a pessoa aperta Tab ENTÃO o foco DEVE ir para o primeiro elemento focável do diálogo; QUANDO está no primeiro e aperta Shift+Tab ENTÃO DEVE ir para o último. (RN-09)
-- CA-13: QUANDO o diálogo não tem nenhum elemento focável além do botão de fechar e a pessoa aperta Tab ou Shift+Tab ENTÃO o foco DEVE continuar dentro do diálogo. (RN-09)
-- CA-14: QUANDO o diálogo está aberto e a pessoa aperta Esc ENTÃO o sistema DEVE pedir o fechamento a quem usa o kit (avisando pela ação de fechar). (RN-10)
-- CA-15: QUANDO a pessoa clica ou aciona pelo teclado o botão de fechar ENTÃO o sistema DEVE pedir o fechamento a quem usa o kit. (RN-10, RN-13)
-- CA-16: QUANDO o diálogo fecha ENTÃO o foco DEVE voltar ao elemento que o tinha antes de ele abrir. (RN-11)
-- CA-17: QUANDO o diálogo fecha e o elemento que tinha o foco antes já saiu da página ENTÃO o sistema NÃO DEVE dar erro. (RN-11)
-- CA-18: QUANDO o diálogo abre ENTÃO a página atrás NÃO DEVE rolar; QUANDO ele fecha ENTÃO a rolagem DEVE voltar ao estado de antes. (RN-12)
-- CA-19: QUANDO o diálogo sai da tela sem passar pelo fechamento (por exemplo, a tela de quem usa o kit some) ENTÃO a rolagem da página DEVE voltar e nenhum atalho de teclado do diálogo DEVE continuar ativo. (RN-10, RN-12)
-- CA-20: QUANDO o diálogo abre ENTÃO o foco DEVE ir para dentro dele. Para qual elemento depende da dúvida D-04. (RN-09)
+- CA-10: QUANDO o diálogo está fechado ENTÃO o sistema NÃO DEVE mostrar nada dele na tela nem para o leitor de tela. (RN-19)
+- CA-11: QUANDO o diálogo abre ENTÃO o leitor de tela DEVE anunciá-lo como diálogo, com o título passado como nome, e o resto da página NÃO DEVE receber foco, clique nem ser alcançado pelo leitor de tela enquanto ele está aberto; ao fechar, o resto da página DEVE voltar ao normal. (RN-13, RN-19)
+- CA-12: QUANDO o foco está no último elemento focável do diálogo e a pessoa aperta Tab ENTÃO o foco DEVE ir para o primeiro elemento focável do diálogo; QUANDO está no primeiro e aperta Shift+Tab ENTÃO DEVE ir para o último. (RN-10)
+- CA-13: QUANDO o diálogo não tem nenhum elemento focável além do botão de fechar e a pessoa aperta Tab ou Shift+Tab ENTÃO o foco DEVE continuar dentro do diálogo. (RN-10)
+- CA-14: QUANDO o diálogo está aberto e a pessoa aperta Esc ENTÃO o sistema DEVE pedir o fechamento a quem usa o kit (avisando pela ação de fechar), uma vez; QUANDO o diálogo está fechado e a pessoa aperta Esc ENTÃO o sistema NÃO DEVE pedir o fechamento. (RN-11)
+- CA-15: QUANDO a pessoa clica ou aciona pelo teclado o botão de fechar ENTÃO o sistema DEVE pedir o fechamento a quem usa o kit. (RN-19)
+- CA-16: QUANDO a pessoa clica no fundo, fora da caixa do diálogo, ENTÃO o sistema DEVE pedir o fechamento; QUANDO clica dentro da caixa ENTÃO NÃO DEVE. (RN-12)
+- CA-17: QUANDO a pessoa aperta o botão do mouse dentro da caixa e solta fora (por exemplo, ao selecionar texto) ENTÃO o sistema NÃO DEVE pedir o fechamento. (RN-12; proposta desta especificação, igual ao portfólio, a confirmar na revisão)
+- CA-18: QUANDO o diálogo fecha ENTÃO o foco DEVE voltar ao elemento que o tinha antes de ele abrir; QUANDO esse elemento já saiu da página ENTÃO o sistema NÃO DEVE dar erro. (RN-15)
+- CA-19: QUANDO o diálogo abre ENTÃO a página atrás NÃO DEVE rolar; QUANDO ele fecha ENTÃO a rolagem DEVE voltar ao estado de antes. (RN-16)
+- CA-20: QUANDO o diálogo sai da tela sem passar pelo fechamento (por exemplo, a tela de quem usa o kit some) ENTÃO a rolagem e o resto da página DEVEM voltar ao normal e nenhum atalho de teclado do diálogo DEVE continuar ativo. (RN-11, RN-13, RN-16)
+- CA-21: QUANDO o diálogo abre ENTÃO o foco DEVE ir para o título. (RN-14)
+- CA-22: QUANDO há um diálogo aberto sobre outro e a pessoa aperta Esc ENTÃO só o de cima DEVE pedir o fechamento; QUANDO o de cima fecha ENTÃO a página DEVE continuar sem rolar e o foco DEVE voltar para dentro do de baixo; só QUANDO o último fecha a rolagem DEVE voltar. (RN-17)
+- CA-23: QUANDO o diálogo marcado como aberto é renderizado no servidor ENTÃO o resultado NÃO DEVE conter o diálogo; QUANDO a página carrega no navegador ENTÃO o diálogo DEVE aparecer aberto, com o foco e a trava de rolagem. (RN-18)
 
 Ampliação de imagem:
 
-- CA-21: QUANDO a ampliação está fechada ENTÃO o sistema NÃO DEVE mostrar nada dela. (RN-15)
-- CA-22: QUANDO a ampliação abre ENTÃO o leitor de tela DEVE anunciá-la com o nome passado por propriedade e a imagem DEVE ter o texto alternativo passado por propriedade. (RN-15)
-- CA-23: QUANDO a ampliação está aberta e a pessoa usa só o teclado ENTÃO DEVE conseguir chegar ao botão de fechar com Tab e acioná-lo com Enter ou Espaço, e o foco DEVE ficar dentro da ampliação enquanto ela estiver aberta. (RN-14)
-- CA-24: QUANDO a ampliação fecha ENTÃO o foco DEVE voltar ao elemento que o tinha antes de ela abrir, e a rolagem da página, se tiver sido travada, DEVE voltar. Se a ampliação trava a rolagem depende da dúvida D-07. (RN-14)
-- CA-25: QUANDO a ampliação está aberta e a pessoa aperta Esc ENTÃO o sistema DEVE pedir o fechamento. **Depende da dúvida D-07.** (RN-14)
-- CA-26: QUANDO uma legenda é passada ENTÃO ela DEVE aparecer junto da imagem; sem legenda, nada é mostrado no lugar. (RN-15)
+- CA-24: QUANDO a ampliação está fechada ENTÃO o sistema NÃO DEVE mostrar nada dela. (RN-25)
+- CA-25: QUANDO a ampliação abre ENTÃO o leitor de tela DEVE anunciá-la com o nome passado por propriedade, e a imagem atual DEVE ter o texto alternativo dela. (RN-23, RN-25)
+- CA-26: QUANDO uma imagem tem texto alternativo vazio ENTÃO a imagem DEVE ser tratada como decorativa, sem erro. (RN-23)
+- CA-27: QUANDO a imagem atual tem legenda ENTÃO ela DEVE aparecer junto da imagem; sem legenda, nada é mostrado no lugar. (RN-21)
+- CA-28: QUANDO a ampliação tem várias imagens ENTÃO DEVE mostrar o botão de anterior, o de próxima e o contador, com os rótulos e o formato vindos por propriedade (por exemplo, "2 de 5"). (RN-21)
+- CA-29: QUANDO a pessoa aciona o botão de próxima, por clique ou teclado, ou aperta a seta para a direita ENTÃO a ampliação DEVE pedir a troca para a imagem seguinte; QUANDO aciona o de anterior ou aperta a seta para a esquerda ENTÃO DEVE pedir a troca para a imagem anterior. (RN-21, RN-22)
+- CA-30: QUANDO a imagem atual é a primeira ENTÃO o botão de anterior DEVE aparecer indisponível e a seta para a esquerda NÃO DEVE trocar de imagem; QUANDO é a última ENTÃO o mesmo vale para o botão de próxima e a seta para a direita. Não há volta da última para a primeira. (RN-21; **proposta desta especificação, a confirmar**: o portfólio hoje volta da última para a primeira)
+- CA-31: QUANDO um botão de anterior ou próxima fica indisponível estando com o foco ENTÃO o foco NÃO DEVE sair da ampliação. (RN-10, RN-20; proposta de CA-30, a confirmar junto)
+- CA-32: QUANDO a ampliação tem uma imagem só ENTÃO NÃO DEVE mostrar os botões de anterior e próxima nem o contador, e as setas não fazem nada. (RN-21; **proposta desta especificação, a confirmar**)
+- CA-33: QUANDO a ampliação é aberta com a lista de imagens vazia ENTÃO o sistema DEVE se comportar como fechado: não mostra nada, não trava a rolagem e não mexe no foco. (RN-21; **proposta desta especificação, a confirmar**)
+- CA-34: QUANDO a imagem atual pedida não existe na lista (número fora dela) ENTÃO a ampliação DEVE mostrar a imagem válida mais próxima (a primeira ou a última). (RN-21; **proposta desta especificação, a confirmar**)
+- CA-35: QUANDO a imagem atual muda ENTÃO o leitor de tela DEVE ser avisado, de forma educada (sem interromper), com o contador e a legenda da nova imagem, quando existirem. (RN-24; forma do aviso: proposta desta especificação, a confirmar)
+- CA-36: QUANDO a ampliação está aberta e a pessoa usa só o teclado ENTÃO DEVE conseguir chegar com Tab ao botão de fechar e aos de anterior e próxima e acioná-los com Enter ou Espaço, e o foco DEVE ficar dentro da ampliação enquanto ela estiver aberta. (RN-10, RN-20)
+- CA-37: QUANDO a ampliação abre ENTÃO o foco DEVE ir para o primeiro elemento focável dela, já que ela não tem título visível. (RN-14, RN-20)
+- CA-38: QUANDO a ampliação está aberta e a pessoa aperta Esc ou clica no fundo, fora da imagem e dos controles, ENTÃO o sistema DEVE pedir o fechamento; QUANDO fecha ENTÃO o foco DEVE voltar ao elemento que o tinha antes, a rolagem DEVE voltar e o resto da página DEVE voltar ao normal. (RN-11, RN-12, RN-13, RN-15, RN-16, RN-20)
+- CA-39: QUANDO a ampliação está aberta ENTÃO a página atrás NÃO DEVE rolar e o resto da página NÃO DEVE receber foco, clique nem ser alcançado pelo leitor de tela. (RN-13, RN-16, RN-20)
+- CA-40: QUANDO a ampliação está aberta sobre um diálogo e a pessoa aperta Esc ENTÃO só a ampliação DEVE pedir o fechamento, e o diálogo continua aberto. (RN-17, RN-20)
+- CA-41: QUANDO a ampliação marcada como aberta é renderizada no servidor ENTÃO o resultado NÃO DEVE conter a ampliação; ela aparece aberta depois que a página carrega no navegador. (RN-18, RN-20)
 
 Menu suspenso:
 
-- CA-27: QUANDO o menu está fechado ENTÃO o botão DEVE informar ao leitor de tela que está fechado, e as opções NÃO DEVEM estar visíveis nem ao alcance do Tab. (RN-17)
-- CA-28: QUANDO a pessoa aciona o botão com clique, Enter ou Espaço ENTÃO o menu DEVE abrir e o botão DEVE informar que está aberto; acionando de novo, o menu DEVE fechar. (RN-16, RN-17)
-- CA-29: QUANDO o menu está aberto e a pessoa usa só o teclado ENTÃO DEVE conseguir chegar a cada opção e escolhê-la. Se o caminho é o Tab ou as teclas de seta depende das dúvidas D-09 e D-10. (RN-16)
-- CA-30: QUANDO a pessoa escolhe uma opção ENTÃO o sistema DEVE avisar quem usa o kit qual opção foi escolhida. Se o menu fecha depois da escolha depende da dúvida D-11. (RN-16)
-- CA-31: QUANDO o menu está aberto e a pessoa aperta Esc ENTÃO o menu DEVE fechar e o foco DEVE voltar ao botão. **Depende da dúvida D-12.** (RN-16)
-- CA-32: QUANDO o menu está aberto e o foco sai dele (Tab para fora, ou clique fora) ENTÃO o comportamento segue a resposta da dúvida D-08. **Depende da dúvida D-08.** (RN-16)
-- CA-33: QUANDO o menu está aberto ENTÃO a página atrás DEVE continuar rolando normalmente (o menu não trava a rolagem). (RN-16)
+- CA-42: QUANDO o menu está fechado ENTÃO o botão DEVE informar ao leitor de tela que está fechado, e as opções NÃO DEVEM estar visíveis nem ao alcance do Tab. (RN-29)
+- CA-43: QUANDO o botão recebe um ícone ENTÃO DEVE mostrar só o ícone, com o nome passado por propriedade como nome para o leitor de tela; QUANDO não recebe ícone ENTÃO DEVE mostrar o nome como texto. (RN-29; forma da propriedade: proposta desta especificação, a confirmar)
+- CA-44: QUANDO a pessoa aciona o botão com clique, Enter ou Espaço ENTÃO o menu DEVE abrir, o botão DEVE informar que está aberto, o leitor de tela DEVE anunciar um menu com os itens, e o foco DEVE ir para a primeira opção; acionando o botão de novo com o menu aberto, ele DEVE fechar. (RN-28, RN-29, RN-30; foco na primeira opção ao abrir: proposta desta especificação, pelo padrão de menus, a confirmar)
+- CA-45: QUANDO o menu está aberto e a pessoa aperta seta para baixo ou para cima ENTÃO o foco DEVE ir para a opção seguinte ou anterior; da última, a seta para baixo DEVE ir para a primeira, e da primeira, a seta para cima DEVE ir para a última. (RN-30; volta nas pontas: proposta desta especificação, pelo padrão de menus, a confirmar)
+- CA-46: QUANDO o menu está aberto e a pessoa aperta Home ou End ENTÃO o foco DEVE ir para a primeira ou a última opção. Opcional: só vale se for implementado, e então com teste. (RN-30)
+- CA-47: QUANDO a pessoa escolhe uma opção, por clique, Enter ou Espaço, ENTÃO o sistema DEVE avisar quem usa o kit qual opção foi escolhida, o menu DEVE fechar e o foco DEVE voltar ao botão. (RN-32)
+- CA-48: QUANDO o menu está aberto e a pessoa aperta Esc ENTÃO o menu DEVE fechar e o foco DEVE voltar ao botão. (RN-33)
+- CA-49: QUANDO o menu está aberto e a pessoa aperta Tab ou clica fora dele ENTÃO o menu DEVE fechar, sem escolher nenhuma opção, e o foco DEVE seguir para onde a pessoa mandou. (RN-30, RN-31)
+- CA-50: QUANDO o menu está aberto dentro de um diálogo e a pessoa aperta Esc ENTÃO só o menu DEVE fechar, e o diálogo continua aberto. (RN-17, RN-33; proposta desta especificação, pela mesma lógica do Esc que fecha só o de cima, a confirmar)
+- CA-51: QUANDO o menu está aberto ENTÃO a página atrás DEVE continuar rolando normalmente. (RN-34)
 
 ## Critérios de sucesso
 
@@ -104,16 +139,17 @@ Menu suspenso:
 - Cada componente tem testes escritos antes, vistos falhando, cobrindo caminho feliz, limites e erros.
 - A verificação automática de acessibilidade passa nos três.
 - A importação e a renderização do componente fechado funcionam sem janela de navegador.
-- Os três aparecem no catálogo e na wiki (só no clone local, sem envio antes do merge).
+- Os três aparecem no catálogo com interação de verdade e na wiki (só no clone local, sem envio antes do merge).
 - Typecheck, suíte completa e build passam ao fim de cada fase, sem teste existente alterado.
 
 ## Fora do escopo
 
 - Lote B da issue #16: entrada ao rolar, seção com título, alternador entre esqueleto, erro e dados, e cartão de estado. Saem em outro PR.
 - Componentes da issue #15 e o módulo de Markdown da issue #17.
-- Detalhes visuais que a issue não define: ficam com a Helena (RN-07).
-- Imagem com reserva quando a imagem não carrega: o portfólio usa um componente próprio para isso, que não existe no kit. Ver dúvida D-14.
-- Navegação entre várias imagens na ampliação, enquanto a dúvida D-13 não for respondida.
+- Detalhes visuais que a issue não define: a orientação é da Helena (RN-07).
+- Reserva quando a imagem da ampliação não carrega: fica com a #15 (RN-27, a confirmar com o usuário).
+- Miniatura que abre a ampliação: quem usa o kit faz (RN-26, a confirmar com o usuário).
+- Tamanhos e subtítulo do diálogo, enquanto a dúvida D-17 estiver em aberto.
 - Envio (push) da wiki: só depois do merge, com autorização do usuário.
 - Mudanças nos componentes existentes.
 
@@ -121,12 +157,19 @@ Menu suspenso:
 
 ### Como as partes se encaixam
 
-- **Comportamento de camada**: uma peça interna, usada pelo diálogo e, se a dúvida D-06 confirmar, pela ampliação de imagem. Ela cuida de prender o foco, ouvir o Esc, devolver o foco ao fechar e travar a rolagem. Só age no navegador, depois que o componente aparece na tela, nunca na importação.
-- **Diálogo** e **ampliação de imagem**: só existem na tela quando abertos. São colocados no fim da página (fora da árvore de quem usa o kit) para ficarem por cima de tudo. Fechados, não desenham nada, o que permite renderizar no servidor.
-- **Menu suspenso**: fica no lugar onde é usado (não sobe para o fim da página) e não trava a rolagem.
-- **Abrir e fechar é controlado por quem usa o kit** (proposta desta especificação, igual ao portfólio): o diálogo e a ampliação recebem se estão abertos e uma ação de fechar; Esc e o botão de fechar só chamam essa ação. O menu, por ser mais simples, pode guardar o próprio estado de aberto. Proposta, a confirmar na revisão.
-- **Trava de rolagem**: feita com uma classe com prefixo `uk-` na página e uma regra no CSS do kit, para poder ser conferida no teste. Ao fechar, a página volta exatamente ao estado de antes, inclusive se outra coisa já a tinha travado (ver D-05).
-- **Visual**: classes `uk-modal...`, `uk-lightbox...` e `uk-menu...` (nomes finais com a Helena) no CSS único do kit, usando só tokens existentes.
+- **Comportamento de camada**: uma peça interna, usada pelo diálogo e pela ampliação. Ela cuida de prender o foco, ouvir o Esc, tirar o resto da página do alcance, devolver o foco ao fechar, travar a rolagem e manter a pilha de camadas abertas (só a de cima responde ao Esc; a trava e o resto da página só voltam quando a última fecha). Só age no navegador, depois que o componente aparece na tela, nunca na importação.
+- **Diálogo** e **ampliação de imagem**: só existem na tela quando abertos e depois que a página carregou no navegador (RN-18). São colocados no fim da página, fora da árvore de quem usa o kit, para ficarem por cima de tudo. Fechados, ou no servidor, não desenham nada.
+- **Resto da página fora do alcance** (RN-13): os outros filhos diretos do corpo da página ficam inertes enquanto a camada está aberta, e voltam exatamente ao estado de antes ao fechar (inclusive os que já estavam inertes). Com camadas empilhadas, a de baixo também fica inerte. Forma técnica: proposta, a confirmar na revisão.
+- **Menu suspenso**: fica no lugar onde é usado, não sobe para o fim da página, não trava a rolagem e não usa a peça de camada; usa o mesmo cuidado de só ouvir eventos enquanto aberto. O Esc dentro do menu não chega à camada de baixo.
+- **Abrir e fechar é controlado por quem usa o kit** (proposta desta especificação, igual ao portfólio): o diálogo e a ampliação recebem se estão abertos e uma ação de fechar; Esc, clique fora e botão de fechar só chamam essa ação. O menu guarda o próprio estado de aberto.
+- **Imagem atual da ampliação controlada por quem usa o kit** (proposta desta especificação, igual ao portfólio): a ampliação recebe o número da imagem atual e uma ação de troca; botões e setas só pedem a troca. Assim quem usa o kit pode abrir já na imagem clicada.
+- **Trava de rolagem**: feita com uma classe com prefixo `uk-` no corpo da página e uma regra no CSS do kit, para poder ser conferida no teste. É regra funcional e não espera a orientação visual da Helena.
+- **Visual**: classes `uk-modal...`, `uk-lightbox...` e `uk-dropdown-menu...` (nomes finais com a Helena) no CSS único do kit, usando só tokens existentes.
+- **Catálogo interativo** (D-01): o catálogo continua uma página estática; ganha só um pequeno código de interação, gerado com o Vite (que já está no projeto), que monta os três exemplos no navegador. O restante do catálogo não muda, e o código do catálogo não entra no pacote publicado.
+
+### Alvo mínimo de toque
+
+O kit já tem o token `hit-min` (2,75rem, "Alvo mínimo de toque"), usado pelo Button (altura mínima) e pelo IconButton (largura e altura). Os testes de estilo `buttonMotion` e `iconButtonMotion` conferem isso lendo o CSS. O botão de fechar e os de anterior e próxima reaproveitam o IconButton, então já herdam o alvo. O botão do menu reaproveita o Button ou o IconButton. As opções do menu precisam de regra nova com altura mínima `var(--hit-min)`, conferida por um teste de estilo no mesmo formato. A ausência de rolagem lateral no celular é conferida no catálogo, em largura de celular (por exemplo, 360 pixels), pelo QA.
 
 ### Contratos (proposta, nomes finais na implementação)
 
@@ -135,8 +178,8 @@ Diálogo:
 | Propriedade | Obrigatória | O que é |
 | --- | --- | --- |
 | `open` | sim | Se está aberto |
-| `onClose` | sim | Chamada no Esc e no botão de fechar |
-| `title` | sim | Título visível e nome do diálogo para o leitor de tela |
+| `onClose` | sim | Chamada no Esc, no clique fora e no botão de fechar |
+| `title` | sim | Título visível, nome do diálogo para o leitor de tela e alvo do foco ao abrir |
 | `closeLabel` | sim | Rótulo do botão de fechar (vai para o IconButton existente) |
 | `children` | sim | Conteúdo |
 | `footer` | não | Área de ações no rodapé |
@@ -146,130 +189,258 @@ Ampliação de imagem:
 | Propriedade | Obrigatória | O que é |
 | --- | --- | --- |
 | `open` | sim | Se está aberta |
-| `onClose` | sim | Chamada pelo botão de fechar (e pelo Esc, se D-07 confirmar) |
+| `onClose` | sim | Chamada no Esc, no clique fora e no botão de fechar |
+| `images` | sim | Lista de imagens, cada uma com `src` (obrigatório), `alt` (obrigatório, pode ser vazio) e `caption` (opcional) |
+| `index` | sim | Número da imagem atual, a partir de zero |
+| `onIndexChange` | sim | Chamada com o novo número quando a pessoa pede anterior ou próxima |
 | `label` | sim | Nome da ampliação para o leitor de tela |
 | `closeLabel` | sim | Rótulo do botão de fechar |
-| `src` | sim | Endereço da imagem |
-| `alt` | sim | Texto alternativo (ver D-15 sobre texto vazio) |
-| `caption` | não | Legenda visível |
+| `previousLabel` | sim | Rótulo do botão de anterior |
+| `nextLabel` | sim | Rótulo do botão de próxima |
+| `counterLabel` | sim | Função que recebe a posição atual (a partir de 1) e o total e devolve o texto do contador, por exemplo "2 de 5" |
 
-Menu suspenso (depende de D-09):
+Menu suspenso (DropdownMenu):
 
 | Propriedade | Obrigatória | O que é |
 | --- | --- | --- |
-| `label` | sim | Nome do botão para o leitor de tela |
-| `icon` ou conteúdo do botão | a definir | O que aparece no botão (ver D-16) |
-| `items` ou `children` | sim | As opções, cada uma com o próprio texto; formato depende de D-09 |
-| `onSelect` | depende de D-09 | Chamada com a opção escolhida |
+| `label` | sim | Nome do botão para o leitor de tela; sem ícone, também é o texto visível |
+| `icon` | não | Ícone do kit; com ele, o botão mostra só o ícone |
+| `items` | sim | Lista de opções, cada uma com `id` e `label` (texto da opção) |
+| `onSelect` | sim | Chamada com o `id` da opção escolhida |
 
 ### Verificação sem janela de navegador
 
 O `node --test` do projeto só lê arquivos `.ts` e o Node não carrega `.tsx` sozinho; o cabeçalho de ambiente do Vitest é um comentário, que as regras proíbem. O teste de servidor usa uma destas duas saídas, à escolha do dev, registrada no relato da tarefa:
 
-- um teste `node:test` que carrega o kit pelo `runnerImport` do Vite, como o gerador do catálogo já faz, e renderiza os componentes fechados com a renderização de servidor do React; ou
+- um teste `node:test` que carrega o kit pelo `runnerImport` do Vite, como o gerador do catálogo já faz, e renderiza os componentes com a renderização de servidor do React; ou
 - um projeto separado do Vitest, com ambiente `node`, declarado na configuração do Vitest.
 
-Em qualquer saída, o teste confere que não existe janela global antes de importar.
+Em qualquer saída, o teste confere que não existe janela global antes de importar, e que o diálogo e a ampliação marcados como abertos saem vazios no servidor (RN-18).
 
 ## Plano de execução
 
-Um único dev (Tiago) e arquivos compartilhados entre os componentes (exportações do kit e CSS único), por isso as tarefas de código são sequenciais e nenhuma é `[P]` entre si. Só a wiki, que é outro repositório, poderia andar em paralelo, mas ela descreve o que foi entregue e por isso fica no fim. Nenhuma tarefa mexe em conteúdo sincronizado (`agents/`, `rules/`, `skills/`, `templates/`, `catalog.json`, `profiles/`).
+Um único dev (Tiago) e arquivos compartilhados entre os componentes (exportações do kit e CSS único), por isso as tarefas de código são sequenciais e nenhuma é `[P]` entre si. A wiki, que é outro repositório, descreve o que foi entregue e por isso fica no fim. Nenhuma tarefa mexe em conteúdo sincronizado (`agents/`, `rules/`, `skills/`, `templates/`, `catalog.json`, `profiles/`).
 
 Cada tarefa de código é um commit, com o teste escrito primeiro e visto falhando: `Feat :sparkles: [#16] ...` (teste e código juntos) ou `Test :test_tube: [#16] ...` (só teste). Wiki: `Docs :bulb: [#16] ...`, commit local no clone, sem push.
 
 **Trabalho em paralelo com a issue #15.** Outra dev mexe, em outra worktree, nos mesmos arquivos compartilhados: exportações do kit, CSS dos componentes, catálogo e wiki. Nesses arquivos, só acrescente linhas, no fim do bloco correspondente, sem reorganizar, reordenar nem reformatar o que já existe. A branch que ficar pronta por último atualiza a branch com a `main` (mesclagem, resolvendo conflitos só somando as linhas das duas) antes de abrir o PR, e roda o gate de fase de novo. Na wiki, o clone é o mesmo: `git pull --rebase` antes de editar, commit só com os arquivos tocados, e a contagem de componentes nas páginas de visão geral é corrigida por quem commitar por último.
 
-**Visual.** As tarefas de visual (T4, T7 e T11) só começam com a orientação da Helena em mãos. As outras tarefas não dependem dela.
+**Visual.** A Helena define a orientação visual e o Tiago escreve o CSS seguindo-a (D-20, provisória). As tarefas de visual (T4, T7 e T11) ficam juntas numa fase própria, depois dos três componentes funcionando e antes do catálogo, e só começam com a orientação em mãos. A trava de rolagem (T3) e o alvo de toque das opções do menu (T8) são regras funcionais e não esperam a Helena.
 
-- Fase 1 (sequencial, diálogo): T1 → T2 → T3 → T4
+- Fase 1 (sequencial, diálogo funcionando): T1 → T2 → T3
   - Gate de fase: `npx tsc`, `npm test` (testes Node e Vitest) e `npm run build`.
-- Fase 2 (sequencial, ampliação de imagem): T5 → T6 → T7
+- Fase 2 (sequencial, ampliação funcionando): T5 → T5b → T6
   - Gate de fase: o mesmo.
-- Fase 3 (sequencial, menu suspenso): T8 → T9 → T10 → T11
-  - T9 e T10 só começam depois das respostas de D-08 a D-12.
+- Fase 3 (sequencial, menu funcionando): T8 → T9 → T10
   - Gate de fase: o mesmo.
-- Fase 4 (sequencial, catálogo): T12 → T13
-  - T13 só começa depois da resposta de D-01.
-  - Gate de fase: o mesmo, mais `npm run catalog` e abrir o catálogo gerado em tela de computador e de celular.
-- Fase 5 (wiki): T14
+- Fase 4 (sequencial, visual, com a orientação da Helena): T4 → T7 → T11
+  - Gate de fase: o mesmo.
+- Fase 5 (sequencial, catálogo): T12 → T13 → T13b
+  - Gate de fase: o mesmo, mais `npm run catalog` e abrir o catálogo gerado em tela de computador e de celular, usando os três exemplos pelo mouse e pelo teclado.
+- Fase 6 (wiki): T14
   - Gate de fase: releitura das páginas e `git show --stat HEAD` no clone.
-- Fase 6: T15 (gate final, antes do reviewer).
+- Fase 7: T15 (gate final, antes do reviewer).
 
 O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e formatação não se aplicam. A checagem de tipos é rápida e fica no gate de cada tarefa de código.
 
 ## Tarefas
 
-### T1 Diálogo: estrutura, nome e botão de fechar
+### T1 Diálogo: estrutura, nome, botão de fechar e clique fora
 
-- **O quê:** criar o diálogo que, aberto, aparece no fim da página como diálogo modal, com o título como nome, o botão de fechar com rótulo vindo por propriedade e o conteúdo; fechado, não desenha nada.
+- **O quê:** criar o diálogo que, aberto, aparece no fim da página como diálogo modal, com o título como nome, o botão de fechar com rótulo vindo por propriedade, o conteúdo e o fechamento pelo clique no fundo; fechado, não desenha nada.
 - **Onde:** `src/components/Modal.tsx`, `src/components/test/Modal.test.tsx` e uma linha nova no fim das exportações de componentes em `src/index.ts`.
 - **Dev:** Tiago
 - **Depende de:** nada
 - **Reaproveita:** `IconButton` com o ícone `close` para o botão de fechar, `runAxe` e o padrão de testes de `IconButton.test.tsx` (inclusive o bloco de `expectTypeOf`).
-- **Atende:** RN-01, RN-03, RN-13; CA-01, CA-02, CA-03 (diálogo), CA-10, CA-11, CA-15
+- **Atende:** RN-01, RN-03, RN-12, RN-19; CA-01, CA-02, CA-03 (diálogo), CA-10, CA-15, CA-16, CA-17
 - **Pronto quando:**
   - Fechado: nada na página. Aberto: `role="dialog"`, `aria-modal="true"`, nome vindo do título, botão de fechar com o rótulo passado, conteúdo e rodapé opcional.
   - O botão de fechar chama `onClose` por clique e por teclado.
+  - Clique no fundo chama `onClose`; clique dentro da caixa não; apertar dentro e soltar fora não.
   - Checagem de tipos recusa diálogo sem `title`, sem `closeLabel`, sem `open` ou sem `onClose`.
   - Nenhum texto escrito pelo kit aparece no diálogo.
   - `runAxe` sem violação no diálogo aberto.
-  - Nenhum acesso à janela ou ao documento fora de efeitos e da renderização aberta.
+  - Nenhum acesso à janela ou ao documento fora de efeitos.
   - Gate verde.
 - **Teste:** unitário (Vitest + Testing Library). Deve falhar primeiro: "aberto, aparece como diálogo com o título como nome".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
 - **Status:** pendente
 
-### T2 Diálogo: foco preso, Esc e devolução do foco
+### T2 Diálogo: foco preso, Esc, foco inicial, devolução do foco e resto da página fora do alcance
 
-- **O quê:** fazer o diálogo aberto prender o Tab e o Shift+Tab, chamar `onClose` no Esc, mover o foco para dentro ao abrir e devolvê-lo a quem o tinha ao fechar.
-- **Onde:** `src/components/Modal.tsx`, uma peça interna de comportamento de camada em `src/components/layer/` (nome a critério do dev) e `src/components/test/Modal.test.tsx`.
+- **O quê:** criar a peça de comportamento de camada e usá-la no diálogo: prender o Tab e o Shift+Tab, chamar `onClose` no Esc só da camada de cima, focar o título ao abrir, devolver o foco ao fechar e deixar o resto da página inerte enquanto aberto.
+- **Onde:** `src/components/Modal.tsx`, a peça de comportamento de camada em `src/components/layer/` (nome a critério do dev) e `src/components/test/Modal.test.tsx`.
 - **Dev:** Tiago
 - **Depende de:** T1
 - **Reaproveita:** como referência de comportamento atual, o comportamento de camada do portfólio (foco preso, Esc, devolução do foco), sem copiar o que é só do portfólio, como travar a raiz da aplicação pelo identificador.
-- **Atende:** RN-09, RN-10, RN-11; CA-12, CA-13, CA-14, CA-16, CA-17, CA-19 (atalhos), CA-20
+- **Atende:** RN-10, RN-11, RN-13, RN-14, RN-15, RN-17; CA-11, CA-12, CA-13, CA-14, CA-18, CA-20 (atalhos e resto da página), CA-21, CA-22 (Esc e foco)
 - **Pronto quando:**
   - Tab no último focável vai ao primeiro; Shift+Tab no primeiro vai ao último; sem outros focáveis, o foco fica dentro.
-  - Esc chama `onClose` uma vez.
+  - Esc com o diálogo aberto chama `onClose` uma vez; Esc com o diálogo fechado não chama `onClose` (teste próprio).
+  - Ao abrir, o foco vai para o título; sem título (caso da ampliação), para o primeiro focável.
   - Ao fechar, o foco volta ao elemento de antes; se ele saiu da página, nada quebra.
+  - Aberto: os outros filhos diretos do corpo da página ficam inertes; ao fechar ou sair da tela, voltam ao estado de antes, inclusive os que já eram inertes (cobre CA-11).
+  - Com dois diálogos abertos, o Esc chama só o `onClose` do de cima; ao fechar o de cima, o foco volta para dentro do de baixo.
   - Ao sair da tela sem fechar, o Esc deixa de ser ouvido.
-  - O foco inicial segue a resposta de D-04. Até lá, o teste de foco inicial só confere que o foco está dentro do diálogo.
   - Gate verde.
 - **Teste:** unitário. Deve falhar primeiro: "Tab no último elemento do diálogo leva ao primeiro".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
 - **Status:** pendente
 
-### T3 Diálogo: trava de rolagem e carregamento sem janela
+### T3 Diálogo: trava de rolagem, abertura depois do carregamento e carregamento sem janela
 
-- **O quê:** travar a rolagem da página enquanto o diálogo está aberto, devolvendo o estado anterior ao fechar ou sair da tela, e criar o teste que importa o kit e renderiza o diálogo fechado sem janela de navegador.
-- **Onde:** a peça de comportamento de camada de T2, uma regra nova no fim de `src/styles/components.css` só para a classe de trava (com prefixo `uk-`), `src/components/test/Modal.test.tsx` e o teste de servidor (em `scripts/test/` ou `src/**/test/`, conforme a saída escolhida no Desenho).
+- **O quê:** travar a rolagem da página enquanto há camada aberta (com a contagem das empilhadas), fazer o diálogo aberto só aparecer depois que a página carrega no navegador, e criar o teste que importa o kit e renderiza o diálogo no servidor sem janela de navegador.
+- **Onde:** a peça de comportamento de camada de T2, uma regra nova no fim de `src/styles/components.css` só para a classe de trava (com prefixo `uk-`), `src/components/Modal.tsx`, `src/components/test/Modal.test.tsx` e o teste de servidor (em `scripts/test/` ou `src/**/test/`, conforme a saída escolhida no Desenho).
 - **Dev:** Tiago
 - **Depende de:** T2
 - **Reaproveita:** o `runnerImport` usado em `scripts/buildCatalog.ts` e `renderToString` ou `renderToStaticMarkup` de `react-dom/server`, já usado em `src/catalog/buildIconSamples.tsx`.
-- **Atende:** RN-04, RN-12; CA-04 (diálogo), CA-18, CA-19 (rolagem)
+- **Atende:** RN-04, RN-16, RN-17, RN-18; CA-04 (diálogo), CA-19, CA-20 (rolagem), CA-22 (rolagem), CA-23
 - **Pronto quando:**
-  - Aberto: a página recebe a classe de trava; fechado ou fora da tela: a classe sai e o estado anterior volta.
-  - Se a página já estava travada antes de abrir, continua travada ao fechar (ver D-05; o caso de dois diálogos ao mesmo tempo segue a resposta).
-  - O teste de servidor confirma que não há janela global, importa o kit e renderiza o diálogo fechado sem erro.
-  - As checagens de estilo existentes passam (prefixo `uk-`, uso de tokens).
+  - Aberto: o corpo da página recebe a classe de trava; fechado ou fora da tela: a classe sai e o estado anterior volta.
+  - Com dois diálogos abertos, fechar o de cima mantém a trava; fechar o último a tira.
+  - O teste de servidor confirma que não há janela global, importa o kit e renderiza o diálogo fechado e o marcado como aberto, os dois sem erro e sem o diálogo no resultado.
+  - No navegador, o diálogo marcado como aberto desde o início aparece aberto, com foco e trava.
+  - A trava não espera a orientação da Helena; as checagens de estilo existentes passam (prefixo `uk-`, uso de tokens).
   - Gate verde.
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "aberto, a página não rola" (hoje a classe não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
 - **Status:** pendente
 
+### T5 Ampliação de imagem: estrutura, imagem atual e fechar
+
+- **O quê:** criar a ampliação que, aberta, aparece no fim da página com nome, a imagem atual da lista com seu texto alternativo, a legenda opcional e o botão de fechar, todos os textos por propriedade; fechada, ou com a lista vazia, não desenha nada.
+- **Onde:** `src/components/Lightbox.tsx`, `src/components/test/Lightbox.test.tsx` e uma linha nova no fim das exportações em `src/index.ts`.
+- **Dev:** Tiago
+- **Depende de:** T3
+- **Reaproveita:** `IconButton` com `close`, `runAxe` e o padrão de testes do diálogo.
+- **Atende:** RN-01, RN-03, RN-23, RN-25, RN-26; CA-01, CA-02, CA-03 (ampliação), CA-24, CA-25, CA-26, CA-27, CA-33, CA-34
+- **Pronto quando:**
+  - Fechada: nada. Aberta: nome por propriedade, imagem atual com o `alt` dela (inclusive vazio), legenda só quando a imagem tem, botão de fechar que chama `onClose`.
+  - Lista vazia: nada na página, como fechada.
+  - Número de imagem fora da lista: mostra a primeira ou a última, a mais próxima.
+  - Checagem de tipos recusa sem `label`, `closeLabel`, `previousLabel`, `nextLabel`, `counterLabel`, `images`, `index`, `onIndexChange`, e imagem sem `src` ou sem `alt`.
+  - `runAxe` sem violação aberta.
+  - Gate verde.
+- **Teste:** unitário. Deve falhar primeiro: "aberta, mostra a imagem atual com o texto alternativo dela".
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T5b Ampliação de imagem: anterior, próxima, setas, contador e aviso da troca
+
+- **O quê:** acrescentar os botões de anterior e próxima, as setas esquerda e direita, o contador por propriedade, os limites na primeira e na última imagem e o aviso educado ao leitor de tela quando a imagem muda.
+- **Onde:** `src/components/Lightbox.tsx` e `src/components/test/Lightbox.test.tsx`.
+- **Dev:** Tiago
+- **Depende de:** T5
+- **Reaproveita:** `IconButton` com os ícones de seta que já existem no kit (conferir os nomes em `iconNames`; se faltar, parar e avisar a orchestrator) e a navegação do portfólio como referência, sem a volta circular.
+- **Atende:** RN-21, RN-22, RN-24; CA-28, CA-29, CA-30, CA-31, CA-32, CA-35
+- **Pronto quando:**
+  - Com várias imagens: botões de anterior e próxima com os rótulos passados e o contador com o texto devolvido por `counterLabel` (posição a partir de 1 e total).
+  - Próxima e seta para a direita chamam `onIndexChange` com o número seguinte; anterior e seta para a esquerda, com o anterior.
+  - Na primeira imagem, anterior indisponível (sem perder o foco: continua focável e anunciado como indisponível) e seta para a esquerda sem efeito; na última, o mesmo para a próxima.
+  - Com uma imagem só: sem anterior, próxima e contador; setas sem efeito.
+  - A troca de imagem atualiza uma região de aviso educado com o contador e a legenda da nova imagem.
+  - As setas só agem com a ampliação aberta.
+  - `runAxe` sem violação na primeira, numa do meio e na última imagem.
+  - Gate verde.
+- **Teste:** unitário. Deve falhar primeiro: "seta para a direita pede a próxima imagem".
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T6 Ampliação de imagem: comportamento de camada e carregamento sem janela
+
+- **O quê:** ligar a ampliação à peça de comportamento de camada (foco preso, foco inicial no primeiro focável, Esc, clique fora, resto da página inerte, trava de rolagem, devolução do foco, empilhamento sobre o diálogo, abertura depois do carregamento) e incluí-la no teste de servidor.
+- **Onde:** `src/components/Lightbox.tsx`, `src/components/test/Lightbox.test.tsx` e o teste de servidor de T3.
+- **Dev:** Tiago
+- **Depende de:** T5b
+- **Reaproveita:** a peça de comportamento de camada de T2 e T3 e o tratamento do clique no fundo de T1.
+- **Atende:** RN-04, RN-20; CA-04 (ampliação), CA-36, CA-37, CA-38, CA-39, CA-40, CA-41
+- **Pronto quando:**
+  - Ao abrir, o foco vai para o primeiro focável; Tab alcança fechar, anterior e próxima, e Enter ou Espaço os aciona; o foco não sai enquanto aberta.
+  - Esc e clique no fundo chamam `onClose`; clique na imagem ou nos controles não.
+  - Aberta: rolagem travada e resto da página inerte; ao fechar, tudo volta e o foco retorna ao elemento de antes.
+  - Aberta sobre um diálogo: Esc fecha só a ampliação.
+  - O teste de servidor renderiza a ampliação fechada e a marcada como aberta sem erro e sem a ampliação no resultado.
+  - Gate verde.
+- **Teste:** unitário e de servidor. Deve falhar primeiro: "Esc com a ampliação aberta pede o fechamento".
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T8 Menu suspenso: botão, abrir e fechar e opções anunciadas como menu
+
+- **O quê:** criar o DropdownMenu com o botão de texto ou ícone, nome por propriedade, que informa aberto ou fechado e abre e fecha a lista de opções anunciada como menu, com o foco indo para a primeira opção ao abrir.
+- **Onde:** `src/components/DropdownMenu.tsx`, `src/components/test/DropdownMenu.test.tsx`, uma linha nova no fim das exportações em `src/index.ts` e, para a altura mínima das opções, uma regra no fim de `src/styles/components.css` com teste de estilo em `src/styles/test/`.
+- **Dev:** Tiago
+- **Depende de:** T6 (fase 2 fechada)
+- **Reaproveita:** `IconButton` (com ícone) e `Button` (sem ícone) para o botão, `runAxe` e o formato dos testes de `hit-min` em `buttonMotion.test.ts` e `iconButtonMotion.test.ts`.
+- **Atende:** RN-01, RN-03, RN-09, RN-28, RN-29, RN-34; CA-01, CA-02, CA-03 (menu), CA-08 (alvo das opções), CA-42, CA-43, CA-44, CA-51
+- **Pronto quando:**
+  - Fechado: botão com `aria-expanded="false"` e ligado à lista; opções fora da tela e fora do Tab.
+  - Com `icon`, só o ícone, com `label` como nome; sem `icon`, `label` como texto.
+  - Clique, Enter ou Espaço abre (lista com `role="menu"`, opções com `role="menuitem"`, foco na primeira opção) e, de novo, fecha.
+  - As opções têm altura mínima `var(--hit-min)`, conferida por teste de estilo.
+  - Checagem de tipos recusa menu sem `label`, `items` ou `onSelect`, e opção sem `id` ou `label`.
+  - Não trava a rolagem.
+  - `runAxe` sem violação aberto e fechado.
+  - Gate verde.
+- **Teste:** unitário e de estilo. Deve falhar primeiro: "acionar o botão abre o menu e informa que está aberto".
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T9 Menu suspenso: setas e escolha de uma opção
+
+- **O quê:** fazer as setas para cima e para baixo andarem entre as opções (com volta nas pontas) e a escolha por clique, Enter ou Espaço avisar quem usa o kit, fechar o menu e devolver o foco ao botão; Home e End são opcionais.
+- **Onde:** `src/components/DropdownMenu.tsx` e `src/components/test/DropdownMenu.test.tsx`.
+- **Dev:** Tiago
+- **Depende de:** T8
+- **Reaproveita:** o que T8 criou.
+- **Atende:** RN-30, RN-32; CA-45, CA-46 (se implementado), CA-47
+- **Pronto quando:**
+  - Seta para baixo e para cima movem o foco entre as opções; da última para a primeira e da primeira para a última.
+  - Se Home e End forem implementados, vão à primeira e à última, com teste; se não, o relato diz que ficaram de fora.
+  - Escolher chama `onSelect` com o `id`, fecha o menu e devolve o foco ao botão.
+  - Gate verde.
+- **Teste:** unitário. Deve falhar primeiro: "seta para baixo leva o foco à opção seguinte".
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T10 Menu suspenso: Esc, perda de foco e carregamento sem janela
+
+- **O quê:** fechar o menu pelo Esc (devolvendo o foco ao botão, sem chegar à camada de baixo) e pela perda de foco (Tab para fora ou clique fora), e incluir o menu no teste de servidor.
+- **Onde:** `src/components/DropdownMenu.tsx`, seu teste e o teste de servidor de T3.
+- **Dev:** Tiago
+- **Depende de:** T9
+- **Reaproveita:** como referência, o menu do portfólio, que já fecha com Esc e com foco ou toque fora.
+- **Atende:** RN-04, RN-31, RN-33; CA-04 (menu), CA-48, CA-49, CA-50
+- **Pronto quando:**
+  - Esc fecha e devolve o foco ao botão; dentro de um diálogo, o diálogo continua aberto e o `onClose` dele não é chamado.
+  - Tab para fora e clique fora fecham sem chamar `onSelect`, e o foco segue para onde a pessoa mandou.
+  - Nenhum ouvinte de evento fica ativo depois de fechar ou sair da tela.
+  - O teste de servidor renderiza o menu fechado sem erro.
+  - Gate verde.
+- **Teste:** unitário e de servidor. Deve falhar primeiro: "Esc fecha o menu e devolve o foco ao botão".
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
 ### T4 Diálogo: visual
 
-- **O quê:** aplicar o visual do diálogo (fundo escurecido, caixa, cabeçalho, corpo, rodapé, aparência no celular) conforme a orientação da Helena.
+- **O quê:** escrever o visual do diálogo (fundo escurecido, caixa, cabeçalho, corpo, rodapé, aparência no celular) seguindo a orientação da Helena.
 - **Onde:** fim de `src/styles/components.css` e, se precisar de classes novas, `src/components/Modal.tsx`; testes de estilo em `src/styles/test/` quando houver regra verificável (por exemplo, movimento reduzido, alto contraste, hover só onde há ponteiro).
 - **Dev:** Tiago
-- **Depende de:** T3 e a orientação da Helena
-- **Reaproveita:** tokens existentes, as regras de movimento, alto contraste e hover já testadas em `src/styles/test/`.
+- **Depende de:** T10 (fase 3 fechada) e a orientação da Helena
+- **Reaproveita:** tokens existentes e as regras de movimento, alto contraste e hover já testadas em `src/styles/test/`.
 - **Atende:** RN-07, RN-08; CA-08 (diálogo), CA-09
 - **Pronto quando:**
   - Só tokens existentes e classes `uk-`; as checagens de estilo existentes passam sem alteração.
-  - No celular, cabe na tela sem rolagem lateral e o botão de fechar tem o alvo de toque mínimo.
+  - No celular, cabe na tela sem rolagem lateral; o botão de fechar segue com o alvo `hit-min` do IconButton.
   - Se houver animação, ela respeita o movimento reduzido.
   - Gate verde.
 - **Teste:** de estilo (node:test) para cada regra verificável pedida pela Helena; o primeiro a falhar é o da primeira regra nova.
@@ -277,114 +448,29 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Modelo:** padrao
 - **Status:** pendente
 
-### T5 Ampliação de imagem: estrutura, imagem e fechar
-
-- **O quê:** criar a ampliação que, aberta, aparece no fim da página com nome, imagem com texto alternativo, legenda opcional e botão de fechar, todos os textos por propriedade; fechada, não desenha nada.
-- **Onde:** `src/components/Lightbox.tsx`, `src/components/test/Lightbox.test.tsx` e uma linha nova no fim das exportações em `src/index.ts`.
-- **Dev:** Tiago
-- **Depende de:** T4 (fase 1 fechada)
-- **Reaproveita:** `IconButton` com `close`, `runAxe` e o padrão de testes do diálogo.
-- **Atende:** RN-01, RN-03, RN-15; CA-01, CA-02, CA-03 (ampliação), CA-21, CA-22, CA-26
-- **Pronto quando:**
-  - Fechada: nada. Aberta: nome por propriedade, imagem com o `alt` passado, legenda só quando passada, botão de fechar que chama `onClose`.
-  - Checagem de tipos recusa sem `label`, `closeLabel`, `src` ou `alt`.
-  - `runAxe` sem violação aberta.
-  - Gate verde.
-- **Teste:** unitário. Deve falhar primeiro: "aberta, mostra a imagem com o texto alternativo passado".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
-- **Modelo:** padrao
-- **Status:** pendente
-
-### T6 Ampliação de imagem: teclado e carregamento sem janela
-
-- **O quê:** fazer a ampliação funcionar só com o teclado (foco dentro, botão de fechar alcançável, devolução do foco) e incluí-la no teste de servidor.
-- **Onde:** `src/components/Lightbox.tsx`, `src/components/test/Lightbox.test.tsx` e o teste de servidor de T3.
-- **Dev:** Tiago
-- **Depende de:** T5 e a resposta de D-06 e D-07 para o Esc e a trava de rolagem
-- **Reaproveita:** a peça de comportamento de camada de T2 e T3, se D-06 confirmar.
-- **Atende:** RN-04, RN-14; CA-04 (ampliação), CA-23, CA-24, CA-25 (depende de D-07)
-- **Pronto quando:**
-  - Ao abrir, o foco vai para dentro; Tab alcança o botão de fechar e Enter ou Espaço o aciona; o foco não sai enquanto aberta.
-  - Ao fechar, o foco volta ao elemento de antes.
-  - Esc e trava de rolagem seguem a resposta de D-07.
-  - O teste de servidor renderiza a ampliação fechada sem erro.
-  - Gate verde.
-- **Teste:** unitário e de servidor. Deve falhar primeiro: "fechar devolve o foco a quem abriu a ampliação".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
-- **Modelo:** padrao
-- **Status:** pendente
-
 ### T7 Ampliação de imagem: visual
 
-- **O quê:** aplicar o visual da ampliação conforme a orientação da Helena.
+- **O quê:** escrever o visual da ampliação (imagem, legenda, contador, posição dos botões) seguindo a orientação da Helena.
 - **Onde:** fim de `src/styles/components.css`, `src/components/Lightbox.tsx` se precisar de classes, e testes em `src/styles/test/` quando verificável.
 - **Dev:** Tiago
-- **Depende de:** T6 e a orientação da Helena
+- **Depende de:** T4 e a orientação da Helena
 - **Reaproveita:** o que T4 criou para o fundo escurecido, se a Helena indicar o mesmo.
 - **Atende:** RN-07, RN-08; CA-08 (ampliação), CA-09
-- **Pronto quando:** como em T4, para a ampliação; a imagem não passa da largura da tela no celular.
+- **Pronto quando:** como em T4, para a ampliação; a imagem não passa da largura da tela no celular; o botão indisponível é distinguível do disponível.
 - **Teste:** de estilo, quando houver regra verificável.
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
-- **Modelo:** padrao
-- **Status:** pendente
-
-### T8 Menu suspenso: botão que abre e fecha
-
-- **O quê:** criar o menu suspenso com o botão de nome vindo por propriedade, que informa aberto ou fechado e mostra ou esconde o painel com as opções.
-- **Onde:** `src/components/<NomeDoMenu>.tsx` (nome conforme D-16), teste em `src/components/test/` e uma linha nova no fim das exportações em `src/index.ts`.
-- **Dev:** Tiago
-- **Depende de:** T7 (fase 2 fechada) e a resposta de D-09 (formato das opções)
-- **Reaproveita:** `IconButton` ou `Button`, conforme D-16, e `runAxe`.
-- **Atende:** RN-01, RN-03, RN-17; CA-01, CA-02, CA-03 (menu), CA-27, CA-28, CA-33
-- **Pronto quando:**
-  - Fechado: botão informa fechado; opções fora da tela e fora do Tab.
-  - Clique, Enter ou Espaço abre e fecha; o botão informa o estado.
-  - Checagem de tipos recusa menu sem `label`.
-  - Não trava a rolagem.
-  - `runAxe` sem violação aberto e fechado.
-  - Gate verde.
-- **Teste:** unitário. Deve falhar primeiro: "acionar o botão abre o menu e informa que está aberto".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
-- **Modelo:** padrao
-- **Status:** pendente
-
-### T9 Menu suspenso: escolher uma opção
-
-- **O quê:** permitir escolher cada opção pelo mouse e pelo teclado, avisando quem usa o kit qual foi escolhida.
-- **Onde:** os arquivos do menu e seu teste.
-- **Dev:** Tiago
-- **Depende de:** T8 e as respostas de D-09, D-10 e D-11
-- **Reaproveita:** o que T8 criou.
-- **Atende:** RN-16; CA-29, CA-30
-- **Pronto quando:** cada opção é alcançável e acionável só com teclado, pelo caminho decidido em D-10; a escolha avisa quem usa o kit; o fechamento depois da escolha segue D-11; gate verde.
-- **Teste:** unitário. Deve falhar primeiro: "escolher uma opção pelo teclado avisa qual foi escolhida".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
-- **Modelo:** padrao
-- **Status:** pendente
-
-### T10 Menu suspenso: Esc, perda de foco e carregamento sem janela
-
-- **O quê:** implementar o fechamento pelo Esc e pela perda de foco conforme as respostas, e incluir o menu no teste de servidor.
-- **Onde:** os arquivos do menu, seu teste e o teste de servidor de T3.
-- **Dev:** Tiago
-- **Depende de:** T9 e as respostas de D-08 e D-12
-- **Reaproveita:** como referência, o comportamento do menu do portfólio, só onde as respostas coincidirem com ele.
-- **Atende:** RN-04, RN-16; CA-04 (menu), CA-31 (depende de D-12), CA-32 (depende de D-08)
-- **Pronto quando:** Esc e perda de foco seguem as respostas; o teste de servidor renderiza o menu fechado sem erro; nenhum ouvinte de evento fica ativo depois de fechar ou sair da tela; gate verde.
-- **Teste:** unitário e de servidor. O primeiro a falhar depende das respostas (por exemplo, "Esc fecha o menu e devolve o foco ao botão").
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
 - **Status:** pendente
 
 ### T11 Menu suspenso: visual
 
-- **O quê:** aplicar o visual do menu conforme a orientação da Helena.
+- **O quê:** escrever o visual do menu (painel, opções, opção com foco) seguindo a orientação da Helena.
 - **Onde:** fim de `src/styles/components.css`, os arquivos do menu se precisar de classes e testes em `src/styles/test/` quando verificável.
 - **Dev:** Tiago
-- **Depende de:** T10 e a orientação da Helena
+- **Depende de:** T7 e a orientação da Helena
 - **Reaproveita:** tokens e as regras de estilo já testadas.
 - **Atende:** RN-07, RN-08; CA-08 (menu), CA-09
-- **Pronto quando:** como em T4, para o menu; no celular o painel cabe na tela e cada opção tem o alvo de toque mínimo.
+- **Pronto quando:** como em T4, para o menu; no celular o painel cabe na tela; a altura mínima das opções de T8 continua.
 - **Teste:** de estilo, quando houver regra verificável.
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
@@ -408,16 +494,37 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Modelo:** padrao
 - **Status:** pendente
 
-### T13 Catálogo: amostras dos três componentes
+### T13 Catálogo: código de interação leve
 
-- **O quê:** gerar e incluir no catálogo uma amostra de cada componente novo, na forma decidida em D-01, com textos de exemplo escritos só no catálogo.
-- **Onde:** um gerador de amostras de componentes em `src/catalog/`, `scripts/buildCatalog.ts` e testes em `src/catalog/test/`.
+- **O quê:** gerar com o Vite um pequeno código de interação do catálogo, que monta exemplos de componentes no navegador, e ligá-lo à página do catálogo sem mudar o resto dela.
+- **Onde:** uma entrada de interação em `src/catalog/`, `scripts/buildCatalog.ts`, `src/catalog/buildCatalogHtml.ts` e testes em `src/catalog/test/` e `scripts/test/`.
 - **Dev:** Tiago
-- **Depende de:** T12 e a resposta de D-01
-- **Reaproveita:** `buildIconSamples.tsx` como modelo e `escapeHtml`.
-- **Atende:** RN-05; CA-05, CA-06
-- **Pronto quando:** o catálogo gerado mostra os três, cada um com nome e amostra; em tela de computador o restante do catálogo aparece como antes; em celular não há rolagem lateral; gate verde, mais `npm run catalog` sem erro.
-- **Teste:** unitário (node:test). Deve falhar primeiro: "as amostras trazem o diálogo, a ampliação e o menu".
+- **Depende de:** T12
+- **Reaproveita:** o Vite já instalado (nenhuma dependência nova), o script de tema existente como exemplo de código no catálogo e o teste de conteúdo do pacote, que garante que o catálogo não é publicado.
+- **Atende:** RN-05, RN-08; CA-06
+- **Pronto quando:**
+  - `npm run catalog` gera o código de interação ao lado da página, e a página o carrega sem bloquear o resto (tokens, ícones e tema aparecem antes e funcionam como hoje).
+  - O código leva só o React e os componentes usados nos exemplos, sem mapa de fonte nem dependência nova; o tamanho do arquivo gerado é registrado no relato da tarefa.
+  - O pacote publicado continua sem nada do catálogo (teste de conteúdo do pacote passa sem alteração).
+  - Gate verde, mais `npm run catalog` sem erro.
+- **Teste:** unitário (node:test). Deve falhar primeiro: "a página do catálogo carrega o código de interação".
+- **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T13b Catálogo: exemplos interativos dos três componentes
+
+- **O quê:** acrescentar ao catálogo um exemplo de cada componente novo que abre, funciona e fecha de verdade, com textos de exemplo escritos só no catálogo.
+- **Onde:** a entrada de interação de T13, as amostras da seção de componentes e testes em `src/catalog/test/`.
+- **Dev:** Tiago
+- **Depende de:** T13
+- **Reaproveita:** `buildIconSamples.tsx` como modelo e as imagens que o catálogo já tiver; se não houver imagem, usar uma gerada no próprio catálogo, sem arquivo externo.
+- **Atende:** RN-05; CA-05, CA-06, CA-08 (conferência no celular)
+- **Pronto quando:**
+  - O diálogo abre por um botão e fecha por Esc, clique fora e botão de fechar; a ampliação abre com pelo menos três imagens e navega; o menu abre, navega pelas setas e avisa a escolha na própria página.
+  - Em tela de computador o restante do catálogo aparece como antes; em celular (360 pixels) não há rolagem lateral.
+  - Gate verde, mais `npm run catalog` sem erro.
+- **Teste:** unitário (Vitest, montando os exemplos). Deve falhar primeiro: "o exemplo do diálogo no catálogo abre ao acionar o botão".
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** padrao
 - **Status:** pendente
@@ -425,13 +532,13 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 ### T14 Wiki: páginas e listas dos três componentes
 
 - **O quê:** criar uma página para cada componente novo e acrescentá-los às listas da wiki.
-- **Onde:** no clone `/home/felipe/pessoal/ui-kit.wiki-clone` (branch `master`): páginas novas `Componente-Modal.md`, `Componente-Lightbox.md` e `Componente-<NomeDoMenu>.md`; linhas novas em `Componentes.md` (tabela), `_Sidebar.md` (bloco Componentes) e `Componentes-que-faltam.md`.
+- **Onde:** no clone `/home/felipe/pessoal/ui-kit.wiki-clone` (branch `master`): páginas novas `Componente-Modal.md`, `Componente-Lightbox.md` e `Componente-DropdownMenu.md`; linhas novas em `Componentes.md` (tabela), `_Sidebar.md` (bloco Componentes) e `Componentes-que-faltam.md`.
 - **Dev:** Tiago
-- **Depende de:** T13
+- **Depende de:** T13b
 - **Reaproveita:** o roteiro de `Componente-IconButton.md` (quando usar, quando não usar, propriedades, exemplo, aparência, acessibilidade).
 - **Atende:** RN-06; CA-07
 - **Pronto quando:**
-  - Cada página descreve o que foi entregue, incluindo as respostas das dúvidas e o aviso de que nenhum texto vem do kit.
+  - Cada página descreve o que foi entregue: teclado (Esc, setas, Tab, Home e End se houver), clique fora, empilhamento, abertura depois do carregamento, limites da ampliação, e o aviso de que nenhum texto vem do kit.
   - Nas listas, só linhas acrescentadas no fim de cada bloco, sem reorganizar. Em `Componentes-que-faltam.md`, as linhas de diálogo, ampliação e menus são marcadas como já no kit, sem apagar nem mover.
   - A contagem de componentes em `Componentes.md` e `Componentes-que-faltam.md` é atualizada; se a #15 já tiver mudado a contagem, soma-se a ela.
   - Antes de editar, `git pull --rebase` no clone. Commit local com caminhos explícitos, `git commit -m "Docs :bulb: [#16] ..." -- <arquivos>`, sem push.
@@ -457,44 +564,50 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 
 ## Dúvidas
 
+### Decididas
+
+Product-owner (Rika), em 2026-12-05:
+
+- **D-02:** clicar fora do diálogo fecha e chama a ação de fechar (RN-12).
+- **D-03:** o resto da página fica fora do alcance do leitor de tela e do mouse enquanto o diálogo está aberto (RN-13).
+- **D-04:** o foco inicial vai para o título; sem título, para o primeiro focável (RN-14).
+- **D-05:** diálogos empilhados: o Esc fecha só o de cima e a rolagem só volta quando o último fecha (RN-17).
+- **D-06 e D-07:** a ampliação tem o mesmo comportamento do diálogo: foco preso, devolução do foco, Esc, clique fora e trava de rolagem (RN-20).
+- **D-08:** o menu fecha ao perder o foco, por Tab para fora ou clique fora (RN-31).
+- **D-10:** as setas andam entre as opções do menu; o Tab sai do menu; Home e End são opcionais (RN-30).
+- **D-11:** o menu fecha depois da escolha e o foco volta ao botão (RN-32).
+- **D-12:** o Esc fecha o menu e devolve o foco ao botão (RN-33).
+- **D-15:** o texto alternativo vazio é aceito, mas o texto alternativo continua obrigatório e sem valor padrão (RN-23).
+- **D-18:** o diálogo marcado como aberto sai fechado do servidor e abre depois que a página carrega (RN-18).
+
+Usuário:
+
+- **D-01:** o catálogo mostra os componentes com interação de verdade; o código de interação é leve (RN-05, T13 e T13b).
+- **D-09:** o menu é uma lista de ações, anunciada como menu (RN-28).
+- **D-13:** a ampliação tem várias imagens, com anterior, próxima e contador, todos os textos por propriedade; setas esquerda e direita trocam de imagem (RN-21, RN-22).
+- **D-16:** o componente se chama DropdownMenu; o botão mostra texto ou ícone, por propriedade, sem texto padrão (RN-29).
+
+Recomendação do product-owner (Rika) adotada, **a confirmar com o usuário** (não bloqueia):
+
+- **D-14:** sem reserva quando a imagem não carrega; isso é da #15 (RN-27).
+- **D-19:** a ampliação é só a camada, aberta por quem usa o kit, sem a miniatura (RN-26).
+
+Decisão provisória da orchestrator:
+
+- **D-20:** a Helena define a orientação visual e o Tiago escreve o CSS seguindo-a (RN-07). A trava de rolagem de T3 e o alvo de toque das opções do menu de T8 são regras funcionais e não esperam a Helena.
+
 ### Dúvidas em aberto
 
-Pedidas pelo usuário para constar (menu suspenso):
+Com a Helena:
 
-- **D-08 (product-owner):** quando o foco sai do menu aberto (Tab para fora ou clique fora), ele fecha ou continua aberto? Para referência, o menu do portfólio hoje fecha quando o foco ou um toque vai para fora. **Bloqueia CA-32 e T10.**
-- **D-10 (product-owner):** as teclas de seta servem para andar entre as opções do menu, ou só o Tab? **Bloqueia CA-29 e T9.**
+- **D-17:** o diálogo precisa de tamanhos (largo, grande) e de subtítulo, como no portfólio, ou só o básico nesta entrega? Não bloqueia as fases funcionais; afeta T4.
 
-Identificadas nesta especificação:
+Propostas desta especificação, a confirmar na revisão (não bloqueiam; se forem recusadas, os critérios e tarefas indicados mudam):
 
-Catálogo:
-
-- **D-01 (usuário):** como os componentes com comportamento aparecem no catálogo, que hoje é uma página estática gerada sem código de interação (só o do tema)? O diálogo e a ampliação ficam no fim da página e não abrem sem esse código. Opções: (a) mostrar só o botão que os abriria, sem abrir; (b) mostrar a aparência aberta, desenhada no lugar, sem comportamento; (c) acrescentar código de interação ao catálogo. **Bloqueia CA-05 e T13.**
-
-Diálogo:
-
-- **D-02 (product-owner):** clicar fora do diálogo (no fundo escurecido) fecha o diálogo? O portfólio hoje fecha.
-- **D-03 (product-owner):** além de prender o foco, o resto da página deve ficar inacessível também para o leitor de tela e para o mouse enquanto o diálogo está aberto? O portfólio faz isso travando a raiz da própria aplicação, o que não serve para um kit genérico.
-- **D-04 (product-owner):** ao abrir, para onde vai o foco: o título, o primeiro elemento focável ou o botão de fechar? O portfólio foca o título. **Afeta CA-20.**
-- **D-05 (product-owner):** pode haver um diálogo aberto sobre outro (ou uma ampliação sobre um diálogo)? Se sim, o Esc fecha só o de cima e a rolagem só volta quando o último fechar?
-- **D-17 (usuário):** o diálogo precisa de tamanhos (largo, grande) e de subtítulo, como no portfólio, ou só o básico nesta entrega?
-- **D-18 (product-owner):** o diálogo aberto no servidor (antes de a página carregar no navegador) deve aparecer já aberto, ou só depois que a página carrega? A especificação só garante o diálogo fechado no servidor.
-
-Ampliação de imagem:
-
-- **D-06 (usuário):** a ampliação usa o mesmo comportamento do diálogo (foco preso, devolução do foco, trava de rolagem)? É o que o portfólio faz. **Afeta T6.**
-- **D-07 (product-owner):** a ampliação fecha com Esc? E clicando fora da imagem? Trava a rolagem da página? **Bloqueia CA-25 e afeta CA-24.**
-- **D-13 (product-owner):** a ampliação mostra uma imagem só, ou várias com anterior e próxima (botões e setas) e contador "n de m", como no portfólio? Se várias, os rótulos dos botões e o formato do contador também vêm por propriedade.
-- **D-14 (usuário):** quando a imagem não carrega, a ampliação mostra alguma reserva? O portfólio usa um componente próprio para isso, que não existe no kit.
-- **D-15 (product-owner):** o texto alternativo da imagem ampliada pode ser vazio?
-- **D-19 (usuário):** a ampliação inclui a miniatura que a abre, ou só a camada ampliada, aberta por quem usa o kit (como no portfólio)?
-
-Menu suspenso:
-
-- **D-09 (product-owner):** o menu é uma lista de ações (cada opção faz uma coisa e o menu é anunciado como menu ao leitor de tela) ou um painel que mostra qualquer conteúdo (como o menu de configurações do portfólio, com alternadores dentro)? A resposta define o formato das opções e se o leitor de tela anuncia "menu". **Bloqueia T8 a T10.**
-- **D-11 (product-owner):** depois de escolher uma opção, o menu fecha? **Afeta CA-30.**
-- **D-12 (product-owner):** o Esc fecha o menu e devolve o foco ao botão? O portfólio faz assim. **Afeta CA-31.**
-- **D-16 (usuário):** qual o nome do componente no kit (por exemplo, `Menu` ou `DropdownMenu`) e o botão é só ícone, só texto ou os dois?
-
-Visual e organização:
-
-- **D-20 (usuário):** quem escreve o CSS do visual: o Tiago, seguindo a orientação da Helena, ou a própria Helena? **Afeta T4, T7 e T11.**
+- Abrir, fechar e a imagem atual da ampliação controlados por quem usa o kit (Desenho).
+- Ampliação: sem volta da última imagem para a primeira, com o botão do limite indisponível e ainda focável (CA-30, CA-31); o portfólio hoje volta.
+- Ampliação com uma imagem só, sem anterior, próxima e contador (CA-32); lista vazia se comporta como fechada (CA-33); número fora da lista usa a imagem mais próxima (CA-34).
+- Aviso da troca de imagem com o contador e a legenda (CA-35).
+- Apertar dentro do diálogo e soltar fora não fecha (CA-17).
+- Menu: foco na primeira opção ao abrir (CA-44), volta nas pontas com as setas (CA-45), Esc dentro de um diálogo fecha só o menu (CA-50), não trava a rolagem (RN-34) e forma do botão com texto ou ícone (CA-43).
+- Resto da página fora do alcance pelos outros filhos diretos do corpo da página ficarem inertes (Desenho).
