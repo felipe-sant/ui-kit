@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react"
 import { assert, describe, it, expect, expectTypeOf, vi } from "vitest"
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import DropdownMenu from "../DropdownMenu.tsx"
+import Modal from "../Modal.tsx"
 import runAxe from "../../testing/runAxe.ts"
 
 type DropdownMenuProps = ComponentProps<typeof DropdownMenu>
@@ -300,5 +301,163 @@ describe("DropdownMenu: setas e escolha de uma opção", () => {
         openMenu()
 
         expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Editar" }))
+    })
+})
+
+function renderMenuWithOutside(overrides: Partial<DropdownMenuProps> = {}) {
+    const props = createProps(overrides)
+    const view = render(
+        <>
+            <DropdownMenu {...props} />
+            <button type="button">Fora</button>
+        </>
+    )
+    return { props, outside: screen.getByRole("button", { name: "Fora" }), ...view }
+}
+
+describe("DropdownMenu: Esc, perda de foco e limpeza", () => {
+    it("Esc fecha o menu e devolve o foco ao botão", () => {
+        renderMenu()
+        openMenu()
+        pressKey("ArrowDown")
+
+        pressKey("Escape")
+
+        expect(screen.queryByRole("menu")).toBeNull()
+        expect(getTrigger().getAttribute("aria-expanded")).toBe("false")
+        expect(document.activeElement).toBe(getTrigger())
+    })
+
+    it("Esc com o foco no botão e o menu aberto também fecha o menu", () => {
+        renderMenu()
+        openMenu()
+        getTrigger().focus()
+
+        pressKey("Escape")
+
+        expect(screen.queryByRole("menu")).toBeNull()
+    })
+
+    it("Esc não escolhe nenhuma opção", () => {
+        const { props } = renderMenu()
+        openMenu()
+
+        pressKey("Escape")
+
+        expect(props.onSelect).not.toHaveBeenCalled()
+    })
+
+    it("Esc com o menu fechado não é parado e continua chegando a quem está acima", () => {
+        const onEscape = vi.fn()
+        render(
+            <div onKeyDown={onEscape}>
+                <DropdownMenu {...createProps()} />
+            </div>
+        )
+        getTrigger().focus()
+
+        pressKey("Escape")
+
+        expect(onEscape).toHaveBeenCalledTimes(1)
+    })
+
+    it("dentro de um diálogo, o Esc fecha só o menu e o diálogo continua aberto", () => {
+        const onCloseModal = vi.fn()
+        render(
+            <Modal open onClose={onCloseModal} title="Diálogo" closeLabel="Fechar diálogo">
+                <DropdownMenu {...createProps()} />
+            </Modal>
+        )
+        openMenu()
+
+        pressKey("Escape")
+
+        expect(screen.queryByRole("menu")).toBeNull()
+        expect(onCloseModal).not.toHaveBeenCalled()
+
+        pressKey("Escape")
+
+        expect(onCloseModal).toHaveBeenCalledTimes(1)
+    })
+
+    it("o foco indo para fora do menu fecha o menu sem escolher opção", () => {
+        const { props, outside } = renderMenuWithOutside()
+        openMenu()
+
+        act(() => outside.focus())
+
+        expect(screen.queryByRole("menu")).toBeNull()
+        expect(getTrigger().getAttribute("aria-expanded")).toBe("false")
+        expect(document.activeElement).toBe(outside)
+        expect(props.onSelect).not.toHaveBeenCalled()
+    })
+
+    it("o foco indo do botão para uma opção não fecha o menu", () => {
+        renderMenuWithOutside()
+        openMenu()
+
+        act(() => getTrigger().focus())
+        act(() => screen.getByRole("menuitem", { name: "Duplicar" }).focus())
+
+        expect(screen.getByRole("menu")).toBeTruthy()
+    })
+
+    it("clicar fora fecha o menu sem escolher opção", () => {
+        const { props, outside } = renderMenuWithOutside()
+        openMenu()
+
+        fireEvent.pointerDown(outside)
+
+        expect(screen.queryByRole("menu")).toBeNull()
+        expect(props.onSelect).not.toHaveBeenCalled()
+    })
+
+    it("tocar numa área sem nada focável fora do menu fecha o menu", () => {
+        renderMenuWithOutside()
+        openMenu()
+
+        fireEvent.pointerDown(document.body)
+
+        expect(screen.queryByRole("menu")).toBeNull()
+    })
+
+    it("apertar o botão do mouse dentro do menu, no botão ou numa opção, não fecha o menu", () => {
+        renderMenuWithOutside()
+        openMenu()
+
+        fireEvent.pointerDown(getTrigger())
+        fireEvent.pointerDown(screen.getByRole("menuitem", { name: "Duplicar" }))
+
+        expect(screen.getByRole("menu")).toBeTruthy()
+    })
+
+    it("com o menu fechado, não ouve cliques fora", () => {
+        const addSpy = vi.spyOn(document, "addEventListener")
+        renderMenuWithOutside()
+
+        expect(addSpy.mock.calls.some(([type]) => type === "pointerdown")).toBe(false)
+        addSpy.mockRestore()
+    })
+
+    it("nenhum ouvinte fica ativo depois de fechar ou de sair da tela", () => {
+        const addSpy = vi.spyOn(document, "addEventListener")
+        const removeSpy = vi.spyOn(document, "removeEventListener")
+        const { unmount } = renderMenuWithOutside()
+        const pointerListeners = () => ({
+            added: addSpy.mock.calls.filter(([type]) => type === "pointerdown").length,
+            removed: removeSpy.mock.calls.filter(([type]) => type === "pointerdown").length
+        })
+
+        openMenu()
+        expect(pointerListeners()).toEqual({ added: 1, removed: 0 })
+
+        fireEvent.click(getTrigger())
+        expect(pointerListeners()).toEqual({ added: 1, removed: 1 })
+
+        openMenu()
+        unmount()
+        expect(pointerListeners()).toEqual({ added: 2, removed: 2 })
+        addSpy.mockRestore()
+        removeSpy.mockRestore()
     })
 })

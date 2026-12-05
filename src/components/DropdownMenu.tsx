@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from "react"
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactElement } from "react"
 import Button from "./Button.tsx"
 import IconButton from "./IconButton.tsx"
 import type IconName from "./icon/IconName.ts"
@@ -21,11 +21,27 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
     const listId = useId()
     const listRef = useRef<HTMLDivElement>(null)
     const triggerRef = useRef<HTMLButtonElement>(null)
+    const rootRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
         if (open) {
             listRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus()
         }
+    }, [open])
+
+    useEffect(() => {
+        if (!open) {
+            return
+        }
+
+        function handlePointerDown(event: PointerEvent): void {
+            if (!rootRef.current?.contains(event.target as Node)) {
+                setOpen(false)
+            }
+        }
+
+        document.addEventListener("pointerdown", handlePointerDown)
+        return () => document.removeEventListener("pointerdown", handlePointerDown)
     }, [open])
 
     function getMenuItems(): HTMLElement[] {
@@ -54,6 +70,22 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
         event.preventDefault()
     }
 
+    function handleRootKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+        if (open && event.key === "Escape") {
+            event.stopPropagation()
+            setOpen(false)
+            triggerRef.current?.focus()
+        }
+    }
+
+    function handleRootBlur(event: FocusEvent<HTMLDivElement>): void {
+        const nextFocused = event.relatedTarget
+
+        if (nextFocused instanceof Node && !event.currentTarget.contains(nextFocused)) {
+            setOpen(false)
+        }
+    }
+
     function handleSelect(id: string): void {
         onSelect(id)
         setOpen(false)
@@ -70,7 +102,7 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
     } as const
 
     return (
-        <div className="uk-dropdown-menu">
+        <div ref={rootRef} className="uk-dropdown-menu" onKeyDown={handleRootKeyDown} onBlur={handleRootBlur}>
             {icon === undefined ? (
                 <Button {...triggerProps} variant="secondary" icon="chevronDown" iconPosition="end">
                     {label}
