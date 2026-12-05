@@ -42,6 +42,22 @@ describe("hasExclusionsOnHover", () => {
         assert.ok(!hasExclusionsOnHover(`${hover}:where(${notDisabled}${notAriaDisabled})`, component))
     })
 
+    it("recusa as exclusões dentro de :has()", () => {
+        assert.ok(!hasExclusionsOnHover(`${hover}:has(${notDisabled}${notAriaDisabled})`, component))
+    })
+
+    it("recusa as exclusões dentro de outro :not()", () => {
+        assert.ok(!hasExclusionsOnHover(`${hover}:not(${notDisabled}${notAriaDisabled})`, component))
+    })
+
+    it("recusa as exclusões dentro de um :not() com outro elemento", () => {
+        assert.ok(!hasExclusionsOnHover(`${hover}:not(.x ${notDisabled}${notAriaDisabled})`, component))
+    })
+
+    it("recusa um componente de nome mais longo que começa igual", () => {
+        assert.ok(!hasExclusionsOnHover(`${component}-group:hover${notDisabled}${notAriaDisabled}`, component))
+    })
+
     it("recusa quando falta uma das exclusões", () => {
         assert.ok(!hasExclusionsOnHover(`${hover}${notDisabled}`, component))
         assert.ok(!hasExclusionsOnHover(`${hover}${notAriaDisabled}`, component))

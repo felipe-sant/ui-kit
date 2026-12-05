@@ -1,5 +1,28 @@
 const exclusions = [":not(:disabled)", ':not([aria-disabled="true"])']
-const groupingPseudos = [":is(", ":where("]
+const HOVER = ":hover"
+
+const nestingChange = (character: string): number => {
+    if (character === "(" || character === "[") return 1
+    if (character === ")" || character === "]") return -1
+    return 0
+}
+
+const splitAtTopLevel = (text: string, startsPart: (character: string) => boolean): string[] => {
+    const parts: string[] = []
+    let current = ""
+    let depth = 0
+
+    for (const character of text) {
+        if (depth === 0 && startsPart(character) && current !== "") {
+            parts.push(current)
+            current = ""
+        }
+        depth += nestingChange(character)
+        current += character
+    }
+
+    return [...parts, current]
+}
 
 const splitCompounds = (selector: string): string[] => {
     const compounds: string[] = []
@@ -7,8 +30,7 @@ const splitCompounds = (selector: string): string[] => {
     let depth = 0
 
     for (const character of selector) {
-        if (character === "(" || character === "[") depth += 1
-        if (character === ")" || character === "]") depth -= 1
+        depth += nestingChange(character)
         if (depth === 0 && /[\s>+~]/.test(character)) {
             compounds.push(current)
             current = ""
@@ -20,30 +42,16 @@ const splitCompounds = (selector: string): string[] => {
     return [...compounds, current].filter((compound) => compound !== "")
 }
 
-const removeGroupings = (compound: string): string => {
-    const starts = groupingPseudos.map((pseudo) => compound.indexOf(pseudo)).filter((index) => index !== -1)
-    if (starts.length === 0) return compound
-
-    const start = Math.min(...starts)
-    let depth = 0
-    for (let index = compound.indexOf("(", start); index < compound.length; index += 1) {
-        if (compound[index] === "(") depth += 1
-        if (compound[index] === ")") depth -= 1
-        if (depth === 0) return removeGroupings(compound.slice(0, start) + compound.slice(index + 1))
-    }
-    return compound.slice(0, start)
-}
+const simpleSelectorsOf = (compound: string): string[] => splitAtTopLevel(compound, (character) => /[:.[#]/.test(character))
 
 export const hasExclusionsOnHover = (selector: string, component: string): boolean => {
-    const hoverCompounds = splitCompounds(selector).filter(
-        (compound) => compound.includes(component) && compound.includes(":hover")
-    )
+    const hoverCompounds = splitCompounds(selector).filter((compound) => simpleSelectorsOf(compound).includes(HOVER))
 
     return (
         hoverCompounds.length > 0 &&
         hoverCompounds.every((compound) => {
-            const direct = removeGroupings(compound)
-            return exclusions.every((exclusion) => direct.includes(exclusion))
+            const simpleSelectors = simpleSelectorsOf(compound)
+            return [component, ...exclusions].every((required) => simpleSelectors.includes(required))
         })
     )
 }
