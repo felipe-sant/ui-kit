@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from "react"
+import { useId, useRef, type MouseEvent, type ReactElement, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import IconButton from "./IconButton.tsx"
 import useLayer from "./layer/useLayer.ts"
+import usePortalTarget from "./layer/usePortalTarget.ts"
 
 type ModalProps = {
     open: boolean
@@ -13,11 +14,7 @@ type ModalProps = {
 }
 
 function Modal({ open, ...layerProps }: ModalProps): ReactElement | null {
-    const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null)
-
-    useEffect(() => {
-        setPortalTarget(document.body)
-    }, [])
+    const portalTarget = usePortalTarget()
 
     if (!open || portalTarget === null) {
         return null
