@@ -132,6 +132,8 @@ Peças e contratos entre elas:
    - Mostra um elemento raiz com a classe `uk-markdown`.
    - Usa `remarkGfm`, `rehypeSlug`, `rehypeAutolinkHeadings` com `behavior: "wrap"` (proposta, ver Dúvidas: não cria ícone nem classe sem prefixo) e `rehypeHighlight` com `prefix: "uk-code-"`, para as classes do realce terem o prefixo do kit. Também usa `skipHtml` (RN-07) e o filtro da T2 em `urlTransform`.
    - Se a Dúvida sobre a imagem descartada for aceita como proposta, uma troca de `img` não mostra a imagem sem endereço.
+   - Os plugins de HTML rodam nesta ordem: âncora (`rehypeSlug`), link do título (`rehypeAutolinkHeadings`) e realce (`rehypeHighlight`).
+   - Com o prefixo `uk-code-`, o rehype-highlight 7.0.2 também põe a classe `uk` no elemento do código. Ela vem do prefixo até o primeiro hífen. É esperada e não deve ser usada como seletor. Nenhum teste deve exigir que toda classe que aparece na tela comece com `uk-`: a checagem de prefixo vale para o arquivo de estilos.
    - Não importa nada de `src/components` nem de `src/index.ts`. Assim as duas entradas não compartilham módulo e o build não cria arquivo compartilhado.
 4. **Estilos (T4 e T6).** Arquivo `src/styles/markdown.css`, com seletores a partir de `.uk-markdown` (elementos dentro dele e classes `uk-code-*`). Usa só `var(--...)` dos tokens existentes, então o tema escuro vem dos próprios tokens (`data-theme` e preferência do sistema), sem regra própria. As cores do realce (T6) ficam no mesmo arquivo, em bloco separado, depois da resposta da designer.
 5. **Build (T5).**
@@ -143,7 +145,7 @@ Peças e contratos entre elas:
    - As assinaturas atuais continuam válidas, para que os testes existentes (`buildLibrary`, `buildPackage`, `buildPackageProbe`, `emitDeclarations` e `scripts/test/build.test.ts`) passem sem alteração. Se alguma assinatura não puder continuar igual, o dev para e explica antes de mudar teste.
 6. **Provas do conjunto básico (T5).**
    - O teste do build confere que `index.js` e `index.d.ts` não citam `react-markdown`, `remark`, `rehype`, `uk-markdown` nem `Markdown`, e que `markdown.js` importa as bibliotecas de fora e não contém o código delas (por exemplo, nenhum `micromark` nem `lowlight` dentro dele).
-   - O teste do consumidor, que já instala o pacote em uma pasta limpa sem as bibliotecas de Markdown, prova que a entrada principal carrega e que `./markdown` e `./markdown.css` são encontrados.
+   - O teste do consumidor monta o pacote em uma pasta limpa, sem as bibliotecas de Markdown. Ele prova que a entrada principal carrega e que `./markdown.css` e `./markdown` são encontrados. `./markdown` é conferido só com resolução ESM, sem carregar o arquivo. Que o kit não instala as bibliotecas é provado pela descrição do pacote (T1).
    - O teste do conteúdo do pacote passa a esperar `dist/markdown.js` e `dist/markdown.css`.
 
 ## Plano de execução
@@ -276,10 +278,10 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
     - `markdown.js` importa `react-markdown` de fora e não contém `micromark` nem `lowlight`.
     - Nenhum arquivo `.js` além de `index.js` e `markdown.js` é gerado.
     - `markdown.css` passa na checagem de prefixo.
+  - Provas do CA-01: "não instala" é provado pelo teste da descrição do pacote da T1 (bibliotecas só como dependências opcionais, nunca em `dependencies`). A pasta do consumidor é montada extraindo o pacote, e não com `npm install`, então conferir que ela não tem `react-markdown` não provaria nada e não deve virar teste. "Não carrega" é provado pelo teste existente do consumidor, que importa `dist/index.js` sem as bibliotecas de Markdown presentes e recebe os mesmos 8 componentes. Esse teste continua verde e sem alteração.
   - Testes novos no "pacote visto por um consumidor":
-    - A pasta do consumidor não tem `react-markdown`.
-    - A entrada principal importa e exporta os mesmos 8 componentes.
-    - `./markdown` e `./markdown.css` são encontrados pelos caminhos públicos.
+    - `./markdown.css` é encontrado pelo caminho público, com o mesmo `createRequire(...).resolve` de hoje.
+    - `./markdown` é encontrado pelo caminho público só com resolução ESM, sem carregar o arquivo. Por exemplo, `node --input-type=module -e` com `import.meta.resolve("<pacote>/markdown")` e `cwd` na pasta do consumidor, conferindo que o resultado termina em `dist/markdown.js`. O `createRequire` não serve, porque a entrada declara só `types` e `import`. Carregar o arquivo ali falharia de propósito, porque as bibliotecas não estão instaladas.
   - O teste de lista exata do pacote passa a esperar `dist/markdown.js` e `dist/markdown.css`. Os tipos já entram pela leitura da pasta.
   - Os testes existentes de build passam sem alteração. Se alguma assinatura precisar mudar, o dev para e explica antes.
   - O build funciona com Vite 8. Se a opção de externos não for respeitada, o dev para e relata.
