@@ -1,5 +1,6 @@
 import type ComponentSample from "./ComponentSample.ts"
 import ButtonLink from "../components/ButtonLink.tsx"
+import CopyButton from "../components/CopyButton.tsx"
 import SkipLink from "../components/SkipLink.tsx"
 import VisuallyHidden from "../components/VisuallyHidden.tsx"
 
@@ -42,6 +43,27 @@ const componentSamples: ComponentSample[] = [
                     Externo discreto
                 </ButtonLink>
             </p>
+        )
+    },
+    {
+        name: "copy-button-success",
+        title: "CopyButton, cópia que dá certo",
+        legend: "Clique para copiar o texto. O botão mostra o sucesso por 2,2 segundos, anuncia o resultado e volta ao texto inicial.",
+        render: () => (
+            <CopyButton text="Texto copiado pelo catálogo" successLabel="Copiado" failureLabel="Não foi possível copiar">
+                Copiar texto
+            </CopyButton>
+        )
+    },
+    {
+        name: "copy-button-failure",
+        title: "CopyButton, cópia que falha",
+        legend: "Aqui o catálogo recusa a cópia de propósito. Clique para ver a falha por 2,2 segundos antes de voltar ao texto inicial.",
+        forceClipboardFailure: true,
+        render: () => (
+            <CopyButton text="Texto que não será copiado" successLabel="Copiado" failureLabel="Não foi possível copiar">
+                Copiar texto
+            </CopyButton>
         )
     }
 ]

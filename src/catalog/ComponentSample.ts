@@ -5,6 +5,7 @@ interface ComponentSample {
     title: string
     legend: string
     render: () => ReactElement
+    forceClipboardFailure?: boolean
 }
 
 export type { ComponentSample as default }

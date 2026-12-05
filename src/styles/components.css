@@ -473,3 +473,8 @@ textarea.uk-text-field__control {
 .uk-button-link:hover {
     text-decoration: none;
 }
+
+.uk-button.uk-copy-button--success,
+.uk-button.uk-copy-button--success:hover:not(:disabled):not([aria-disabled="true"]) {
+    color: var(--success-ink);
+}
