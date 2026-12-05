@@ -1,0 +1,177 @@
+.uk-markdown {
+    max-width: 100%;
+    color: var(--text-body);
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-body);
+    line-height: var(--line-height-body);
+    overflow-wrap: anywhere;
+}
+
+.uk-markdown > * + * {
+    margin-top: var(--space-4);
+}
+
+.uk-markdown h1,
+.uk-markdown h2,
+.uk-markdown h3,
+.uk-markdown h4,
+.uk-markdown h5,
+.uk-markdown h6 {
+    color: var(--text-strong);
+    font-family: var(--font-heading);
+}
+
+.uk-markdown > h1,
+.uk-markdown > h2,
+.uk-markdown > h3,
+.uk-markdown > h4,
+.uk-markdown > h5,
+.uk-markdown > h6 {
+    margin-top: var(--space-8);
+}
+
+.uk-markdown > h1 + *,
+.uk-markdown > h2 + *,
+.uk-markdown > h3 + *,
+.uk-markdown > h4 + *,
+.uk-markdown > h5 + *,
+.uk-markdown > h6 + * {
+    margin-top: var(--space-3);
+}
+
+.uk-markdown > :first-child {
+    margin-top: 0;
+}
+
+.uk-markdown h1 {
+    font-size: var(--font-size-h1);
+    font-weight: var(--font-weight-h1);
+    line-height: var(--line-height-h1);
+    letter-spacing: var(--letter-spacing-h1);
+}
+
+.uk-markdown h2 {
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-h2);
+    line-height: var(--line-height-h2);
+    letter-spacing: var(--letter-spacing-h2);
+}
+
+.uk-markdown h3 {
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-h3);
+    line-height: var(--line-height-h3);
+    letter-spacing: var(--letter-spacing-h3);
+}
+
+.uk-markdown h4,
+.uk-markdown h5,
+.uk-markdown h6 {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-h4);
+    line-height: var(--line-height-h4);
+}
+
+.uk-markdown a {
+    color: var(--text-link);
+    text-decoration: underline;
+}
+
+.uk-markdown a:focus-visible {
+    outline: var(--border-width-active) solid var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}
+
+.uk-markdown h1 a,
+.uk-markdown h2 a,
+.uk-markdown h3 a,
+.uk-markdown h4 a,
+.uk-markdown h5 a,
+.uk-markdown h6 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.uk-markdown ul,
+.uk-markdown ol {
+    padding-left: var(--space-6);
+}
+
+.uk-markdown li + li {
+    margin-top: var(--space-1);
+}
+
+.uk-markdown blockquote {
+    padding-left: var(--space-4);
+    border-left: var(--border-width-active) solid var(--border-strong);
+    color: var(--text-weak);
+}
+
+.uk-markdown hr {
+    border: 0;
+    border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.uk-markdown img {
+    max-width: 100%;
+    height: auto;
+}
+
+.uk-markdown code {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-body-sm);
+}
+
+.uk-markdown :not(pre) > code {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius);
+    background-color: var(--code-bg);
+    color: var(--code-text);
+}
+
+.uk-markdown pre {
+    max-width: 100%;
+    padding: var(--space-4);
+    overflow-x: auto;
+    border: var(--border-width) solid var(--border-subtle);
+    border-radius: var(--radius);
+    background-color: var(--code-bg);
+    color: var(--code-text);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-body-sm);
+    line-height: var(--line-height-body-sm);
+    overflow-wrap: normal;
+}
+
+.uk-markdown pre code {
+    font-size: inherit;
+}
+
+.uk-markdown table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    overflow-wrap: normal;
+}
+
+.uk-markdown th,
+.uk-markdown td {
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--border-subtle);
+}
+
+.uk-markdown th {
+    background-color: var(--bg-raised);
+    color: var(--text-strong);
+    font-weight: var(--font-weight-label);
+}
+
+@media (forced-colors: active) {
+    .uk-markdown pre,
+    .uk-markdown th,
+    .uk-markdown td {
+        border-color: CanvasText;
+    }
+}
