@@ -1,6 +1,6 @@
 # Módulo opcional de Markdown
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/17-modulo-opcional-de-markdown
@@ -29,7 +29,11 @@ Criar um módulo de Markdown que quem usa o kit importa por uma entrada separada
 - RN-10: Blocos de código com a linguagem informada aparecem com realce de cores. O módulo conhece o conjunto comum de linguagens do highlight.js (37 linguagens). Bloco sem linguagem, ou com linguagem fora desse conjunto, aparece como texto simples dentro do bloco de código, sem erro. (issue #17; conjunto comum: product-owner e usuário; sem linguagem e linguagem desconhecida: consequência da regra, a confirmar na revisão)
 - RN-11: Os estilos do módulo (documento, bloco de código, tabela e cores do realce) ficam em um arquivo de estilos separado, que só quem usa o módulo importa. (usuário)
 - RN-12: Os estilos funcionam no tema claro e no escuro usando só os tokens que o kit já tem, sem cores escritas à mão. (issue #17 e usuário)
-- RN-13: As cores do realce de código são definidas pela designer (Helena). A especificação não define cores. (usuário)
+- RN-13: As cores do realce de código são as da designer, todas de tokens `code-*` que já existem, com contraste mínimo de 4,5:1 sobre o fundo do código (`code-bg`). Texto, pontuação, operadores e variáveis usam `code-text`. Comentário usa `code-comment`, em itálico. Palavra-chave e literal usam `code-keyword`, em negrito. Texto entre aspas usa `code-string`. Número e símbolo usam `code-number`. Função e título usam `code-function`. Tipo, classe e atributo usam `code-type`. O bloco de código tem fundo `code-bg` e borda `border-subtle`. O tema escuro vem dos tokens, sem regra própria do módulo. (designer, Helena; cores escolhidas por ela por decisão do usuário)
+- RN-17: A âncora é o próprio título como link, sem ícone. Ela tem a cor `text-strong` e sublinhado só ao passar o mouse e no foco. O foco usa o anel de foco do kit (`focus-ring`) com 2 px de distância. (designer, Helena)
+- RN-18: No celular, a tabela fica dentro de um contêiner que rola de lado, e o código rola de lado sem quebrar linha. A página nunca rola de lado. Os blocos que rolam podem receber foco pelo teclado. Eles só têm nome para o leitor de tela quando quem usa o módulo informa um rótulo (um para tabelas e outro para blocos de código): sem rótulo informado, não há nome nem texto padrão. No celular, o código usa o tamanho de texto `caption`. (designer, Helena)
+- RN-19: A tabela tem cabeçalho com fundo `bg-raised` e peso 600, linhas separadas por `border-subtle`, espaço interno `space-2` na vertical e `space-3` na horizontal, texto `body-sm` e largura mínima por coluna. (designer, Helena)
+- RN-20: Em alto contraste, a tabela e o bloco de código ganham borda de 1 px na cor de texto do sistema (`CanvasText`). Só tokens existentes. (designer, Helena)
 - RN-14: As dependências novas passam pelo roteiro "Dependência nova" do padrão de segurança, e o resultado fica registrado nesta especificação e na descrição do pull request. (issue #17)
 - RN-15: O módulo fica documentado na wiki. (issue #17)
 - RN-16: Nada no conjunto básico muda além do necessário para garantir que ele não leva o módulo: os componentes, os estilos e o que a entrada principal exporta continuam iguais. (usuário)
@@ -67,17 +71,21 @@ Tabelas, títulos e código:
 - CA-19: QUANDO um bloco de código informa uma linguagem conhecida ENTÃO as partes do código DEVEM aparecer marcadas para o realce de cores. (RN-10)
 - CA-20: QUANDO um bloco de código não informa linguagem, ou informa uma que o módulo não conhece ENTÃO o código DEVE aparecer como texto simples dentro do bloco, sem erro e sem quebrar o resto do texto. (RN-10)
 - CA-21: QUANDO o texto está vazio ENTÃO o módulo DEVE mostrar o documento vazio, sem erro. (RN-01)
-- CA-21a: QUANDO se confere o que o componente aceita ENTÃO ele DEVE receber só o texto, sem opção de plugins nem de componentes próprios. (RN-07a)
+- CA-21a: QUANDO se confere o que o componente aceita ENTÃO ele DEVE receber o texto e, opcionalmente, os rótulos de tabela e de bloco de código, sem opção de plugins nem de componentes próprios. (RN-07a, RN-18)
 
 Estilos:
 
 - CA-22: QUANDO o arquivo de estilos do módulo é conferido ENTÃO ele DEVE usar só tokens do kit para cores, espaços, bordas e tipografia, sem cores escritas à mão, e só classes com o prefixo do kit. (RN-11, RN-12)
 - CA-23: QUANDO a página está no tema escuro (escolhido ou vindo do sistema) ENTÃO documento, tabela e bloco de código DEVEM usar as cores do tema escuro, sem nenhuma regra própria do módulo para isso. (RN-12)
 - CA-24: QUANDO o arquivo de estilos do kit (componentes) é importado sem o do módulo ENTÃO nada do módulo DEVE vir junto, e o arquivo de estilos dos componentes DEVE ser idêntico ao de antes. (RN-11, RN-16)
-- CA-25: QUANDO as cores do realce são entregues ENTÃO elas DEVEM ser as definidas pela designer, usando tokens, para os dois temas. (RN-12, RN-13)
-- CA-26 (celular): QUANDO uma tabela larga ou uma linha longa de código aparece em tela de celular ENTÃO a página NÃO DEVE ganhar rolagem lateral, e a tabela ou o código DEVEM rolar de lado dentro do próprio bloco (como decidido para o catálogo na issue #29). (RN-11; product-owner e usuário)
+- CA-25: QUANDO um bloco de código tem realce ENTÃO cada parte do código DEVE usar o token indicado em RN-13 (com itálico no comentário e negrito na palavra-chave), e o bloco DEVE ter fundo `code-bg` e borda `border-subtle`, nos dois temas, sem regra própria para o tema escuro. (RN-12, RN-13)
+- CA-25a: QUANDO a pessoa passa o mouse ou leva o foco pelo teclado até o título ENTÃO o título DEVE aparecer sublinhado, com a cor `text-strong`. No foco, ele DEVE mostrar o anel de foco do kit a 2 px de distância. Sem mouse e sem foco, o título DEVE aparecer sem sublinhado e sem ícone. (RN-17)
+- CA-25b: QUANDO a pessoa navega pelo teclado ENTÃO o contêiner de cada tabela e cada bloco de código DEVEM receber foco, para que se possa rolá-los de lado pelo teclado. (RN-18)
+- CA-25c: QUANDO quem usa o módulo informa o rótulo de tabela ou de código ENTÃO o contêiner da tabela ou o bloco de código DEVE ser anunciado como uma região com esse nome. QUANDO o rótulo não é informado ENTÃO não DEVE haver nome nem papel de região, nem texto padrão. (RN-18)
+- CA-25d: QUANDO a tabela aparece ENTÃO o cabeçalho DEVE ter fundo `bg-raised` e peso 600, as linhas DEVEM ser separadas por `border-subtle`, e as células DEVEM usar o espaço e o texto da RN-19. (RN-19)
+- CA-26 (celular): QUANDO uma tabela larga ou uma linha longa de código aparece em tela de celular ENTÃO a página NÃO DEVE ganhar rolagem lateral, e a tabela ou o código DEVEM rolar de lado dentro do próprio bloco (como decidido para o catálogo na issue #29). O código não quebra linha e, no celular, usa o tamanho `caption`. (RN-11, RN-18; product-owner, usuário e designer)
 - CA-27 (computador): QUANDO o documento aparece em tela de computador ENTÃO tabela e código DEVEM caber na largura do documento sem rolagem quando o conteúdo couber, e os componentes do conjunto básico DEVEM continuar exatamente como antes. (RN-11, RN-16)
-- CA-28: QUANDO o sistema pede alto contraste ENTÃO bordas de tabela e de bloco de código DEVEM continuar visíveis, como já acontece nos componentes do kit. (RN-12)
+- CA-28: QUANDO o sistema pede alto contraste ENTÃO a tabela e o bloco de código DEVEM ganhar borda de 1 px na cor de texto do sistema, como já acontece nos componentes do kit. (RN-12, RN-20)
 
 Dependências e documentação:
 
@@ -98,7 +106,6 @@ Dependências e documentação:
 - Recursos próprios do Markdown do portfólio que a issue não pede: rebaixar o nível dos títulos, numerar tabelas e blocos de código, caixa de tarefa personalizada, código em linha e partes do código com componentes próprios, e bloquear imagens. Ficam no portfólio até alguém pedir. (product-owner e usuário)
 - Trocar o Markdown do portfólio pelo módulo: é trabalho do portfólio.
 - Publicar o pacote no npm.
-- Escolher as cores do realce: são da designer (RN-13).
 
 ## Registro do roteiro "Dependência nova"
 
@@ -140,13 +147,20 @@ Peças e contratos entre elas:
 3. **Componente (T3).** `Markdown`, exportado só por `src/markdown.ts`, em `src/markdown/Markdown.tsx`.
    - Recebe o texto em `content`, o mesmo nome do portfólio para facilitar a troca. Não aceita plugins nem componentes de fora (RN-07a).
    - Mostra um elemento raiz com a classe `uk-markdown`.
-   - Usa `remarkGfm`, `rehypeSlug`, `rehypeAutolinkHeadings` com `behavior: "wrap"` (proposta, ver Dúvidas: não cria ícone nem classe sem prefixo) e `rehypeHighlight` com `prefix: "uk-code-"`, para as classes do realce terem o prefixo do kit. Também usa `skipHtml` (RN-07: o HTML some) e o filtro da T2 em `urlTransform`.
+   - Usa `remarkGfm`, `rehypeSlug`, `rehypeAutolinkHeadings` com `behavior: "wrap"` (RN-17: não cria ícone nem classe sem prefixo) e `rehypeHighlight` com `prefix: "uk-code-"`, para as classes do realce terem o prefixo do kit. Também usa `skipHtml` (RN-07: o HTML some) e o filtro da T2 em `urlTransform`.
+   - Cada tabela fica dentro de um contêiner `div.uk-markdown__table` com `tabindex="0"`, e a rolagem lateral passa da `table` para esse contêiner. O `pre` também recebe `tabindex="0"` (T6a).
+   - Propriedades opcionais `tableLabel` e `codeLabel` (texto). Quando vêm, viram `aria-label` com `role="region"` no contêiner da tabela e no `pre`. Sem elas, não há `aria-label`, `role` nem texto padrão (T6a).
    - Uma troca de `img` não mostra nada quando a imagem ficou sem endereço (RN-06b). O link sem endereço sai sem `href`, como texto comum.
    - `rehypeHighlight` usa o conjunto comum de linguagens, que já é o padrão dele.
    - Os plugins de HTML rodam nesta ordem: âncora (`rehypeSlug`), link do título (`rehypeAutolinkHeadings`) e realce (`rehypeHighlight`).
    - Com o prefixo `uk-code-`, o rehype-highlight 7.0.2 também põe a classe `uk` no elemento do código. Ela vem do prefixo até o primeiro hífen. É esperada e não deve ser usada como seletor. Nenhum teste deve exigir que toda classe que aparece na tela comece com `uk-`: a checagem de prefixo vale para o arquivo de estilos.
    - Não importa nada de `src/components` nem de `src/index.ts`. Assim as duas entradas não compartilham módulo e o build não cria arquivo compartilhado.
-4. **Estilos (T4 e T6).** Arquivo `src/styles/markdown.css`, com seletores a partir de `.uk-markdown` (elementos dentro dele e classes `uk-code-*`). Usa só `var(--...)` dos tokens existentes, então o tema escuro vem dos próprios tokens (`data-theme` e preferência do sistema), sem regra própria. As cores do realce (T6) ficam no mesmo arquivo, em bloco separado, depois da resposta da designer.
+4. **Estilos (T4 e T6).** Arquivo `src/styles/markdown.css`, com seletores a partir de `.uk-markdown` (elementos dentro dele e classes `uk-code-*`). Usa só `var(--...)` dos tokens existentes, então o tema escuro vem dos próprios tokens (`data-theme` e preferência do sistema), sem regra própria. As regras da designer (T6) ficam no mesmo arquivo:
+   - **Realce:** classes `uk-code-*` com os tokens `code-*` da RN-13.
+   - **Âncora:** link do título com `text-strong`, sublinhado só em `:hover` e `:focus-visible`, `outline` com `focus-ring` e `outline-offset: 2px`.
+   - **Tabela:** contêiner `.uk-markdown__table` com `overflow-x: auto`. Cabeçalho `bg-raised` e peso 600, linhas `border-subtle`, `padding` de `space-2` por `space-3`, texto `body-sm` e `min-width` nas colunas.
+   - **Código:** `pre` com fundo `code-bg`, borda `border-subtle`, `overflow-x: auto` e `white-space: pre`. No celular, `font-size-caption`.
+   - **Alto contraste:** `border: 1px solid CanvasText` no contêiner da tabela e no `pre`.
 5. **Build (T5).**
    - `scripts/build.ts` passa a gerar as duas entradas, cada uma em um build do Vite separado (`emptyOutDir: false` já permite isso). O build separado garante que nenhum arquivo compartilhado apareça, coisa que a lista exata do pacote recusaria.
    - O build do módulo marca como externas as cinco bibliotecas e os subcaminhos delas (por exemplo, por expressão), além de React.
@@ -171,10 +185,10 @@ Antes de começar: rode `npm ci` na worktree, porque ela não tem as dependênci
 - Gate de fase: `npx tsc`, `npm test` e `npm run build`.
 - Fase 3 (sequencial): T3 → T5
 - Gate de fase: `npx tsc`, `npm test` e `npm run build`. O reviewer pode começar aqui pelo que já está pronto.
-- Fase 4 (sequencial, depende da resposta da designer sobre as cores e o formato da âncora): T6 → T7 → T8
+- Fase 4 (sequencial, com a orientação da designer já recebida): T6a → T6 → T7 → T8
 - Gate de fase: T8.
 
-Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na parte das cores, esperam.
+A orientação da designer chegou depois da T3 e mudou o componente (contêiner da tabela, foco e rótulos). Por isso foi criada a T6a, que mexe na T3 já feita.
 
 ## Tarefas
 
@@ -196,7 +210,7 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
 - **Teste:** integração (`node:test`). Deve falhar primeiro: "exporta a entrada do módulo de Markdown" (hoje não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit 479f5a6; resultado do gate e contagem de testes não vieram no relato)
 
 ### T2 [P] Filtro de endereços permitidos
 
@@ -220,7 +234,7 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
 - **Teste:** unitário. Deve falhar primeiro: "descarta link com javascript:" (a função ainda não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit caf6b9d; resultado do gate e contagem de testes não vieram no relato)
 
 ### T3 Componente Markdown com tabelas, âncoras, realce e filtro
 
@@ -248,7 +262,7 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
 - **Teste:** unitário de componente (Vitest + Testing Library). Deve falhar primeiro: "dá uma âncora a cada título" (o componente ainda não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit 7c23f90; resultado do gate e contagem de testes não vieram no relato)
 
 ### T4 [P] Estilos de documento, tabela e bloco de código
 
@@ -271,7 +285,7 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
 - **Teste:** unitário de estilo. Deve falhar primeiro: "só usa classes com o prefixo uk- no estilo do Markdown" (o arquivo ainda não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit f8a53fe; resultado do gate e contagem de testes não vieram no relato)
 
 ### T5 Build da entrada separada e provas do conjunto básico
 
@@ -300,25 +314,51 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
 - **Teste:** integração. Deve falhar primeiro: "gera a entrada do módulo de Markdown" (hoje o build só gera `index.js`).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
+- **Status:** feita (commit 8f7ba0f; resultado do gate e contagem de testes não vieram no relato)
+
+### T6a Contêiner da tabela, foco e rótulos no componente
+
+- **O quê:** envolver cada tabela em um contêiner focável, dar foco ao bloco de código e aceitar os rótulos opcionais `tableLabel` e `codeLabel`.
+- **Onde:** `src/markdown/Markdown.tsx` e `src/markdown/test/Markdown.test.tsx`.
+- **Dev:** Marcos
+- **Depende de:** T5
+- **Reaproveita:** a troca de componentes do react-markdown já usada para `img` na T3 e os testes da T3.
+- **Atende:** RN-07a, RN-18; CA-21a, CA-25b, CA-25c, CA-26 (parte do componente)
+- **Pronto quando:**
+  - Cada `table` sai dentro de um `div` com a classe `uk-markdown__table` e `tabindex="0"`.
+  - Cada `pre` sai com `tabindex="0"`.
+  - Com `tableLabel`, o contêiner da tabela tem `role="region"` e `aria-label` com o texto informado. Com `codeLabel`, o `pre` tem o mesmo. Sem as propriedades, nenhum dos dois tem `role` nem `aria-label`.
+  - As propriedades são opcionais e só de texto. Continua sem opção de plugins nem de componentes (RN-07a).
+  - Os testes existentes da T3 passam sem alteração. Se algum quebrar por causa do contêiner novo, o dev para e explica antes de mudar o teste.
+  - Os testes de build da T5 continuam passando. O nome `uk-markdown__table` não pode aparecer na entrada principal.
+  - Gate verde.
+- **Teste:** unitário de componente (Vitest + Testing Library). Deve falhar primeiro: "põe cada tabela em um contêiner focável" (hoje a tabela sai solta).
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
 - **Status:** pendente
 
-### T6 Cores do realce de código
+### T6 Estilos de realce, âncora, tabela e alto contraste
 
-- **O quê:** acrescentar ao estilo do módulo as cores do realce definidas pela designer, para os dois temas, usando tokens.
+- **O quê:** aplicar ao estilo do módulo a orientação da designer: cores do realce, âncora, tabela e código com rolagem, celular e alto contraste.
 - **Onde:** `src/styles/markdown.css` e `src/styles/test/markdownStyles.test.ts`.
 - **Dev:** Marcos
-- **Depende de:** T5 e a resposta da designer (Helena) sobre as cores, recebida pela orchestrator
-- **Reaproveita:** as checagens da T4 e as classes `uk-code-*` da T3.
-- **Atende:** RN-12, RN-13; CA-22, CA-23, CA-25
+- **Depende de:** T6a
+- **Reaproveita:** as checagens da T4 (prefixo, sem cor escrita à mão, tokens que existem), `findRules`, `extractMediaBlocks`, o modelo de `forcedColors.test.ts`, as classes `uk-code-*` da T3 e o contêiner `uk-markdown__table` da T6a.
+- **Atende:** RN-12, RN-13, RN-17, RN-18, RN-19, RN-20; CA-22, CA-23, CA-25, CA-25a, CA-25d, CA-26, CA-27, CA-28
 - **Pronto quando:**
-  - Cada classe de realce que a designer listar tem a cor indicada, via `var(--...)`.
-  - Se a designer pedir token novo, o dev para e avisa, porque token novo é mudança no conjunto básico e precisa de decisão.
-  - Os testes da T4 continuam passando, mais um teste que confere as classes listadas pela designer.
+  - Realce: cada classe `uk-code-*` usa o token da RN-13, com `font-style: italic` no comentário e `font-weight` em negrito na palavra-chave e no literal. Os nomes das classes vêm do prefixo `uk-code-` mais o nome da classe do highlight.js (por exemplo, `uk-code-keyword`, `uk-code-string`, `uk-code-title`).
+  - Bloco de código: fundo `code-bg`, borda `border-subtle`, `overflow-x: auto` e `white-space: pre`. No bloco de celular, `font-size-caption`.
+  - Âncora: link do título com cor `text-strong`, sem sublinhado em repouso, com sublinhado em `:hover` e `:focus-visible`, e `outline` com `focus-ring` e `outline-offset: 2px`.
+  - Tabela: a rolagem lateral sai da `table` e passa para `.uk-markdown__table`. Cabeçalho com `bg-raised` e peso 600, linhas com `border-subtle`, `padding` de `space-2` por `space-3`, `font-size-body-sm` e `min-width` nas colunas.
+  - Alto contraste: `border: 1px solid CanvasText` em `.uk-markdown__table` e no `pre`.
+  - Nenhum token novo. Se faltar token, o dev para e avisa. O contraste de 4,5:1 sobre `code-bg` é garantia dos tokens: se o projeto tiver checagem de contraste (`tokenContrast.ts`), ela cobre os pares `code-*` sobre `code-bg` nos dois temas.
+  - `components.css` e `base.css` continuam sem mudança.
+  - Os testes da T4 continuam passando, ajustados só onde a orientação da designer muda a regra: a rolagem que sai da `table` para o contêiner. O ajuste vai explicado no commit.
   - Gate verde.
-- **Teste:** unitário de estilo. Deve falhar primeiro: "a palavra-chave do código usa a cor indicada pela designer".
+- **Teste:** unitário de estilo. Deve falhar primeiro: "a palavra-chave do código usa code-keyword em negrito".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
-- **Modelo:** economico
-- **Status:** pendente (bloqueada pela resposta da designer)
+- **Modelo:** padrao
+- **Status:** pendente
 
 ### T7 Wiki do módulo
 
@@ -332,6 +372,7 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
   - A página diz como instalar as cinco bibliotecas opcionais e importar o módulo e `markdown.css`.
   - Ela mostra a lista de endereços aceitos em links e em imagens, o que acontece com os descartados e que HTML no texto não é mostrado como HTML.
   - Ela explica como funcionam tabelas, âncoras dos títulos e realce (inclusive linguagem desconhecida), além de tema claro e escuro e rolagem em celular.
+  - Ela explica as propriedades opcionais `tableLabel` e `codeLabel`: dão nome de região à tabela e ao bloco de código para o leitor de tela e, quando faltam, não há nome nem texto padrão. Também explica que os blocos que rolam podem receber foco pelo teclado.
   - Ela avisa que o conjunto básico não leva o módulo.
   - Antes de editar, `git pull --rebase` no clone. Commit local só dos três arquivos, por caminho exato (`git commit -m "Docs :bulb: [#17] ..." -- Modulo-Markdown.md _Sidebar.md Componentes-que-faltam.md`), sem push.
   - `git show --stat HEAD` no clone mostra só esses arquivos.
@@ -345,7 +386,7 @@ Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na part
 - **O quê:** rodar as checagens completas depois de todas as tarefas, antes do reviewer final, e preparar o registro das dependências para o pull request.
 - **Onde:** worktree da tarefa.
 - **Dev:** Marcos
-- **Depende de:** T1 a T7
+- **Depende de:** T1 a T7, inclusive T6a
 - **Reaproveita:** os comandos do `package.json` e a seção "Registro do roteiro" desta especificação.
 - **Atende:** critérios de sucesso; RN-14 (registro no pull request); CA-29
 - **Pronto quando:**
@@ -369,7 +410,11 @@ Respondidas (product-owner e usuário):
 - Recursos próprios do portfólio ficam fora (Fora do escopo).
 - Celular: tabela e código rolam de lado dentro do bloco, nunca a página (CA-26).
 
-Designer (Helena), via orchestrator:
+Respondidas (designer, Helena):
 
-- Quais cores o realce de código usa no tema claro e no escuro, e para quais partes do código (palavra-chave, texto, número, comentário, função etc.), usando tokens existentes? Bloqueia a T6.
-- A âncora do título deve ser o próprio título como link (proposta, sem ícone) ou um ícone ao lado do título? Se for ícone, ele precisa usar um ícone do kit e classes com o prefixo `uk-`.
+- Cores do realce: tokens `code-*` existentes, com contraste mínimo de 4,5:1 sobre `code-bg` (RN-13).
+- Formato da âncora: o próprio título como link, sem ícone (RN-17).
+
+Usuário:
+
+- Nenhuma.
