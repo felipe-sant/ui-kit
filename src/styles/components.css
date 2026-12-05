@@ -442,3 +442,7 @@ textarea.uk-text-field__control {
 .uk-text-field__error {
     color: var(--danger-ink);
 }
+
+.uk-scroll-locked {
+    overflow: hidden;
+}

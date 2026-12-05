@@ -1,5 +1,8 @@
 import type { ComponentProps } from "react"
 import { assert, describe, it, expect, expectTypeOf, vi } from "vitest"
+import { act } from "react"
+import { hydrateRoot } from "react-dom/client"
+import { renderToString } from "react-dom/server"
 import { fireEvent, render, screen } from "@testing-library/react"
 import Modal from "../Modal.tsx"
 import runAxe from "../../testing/runAxe.ts"
@@ -434,5 +437,85 @@ describe("Modal: foco, Esc e resto da página", () => {
 
         expect(document.activeElement).toBe(field)
         expect(field.closest(".uk-modal")?.hasAttribute("inert")).toBe(false)
+    })
+})
+
+describe("Modal: trava de rolagem e abertura depois do carregamento", () => {
+    const lockClass = "uk-scroll-locked"
+
+    it("aberto, o corpo da página recebe a classe de trava; fechado, a classe sai", () => {
+        const { tree, rerender } = renderWithOpener()
+
+        expect(document.body.classList.contains(lockClass)).toBe(true)
+
+        rerender(tree(false))
+
+        expect(document.body.classList.contains(lockClass)).toBe(false)
+    })
+
+    it("fechado desde o início, não trava a rolagem", () => {
+        renderWithOpener(false)
+
+        expect(document.body.classList.contains(lockClass)).toBe(false)
+    })
+
+    it("se a página já estava travada antes de abrir, continua travada ao fechar", () => {
+        document.body.classList.add(lockClass)
+        const { tree, rerender } = renderWithOpener()
+
+        rerender(tree(false))
+
+        expect(document.body.classList.contains(lockClass)).toBe(true)
+        document.body.classList.remove(lockClass)
+    })
+
+    it("com dois diálogos abertos, fechar o de cima mantém a trava e fechar o último a tira", () => {
+        const noop = () => {}
+        const tree = (upperOpen: boolean, lowerOpen: boolean) => (
+            <>
+                <Modal open={lowerOpen} onClose={noop} title="Baixo" closeLabel="Fechar baixo">
+                    <p>Baixo</p>
+                </Modal>
+                <Modal open={upperOpen} onClose={noop} title="Cima" closeLabel="Fechar cima">
+                    <p>Cima</p>
+                </Modal>
+            </>
+        )
+        const { rerender } = render(tree(true, true))
+
+        rerender(tree(false, true))
+        expect(document.body.classList.contains(lockClass)).toBe(true)
+
+        rerender(tree(false, false))
+        expect(document.body.classList.contains(lockClass)).toBe(false)
+    })
+
+    it("ao sair da tela sem fechar, a trava de rolagem sai", () => {
+        const { unmount } = renderWithOpener()
+
+        unmount()
+
+        expect(document.body.classList.contains(lockClass)).toBe(false)
+    })
+
+    it("marcado como aberto desde o servidor, aparece aberto depois que a página carrega, com foco e trava", async () => {
+        const element = (
+            <Modal open onClose={() => {}} title="Título" closeLabel="Fechar">
+                <p>Conteúdo</p>
+            </Modal>
+        )
+        const container = document.createElement("div")
+        document.body.appendChild(container)
+        container.innerHTML = renderToString(element)
+        expect(container.querySelector("[role=dialog]")).toBeNull()
+
+        await act(async () => {
+            hydrateRoot(container, element)
+        })
+
+        const dialog = screen.getByRole("dialog", { name: "Título" })
+        expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Título" }))
+        expect(dialog).toBeTruthy()
+        expect(document.body.classList.contains(lockClass)).toBe(true)
     })
 })

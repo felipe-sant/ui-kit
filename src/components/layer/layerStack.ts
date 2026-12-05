@@ -12,7 +12,10 @@ const FOCUSABLE_SELECTOR = [
     '[tabindex]:not([tabindex="-1"])'
 ].join(", ")
 
+const SCROLL_LOCK_CLASS = "uk-scroll-locked"
+
 const stack: Layer[] = []
+let pageWasLockedBeforeLayers = false
 const inertBeforeLayers = new Map<Element, boolean>()
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
@@ -102,6 +105,8 @@ function restoreFocus(opener: Element | null): void {
 function registerLayer(layer: Layer, opener: Element | null, initialFocus: HTMLElement | null): () => void {
     if (stack.length === 0) {
         document.addEventListener("keydown", handleKeyDown)
+        pageWasLockedBeforeLayers = document.body.classList.contains(SCROLL_LOCK_CLASS)
+        document.body.classList.add(SCROLL_LOCK_CLASS)
     }
     stack.push(layer)
     applyInert()
@@ -113,6 +118,9 @@ function registerLayer(layer: Layer, opener: Element | null, initialFocus: HTMLE
         applyInert()
         if (stack.length === 0) {
             document.removeEventListener("keydown", handleKeyDown)
+            if (!pageWasLockedBeforeLayers) {
+                document.body.classList.remove(SCROLL_LOCK_CLASS)
+            }
         }
         restoreFocus(opener)
     }
