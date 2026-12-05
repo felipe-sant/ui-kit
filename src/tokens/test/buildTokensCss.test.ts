@@ -297,18 +297,20 @@ const findColorToken = (name: string) => {
 }
 
 const luminanceOf = (hex: string): number => {
-    const channels = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255)
-    const [red, green, blue] = channels.map((channel) =>
-        channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-    ) as [number, number, number]
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    const linearChannelAt = (start: number): number => {
+        const channel = parseInt(hex.slice(start, start + 2), 16) / 255
+        return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * linearChannelAt(1) + 0.7152 * linearChannelAt(3) + 0.0722 * linearChannelAt(5)
 }
 
 const contrastBetween = (first: string, second: string): number => {
-    const [lighter, darker] = [luminanceOf(first), luminanceOf(second)].sort((a, b) => b - a) as [number, number]
+    const lighter = Math.max(luminanceOf(first), luminanceOf(second))
+    const darker = Math.min(luminanceOf(first), luminanceOf(second))
     return (lighter + 0.05) / (darker + 0.05)
 }
 
+const themes: ("light" | "dark")[] = ["light", "dark"]
 const MINIMUM_TEXT_CONTRAST = 4.5
 const MINIMUM_CONTROL_CONTRAST = 3
 
@@ -382,7 +384,8 @@ describe("tokens do Skeleton e do hover do botão principal", () => {
             const css = buildTokensCss(designSystemTokens)
             const [lightBlock, ...darkBlocks] = css.split(/\n(?=:root\[data-theme="dark"\]|@media \(prefers-color-scheme)/)
 
-            assert.ok(lightBlock!.includes(`--${name}: ${value.light};`))
+            assert.ok(lightBlock, "falta o bloco do tema claro")
+            assert.ok(lightBlock.includes(`--${name}: ${value.light};`))
             assert.equal(darkBlocks.length, 2)
             for (const block of darkBlocks) {
                 assert.ok(block.includes(`--${name}: ${value.dark};`), block)
@@ -393,7 +396,7 @@ describe("tokens do Skeleton e do hover do botão principal", () => {
     it("o texto sobre o hover do botão principal passa 4,5:1 nos dois temas", () => {
         const ink = findColorToken("brand-ink").value
 
-        for (const theme of ["light", "dark"] as const) {
+        for (const theme of themes) {
             for (const name of ["brand-hover-start", "brand-hover-end"]) {
                 assert.ok(contrastBetween(ink[theme], findColorToken(name).value[theme]) >= MINIMUM_TEXT_CONTRAST, `${name} ${theme}`)
             }

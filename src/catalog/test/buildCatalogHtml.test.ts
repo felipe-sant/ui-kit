@@ -160,7 +160,7 @@ describe("buildCatalogHtml", () => {
 
 describe("catálogo com o tokens.json do design system", () => {
     it("mostra uma amostra para cada papel de cor", () => {
-        const html = buildCatalogHtml(designSystemTokens as DesignTokens)
+        const html = buildCatalogHtml(designSystemTokens)
 
         for (const token of designSystemTokens.color.tokens) {
             assert.ok(html.includes(`--${token.name}`), `falta --${token.name}`)
@@ -328,12 +328,11 @@ describe("seção de ícones do catálogo", () => {
 
 describe("acessibilidade da página do catálogo", () => {
     it("não tem violações detectadas pelo axe", async () => {
-        const html = buildCatalogHtml(designSystemTokens as DesignTokens)
+        const html = buildCatalogHtml(designSystemTokens)
         const { window } = new JSDOM(html, { url: "http://localhost/" })
-        const globals = globalThis as Record<string, unknown>
-        const previous = { window: globals["window"], document: globals["document"] }
-        globals["window"] = window
-        globals["document"] = window.document
+        const previous = { window: Reflect.get(globalThis, "window"), document: Reflect.get(globalThis, "document") }
+        Reflect.set(globalThis, "window", window)
+        Reflect.set(globalThis, "document", window.document)
 
         try {
             const results = await axe.run(window.document.documentElement)
@@ -344,9 +343,9 @@ describe("acessibilidade da página do catálogo", () => {
         } finally {
             for (const [name, value] of Object.entries(previous)) {
                 if (value === undefined) {
-                    delete globals[name]
+                    Reflect.deleteProperty(globalThis, name)
                 } else {
-                    globals[name] = value
+                    Reflect.set(globalThis, name, value)
                 }
             }
         }
@@ -359,12 +358,11 @@ describe("acessibilidade da página do catálogo com a seção de ícones", () =
     ]
 
     it("não tem violações detectadas pelo axe", async () => {
-        const html = buildCatalogHtml(designSystemTokens as DesignTokens, iconSamples)
+        const html = buildCatalogHtml(designSystemTokens, iconSamples)
         const { window } = new JSDOM(html, { url: "http://localhost/" })
-        const globals = globalThis as Record<string, unknown>
-        const previous = { window: globals["window"], document: globals["document"] }
-        globals["window"] = window
-        globals["document"] = window.document
+        const previous = { window: Reflect.get(globalThis, "window"), document: Reflect.get(globalThis, "document") }
+        Reflect.set(globalThis, "window", window)
+        Reflect.set(globalThis, "document", window.document)
 
         try {
             const results = await axe.run(window.document.documentElement)
@@ -375,9 +373,9 @@ describe("acessibilidade da página do catálogo com a seção de ícones", () =
         } finally {
             for (const [name, value] of Object.entries(previous)) {
                 if (value === undefined) {
-                    delete globals[name]
+                    Reflect.deleteProperty(globalThis, name)
                 } else {
-                    globals[name] = value
+                    Reflect.set(globalThis, name, value)
                 }
             }
         }

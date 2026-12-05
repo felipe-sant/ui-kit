@@ -19,7 +19,10 @@ const bodyOf = (...selectors: string[]): string => {
 
 describe("arquivo de base", () => {
     it("toda variável usada no arquivo de base existe no arquivo de tokens", () => {
-        const used = [...baseCss.matchAll(/var\(--([a-z0-9-]+)/g)].map((match) => match[1]!)
+        const used = [...baseCss.matchAll(/var\(--([a-z0-9-]+)/g)].map(([, name]) => {
+            assert.ok(name, "a variável usada não tem nome")
+            return name
+        })
         const missing = [...new Set(used)].filter((name) => !tokensCss.includes(`--${name}:`))
 
         assert.ok(used.length > 0)

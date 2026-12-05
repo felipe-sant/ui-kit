@@ -1,10 +1,11 @@
+import type { ComponentProps } from "react"
 import { describe, it, expect } from "vitest"
 import { render, screen } from "@testing-library/react"
 import Skeleton from "../Skeleton.tsx"
 import runAxe from "../../testing/runAxe.ts"
 
-const shapes = ["line", "title", "media", "photo", "card", "fill"] as const
-const widths = ["full", "medium", "short"] as const
+const shapes: NonNullable<ComponentProps<typeof Skeleton>["shape"]>[] = ["line", "title", "media", "photo", "card", "fill"]
+const widths: NonNullable<ComponentProps<typeof Skeleton>["width"]>[] = ["full", "medium", "short"]
 
 describe("Skeleton", () => {
     it("é uma linha de largura total, escondida do leitor de tela e sem região de status", () => {

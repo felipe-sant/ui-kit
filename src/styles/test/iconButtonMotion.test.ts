@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 
+import { hasExclusionsOnHover } from "./availableHover.ts"
 import { removeMediaBlocks } from "./cssOutsideMedia.ts"
 import { extractMediaBlocks } from "./extractMediaBlocks.ts"
 import { findRules } from "./findRules.ts"
@@ -49,16 +50,12 @@ describe("via do sistema do movimento reduzido do IconButton", () => {
 
 describe("estados do IconButton no components.css", () => {
     const hoverBlocks = extractMediaBlocks(css, "(hover: hover)")
-    const availableOnly = [":not(:disabled)", ':not([aria-disabled="true"])']
-
     it("todo hover só se aplica a um botão que está disponível, e só onde há ponteiro", () => {
         const hoverSelectors = findRules(hoverBlocks).flatMap((rule) => rule.selectors).filter((selector) => selector.includes(".uk-icon-button:hover"))
 
         assert.ok(hoverSelectors.length > 0)
         for (const selector of hoverSelectors) {
-            for (const exclusion of availableOnly) {
-                assert.ok(selector.includes(exclusion), `${selector} sem ${exclusion}`)
-            }
+            assert.ok(hasExclusionsOnHover(selector, ".uk-icon-button"), `${selector} sem as exclusões de desabilitado no mesmo elemento do hover`)
         }
         assert.doesNotMatch(cssOutsideMedia, /\.uk-icon-button:hover/)
     })
@@ -80,8 +77,9 @@ describe("estados do IconButton no components.css", () => {
                 .filter((rule) => rule.selectors.includes(selector))
                 .map((rule) => rule.declarations)
                 .join(";")
+            const opacities = [...declarations.matchAll(/(?:^|[;\s])opacity:\s*([^;]+)/g)].map((match) => (match[1] ?? "").trim())
 
-            assert.match(declarations, /opacity:\s*0\.5/)
+            assert.equal(opacities.at(-1), "0.5")
             assert.match(declarations, /cursor:\s*not-allowed/)
         })
     }

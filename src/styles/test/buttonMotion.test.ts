@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 
+import { hasExclusionsOnHover } from "./availableHover.ts"
 import { removeMediaBlocks } from "./cssOutsideMedia.ts"
 import { extractMediaBlocks } from "./extractMediaBlocks.ts"
 import { findRules } from "./findRules.ts"
@@ -65,16 +66,13 @@ describe("via do sistema do movimento reduzido do Button", () => {
 
 describe("hover do Button ghost no components.css", () => {
     const hoverBlocks = extractMediaBlocks(css, "(hover: hover)")
-    const availableOnly = [":not(:disabled)", ':not([aria-disabled="true"])']
 
     it("todo hover do ghost só se aplica a um botão disponível e só onde há ponteiro", () => {
         const ghostRules = findRules(hoverBlocks).filter((rule) => rule.selectors.some((selector) => selector.includes(".uk-button--ghost:hover")))
 
         assert.ok(ghostRules.length > 0)
         for (const selector of ghostRules.flatMap((rule) => rule.selectors).filter((candidate) => candidate.includes(".uk-button--ghost:hover"))) {
-            for (const exclusion of availableOnly) {
-                assert.ok(selector.includes(exclusion), `${selector} sem ${exclusion}`)
-            }
+            assert.ok(hasExclusionsOnHover(selector, ".uk-button--ghost"), `${selector} sem as exclusões de desabilitado no mesmo elemento do hover`)
         }
         assert.ok(ghostRules.some((rule) => /color:\s*var\(--text-strong\)/.test(rule.declarations)))
         assert.doesNotMatch(cssOutsideMedia, /\.uk-button--ghost:hover/)

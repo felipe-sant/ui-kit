@@ -56,9 +56,10 @@ describe("conteúdo do pacote", () => {
         const packed = buildAndListPackedFiles()
         const fontsCssPath = join("dist", "fonts.css")
         const fontsCss = readFileSync(join(repositoryRoot, fontsCssPath), "utf8")
-        const declared = [...fontsCss.matchAll(/url\("([^"]+)"\)/g)].map((match) =>
-            normalize(join(dirname(fontsCssPath), match[1]!))
-        )
+        const declared = [...fontsCss.matchAll(/url\("([^"]+)"\)/g)].map(([, fontPath]) => {
+            assert.ok(fontPath, "a declaração de fonte não tem caminho de arquivo")
+            return normalize(join(dirname(fontsCssPath), fontPath))
+        })
 
         assert.ok(declared.length > 0)
         assert.deepEqual(declared.filter((file) => !packed.includes(file)), [])

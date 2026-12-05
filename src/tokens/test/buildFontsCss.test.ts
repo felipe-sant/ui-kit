@@ -27,6 +27,9 @@ const sampleTokens: DesignTokens = {
 
 const faceBlocks = (css: string): string[] => css.split("@font-face").slice(1)
 
+const declaredValue = (block: string, property: string): string | undefined =>
+    block.match(new RegExp(`${property}: ([^;]+);`))?.[1]
+
 describe("buildFontsCss", () => {
     it("declara uma fonte para cada arquivo da lista de fontes, no caminho recebido", () => {
         const css = buildFontsCss(sampleTokens, "../fonts")
@@ -45,10 +48,11 @@ describe("buildFontsCss", () => {
     it("escreve família, peso, estilo normal e troca imediata em cada fonte", () => {
         const [bricolage] = faceBlocks(buildFontsCss(sampleTokens, "../fonts"))
 
-        assert.match(bricolage!, /font-family: "Bricolage Grotesque";/)
-        assert.match(bricolage!, /font-weight: 600 800;/)
-        assert.match(bricolage!, /font-style: normal;/)
-        assert.match(bricolage!, /font-display: swap;/)
+        assert.ok(bricolage, "falta a declaração da Bricolage Grotesque")
+        assert.match(bricolage, /font-family: "Bricolage Grotesque";/)
+        assert.match(bricolage, /font-weight: 600 800;/)
+        assert.match(bricolage, /font-style: normal;/)
+        assert.match(bricolage, /font-display: swap;/)
     })
 
     it("escreve a fonte de reserva com as fontes locais e as métricas", () => {
@@ -83,14 +87,15 @@ describe("fontes do design system", () => {
     it("declara a Bricolage Grotesque de 600 a 800", () => {
         const bricolage = faceBlocks(css).find((block) => block.includes('"Bricolage Grotesque"'))
 
-        assert.match(bricolage!, /font-weight: 600 800;/)
+        assert.ok(bricolage, "falta a declaração da Bricolage Grotesque")
+        assert.match(bricolage, /font-weight: 600 800;/)
     })
 
     it("declara a reserva da IBM Plex Sans nos 4 pesos", () => {
         const fallbacks = faceBlocks(css).filter((block) => block.includes('"IBM Plex Sans Fallback"'))
 
         assert.deepEqual(
-            fallbacks.map((block) => block.match(/font-weight: (\d+);/)![1]),
+            fallbacks.map((block) => declaredValue(block, "font-weight")),
             ["400", "500", "600", "700"]
         )
     })
@@ -98,18 +103,18 @@ describe("fontes do design system", () => {
     it("a reserva usa a Arial regular nos pesos 400 e 500 e a Arial negrito nos pesos 600 e 700", () => {
         const fallbacks = faceBlocks(css).filter((block) => block.includes('"IBM Plex Sans Fallback"'))
 
-        assert.match(fallbacks[0]!, /local\("Arial"\)/)
-        assert.match(fallbacks[1]!, /local\("Arial"\)/)
-        assert.match(fallbacks[2]!, /local\("Arial Bold"\)/)
-        assert.match(fallbacks[3]!, /local\("Arial Bold"\)/)
+        assert.deepEqual(
+            fallbacks.map((block) => block.match(/local\("(Arial(?: Bold)?)"\)/)?.[1]),
+            ["Arial", "Arial", "Arial Bold", "Arial Bold"]
+        )
     })
 
     it("a reserva usa os ajustes de tamanho e de altura do portfólio", () => {
         const fallbacks = faceBlocks(css).filter((block) => block.includes('"IBM Plex Sans Fallback"'))
         const adjustments = fallbacks.map((block) => [
-            block.match(/size-adjust: ([^;]+);/)![1],
-            block.match(/ascent-override: ([^;]+);/)![1],
-            block.match(/descent-override: ([^;]+);/)![1]
+            declaredValue(block, "size-adjust"),
+            declaredValue(block, "ascent-override"),
+            declaredValue(block, "descent-override")
         ])
 
         assert.deepEqual(adjustments, [
