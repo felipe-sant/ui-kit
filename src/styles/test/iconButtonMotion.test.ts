@@ -77,8 +77,9 @@ describe("estados do IconButton no components.css", () => {
                 .filter((rule) => rule.selectors.includes(selector))
                 .map((rule) => rule.declarations)
                 .join(";")
+            const opacities = [...declarations.matchAll(/(?:^|[;\s])opacity:\s*([^;]+)/g)].map((match) => (match[1] ?? "").trim())
 
-            assert.match(declarations, /opacity:\s*0\.5/)
+            assert.equal(opacities.at(-1), "0.5")
             assert.match(declarations, /cursor:\s*not-allowed/)
         })
     }
