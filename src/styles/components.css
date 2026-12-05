@@ -450,3 +450,74 @@ textarea.uk-text-field__control {
 .uk-dropdown-menu__item {
     min-height: var(--hit-min);
 }
+
+@keyframes uk-appear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.uk-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--overlay);
+    animation: uk-appear var(--dur-fast) var(--ease);
+}
+
+.uk-modal__box {
+    position: relative;
+    width: min(32rem, 100% - 2 * var(--space-4));
+    max-height: calc(100% - 2 * var(--space-4));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-6);
+    border: var(--border-width) solid var(--border-subtle);
+    border-radius: var(--radius);
+    background-color: var(--bg-raised);
+    box-shadow: var(--shadow-modal);
+}
+
+.uk-modal__title {
+    margin: 0;
+    padding-inline-end: var(--hit-min);
+    color: var(--text-strong);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-h3);
+    line-height: var(--line-height-h3);
+}
+
+.uk-modal__close {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+}
+
+.uk-modal__body {
+    margin-top: var(--space-4);
+    color: var(--text-body);
+}
+
+.uk-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) .uk-modal {
+        animation: none;
+    }
+}
+
+:root[data-motion="reduced"] .uk-modal {
+    animation: none;
+}
