@@ -1,4 +1,5 @@
 import type ComponentSample from "./ComponentSample.ts"
+import ButtonLink from "../components/ButtonLink.tsx"
 import SkipLink from "../components/SkipLink.tsx"
 import VisuallyHidden from "../components/VisuallyHidden.tsx"
 
@@ -23,6 +24,24 @@ const componentSamples: ComponentSample[] = [
                 <p>Clique aqui e aperte Tab</p>
                 <SkipLink targetId="componentes">Pular para os componentes</SkipLink>
             </>
+        )
+    },
+    {
+        name: "button-link",
+        title: "ButtonLink",
+        legend: "Link de verdade com a aparência do botão. O primeiro vai para um destino interno na mesma aba. Os outros dois são externos: abrem em outra aba e leem o aviso só no leitor de tela.",
+        render: () => (
+            <p style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
+                <ButtonLink href="#componentes" variant="primary">
+                    Interno principal
+                </ButtonLink>
+                <ButtonLink href="https://example.com" external externalNotice="abre em nova aba" variant="secondary">
+                    Externo secundário
+                </ButtonLink>
+                <ButtonLink href="https://example.com" external externalNotice="abre em nova aba" variant="ghost" size="sm">
+                    Externo discreto
+                </ButtonLink>
+            </p>
         )
     }
 ]

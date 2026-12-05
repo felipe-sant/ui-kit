@@ -468,3 +468,8 @@ textarea.uk-text-field__control {
     outline: var(--border-width-active) solid var(--focus-ring);
     outline-offset: var(--focus-offset);
 }
+
+.uk-button-link,
+.uk-button-link:hover {
+    text-decoration: none;
+}
