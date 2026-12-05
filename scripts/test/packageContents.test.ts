@@ -6,6 +6,7 @@ import { describe, it } from "node:test"
 
 const repositoryRoot = join(import.meta.dirname, "..", "..")
 const filesIgnoredByNpm = [".DS_Store"]
+const markdownLibraries = ["react-markdown", "remark-gfm", "rehype-slug", "rehype-autolink-headings", "rehype-highlight"]
 
 function listFontFiles(): string[] {
     return readdirSync(join(repositoryRoot, "fonts"), { recursive: true, withFileTypes: true })
@@ -110,6 +111,30 @@ describe("conteúdo do pacote", () => {
         assert.equal(manifest.exports["./fonts.css"], "./dist/fonts.css")
         assert.ok(manifest.files.includes("dist/fonts.css"))
     })
+
+    it("exporta a entrada do módulo de Markdown", () => {
+        assert.deepStrictEqual(manifest.exports["./markdown"], { types: "./dist/markdown.d.ts", import: "./dist/markdown.js" })
+    })
+
+    it("exporta o arquivo de estilos do módulo de Markdown", () => {
+        assert.equal(manifest.exports["./markdown.css"], "./dist/markdown.css")
+    })
+
+    it("publica a entrada, os tipos e os estilos do módulo de Markdown", () => {
+        for (const file of ["dist/markdown.js", "dist/markdown.css"]) {
+            assert.ok(manifest.files.includes(file), file)
+        }
+        assert.ok(manifest.files.includes("dist/**/*.d.ts"))
+    })
+
+    for (const library of markdownLibraries) {
+        it(`${library} é dependência opcional de quem usa o kit, nunca obrigatória`, () => {
+            assert.ok(manifest.peerDependencies[library], "falta em peerDependencies")
+            assert.equal(manifest.peerDependenciesMeta?.[library]?.optional, true)
+            assert.ok(manifest.devDependencies[library], "falta em devDependencies")
+            assert.equal(manifest.dependencies?.[library], undefined)
+        })
+    }
 
     it("fica marcado como privado", () => {
         assert.equal(manifest.private, true)
