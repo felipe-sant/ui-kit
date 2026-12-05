@@ -30,7 +30,9 @@ Gerais (valem para os três):
 - RN-04: Importar o kit não acessa a janela do navegador; o componente fechado pode ser renderizado no servidor. (issue #16)
 - RN-05: Cada componente aparece no catálogo do kit com interação de verdade (abrir, usar e fechar). O código de interação do catálogo é leve, sem pesar além do necessário. (issue #16; forma decidida pelo usuário, D-01)
 - RN-06: Cada componente tem página na wiki, no mesmo roteiro das páginas existentes, e entra nas listas de componentes da wiki. (issue #16)
-- RN-07: O visual (cores, espaços, cantos, sombras, animação, aparência no celular) é orientado pela designer, Helena, e escrito pelo dev seguindo essa orientação. Usa só os tokens que já existem e classes com o prefixo `uk-`, como todo o kit. A issue não define o visual. (usuário; divisão do trabalho: decisão provisória da orchestrator, D-20)
+- RN-07: O visual (cores, espaços, cantos, sombras, animação, aparência no celular) é orientado pela designer, Helena, e escrito pelo dev seguindo essa orientação, descrita em "Orientação visual" no Desenho. Usa só os tokens que já existem, por variável, classes com o prefixo `uk-`, nenhum valor solto que já tenha token e nenhuma cor nova. A Helena revisa a aparência no catálogo antes do merge. (usuário; orientação e divisão do trabalho: Helena, D-17 e D-20)
+- RN-07b: O diálogo nesta entrega é só o básico: sem tamanho largo nem subtítulo, que ficam para uma issue futura. (Helena, D-17)
+- RN-07c: Abrir e fechar os três componentes usa a transição curta dos botões (120 ms, com a curva padrão do kit) e não tem animação quando a pessoa pede movimento reduzido. (Helena)
 - RN-08: Os componentes existentes continuam iguais, na aparência e no comportamento. (usuário)
 - RN-09: Todo controle que se toca (botão de fechar, anterior, próxima, botão do menu e cada opção) tem pelo menos o alvo mínimo de toque do kit, o mesmo já usado no Button e no IconButton. (usuário, pela regra de celular da especificação; o valor vem do token de alvo mínimo de toque existente)
 
@@ -79,7 +81,10 @@ Gerais:
 - CA-05: QUANDO alguém abre o catálogo ENTÃO DEVE encontrar os três componentes, cada um com o nome e um exemplo que de fato abre, funciona pelo mouse e pelo teclado e fecha. (RN-05)
 - CA-06: QUANDO alguém abre o catálogo num computador ENTÃO o que já existia (tokens, ícones, troca de tema e o que mais houver) DEVE aparecer e funcionar como antes. (RN-08)
 - CA-07: QUANDO alguém lê a wiki ENTÃO DEVE encontrar uma página para cada componente novo, com quando usar, propriedades, exemplo, aparência e acessibilidade, e os três nas listas de componentes. (RN-06)
-- CA-08: QUANDO cada componente é aberto num celular (tela estreita, toque) ENTÃO ele DEVE caber na tela sem rolagem lateral, e o botão de fechar, os botões de anterior e próxima, o botão do menu e cada opção DEVEM ter pelo menos o alvo mínimo de toque do kit (2,75rem, o mesmo do Button e do IconButton); os demais detalhes de aparência seguem a orientação da Helena. (RN-07, RN-09)
+- CA-08: QUANDO cada componente é aberto num celular (tela estreita, toque) ENTÃO ele DEVE caber na tela sem rolagem lateral, e o botão de fechar, os botões de anterior e próxima, o botão do menu e cada opção DEVEM ter pelo menos o alvo mínimo de toque do kit (2,75rem) de altura, e também de largura nos botões só de ícone. Os botões de ícone reaproveitam o IconButton, sem regra nova de tamanho. (RN-07, RN-09; Helena)
+- CA-08b: QUANDO o diálogo é aberto num celular ENTÃO ele DEVE ocupar a largura da tela menos o espaço `space-4` de cada lado, e QUANDO o conteúdo passa da altura da tela ENTÃO o diálogo DEVE rolar por dentro, sem a página atrás rolar. (RN-07, RN-16; Helena)
+- CA-08c: QUANDO o diálogo, a ampliação ou o menu abre ou fecha ENTÃO a transição DEVE durar 120 ms com a curva padrão do kit; QUANDO a pessoa pede movimento reduzido ENTÃO NÃO DEVE haver animação. (RN-07c)
+- CA-08d: QUANDO os componentes aparecem em tema claro e escuro ENTÃO DEVEM usar só as cores do kit (fundo do overlay, fundo elevado, borda sutil, anel de foco), sem cor nova. (RN-07)
 - CA-09: QUANDO a suíte completa roda depois da entrega ENTÃO os testes dos componentes existentes DEVEM passar sem alteração. (RN-08)
 
 Diálogo:
@@ -109,7 +114,7 @@ Ampliação de imagem:
 - CA-29: QUANDO a pessoa aciona o botão de próxima, por clique ou teclado, ou aperta a seta para a direita ENTÃO a ampliação DEVE pedir a troca para a imagem seguinte; QUANDO aciona o de anterior ou aperta a seta para a esquerda ENTÃO DEVE pedir a troca para a imagem anterior. (RN-21, RN-22)
 - CA-30: QUANDO a imagem atual é a primeira ENTÃO o botão de anterior DEVE aparecer indisponível e a seta para a esquerda NÃO DEVE trocar de imagem; QUANDO é a última ENTÃO o mesmo vale para o botão de próxima e a seta para a direita. Não há volta da última para a primeira. (RN-21; **proposta desta especificação, a confirmar**: o portfólio hoje volta da última para a primeira)
 - CA-31: QUANDO um botão de anterior ou próxima fica indisponível estando com o foco ENTÃO o foco NÃO DEVE sair da ampliação. (RN-10, RN-20; proposta de CA-30, a confirmar junto)
-- CA-32: QUANDO a ampliação tem uma imagem só ENTÃO NÃO DEVE mostrar os botões de anterior e próxima nem o contador, e as setas não fazem nada. (RN-21; **proposta desta especificação, a confirmar**)
+- CA-32: QUANDO a ampliação tem uma imagem só ENTÃO NÃO DEVE mostrar os botões de anterior e próxima nem o contador, e as setas não fazem nada. (RN-21; Helena)
 - CA-33: QUANDO a ampliação é aberta com a lista de imagens vazia ENTÃO o sistema DEVE se comportar como fechado: não mostra nada, não trava a rolagem e não mexe no foco. (RN-21; **proposta desta especificação, a confirmar**)
 - CA-34: QUANDO a imagem atual pedida não existe na lista (número fora dela) ENTÃO a ampliação DEVE mostrar a imagem válida mais próxima (a primeira ou a última). (RN-21; **proposta desta especificação, a confirmar**)
 - CA-35: QUANDO a imagem atual muda ENTÃO o leitor de tela DEVE ser avisado, de forma educada (sem interromper), com o contador e a legenda da nova imagem, quando existirem. (RN-24; forma do aviso: proposta desta especificação, a confirmar)
@@ -149,7 +154,7 @@ Menu suspenso:
 - Detalhes visuais que a issue não define: a orientação é da Helena (RN-07).
 - Reserva quando a imagem da ampliação não carrega: fica com a #15 (RN-27, a confirmar com o usuário).
 - Miniatura que abre a ampliação: quem usa o kit faz (RN-26, a confirmar com o usuário).
-- Tamanhos e subtítulo do diálogo, enquanto a dúvida D-17 estiver em aberto.
+- Tamanho largo e subtítulo do diálogo: ficam para uma issue futura (Helena, D-17).
 - Envio (push) da wiki: só depois do merge, com autorização do usuário.
 - Mudanças nos componentes existentes.
 
@@ -169,7 +174,38 @@ Menu suspenso:
 
 ### Alvo mínimo de toque
 
-O kit já tem o token `hit-min` (2,75rem, "Alvo mínimo de toque"), usado pelo Button (altura mínima) e pelo IconButton (largura e altura). Os testes de estilo `buttonMotion` e `iconButtonMotion` conferem isso lendo o CSS. O botão de fechar e os de anterior e próxima reaproveitam o IconButton, então já herdam o alvo. O botão do menu reaproveita o Button ou o IconButton. As opções do menu precisam de regra nova com altura mínima `var(--hit-min)`, conferida por um teste de estilo no mesmo formato. A ausência de rolagem lateral no celular é conferida no catálogo, em largura de celular (por exemplo, 360 pixels), pelo QA.
+O kit já tem o token `hit-min` (2,75rem, "Alvo mínimo de toque"), usado pelo Button (altura mínima) e pelo IconButton (largura e altura). Os testes de estilo `buttonMotion` e `iconButtonMotion` conferem isso lendo o CSS. O botão de fechar e os de anterior e próxima reaproveitam o IconButton, então já herdam o alvo, sem regra nova de tamanho. O botão do menu reaproveita o Button ou o IconButton. As opções do menu precisam de regra nova com altura mínima `var(--hit-min)`, conferida por um teste de estilo no mesmo formato. A ausência de rolagem lateral no celular é conferida no catálogo, em largura de celular (por exemplo, 360 pixels), pelo QA, e a aparência é revisada pela Helena antes do merge.
+
+### Orientação visual (Helena, 2026-12-05)
+
+Todos os tokens e ícones abaixo foram conferidos e existem no kit: `space-4`, `space-6`, `radius`, `shadow-modal`, `bg-raised`, `border-subtle`, `overlay` (nos dois temas), `font-heading`, `font-size-h3` e `line-height-h3` (estilo `h3`), `text-body`, `bg-placeholder`, `focus-ring`, `hit-min`, `ease` e `dur-fast` (120 ms, que já vira 0 com movimento reduzido); ícones `close`, `chevronLeft`, `chevronRight` e `chevronDown`. Nenhum falta.
+
+Diálogo:
+
+- Aberto, o fundo `overlay` cobre a tela e a caixa fica centralizada.
+- Caixa: largura `min(32rem, 100% - 2 * var(--space-4))`, cantos `radius`, sombra `shadow-modal`, fundo `bg-raised`, borda `border-subtle`, espaço interno `space-6`.
+- Título em `font-heading`, no tamanho e na altura de linha do `h3`.
+- Fechar: IconButton com o ícone `close` no canto superior direito.
+- Celular: largura da tela menos `space-4` de cada lado; se passar da altura, rola por dentro.
+
+Ampliação de imagem:
+
+- Fundo `overlay` com a imagem centralizada, no máximo 90% da altura da tela, inteira e sem corte (`object-fit: contain`).
+- Anterior e próxima: IconButton com `chevronLeft` e `chevronRight`, nas laterais.
+- Contador "n de m" embaixo, em `text-body`, sobre uma faixa `bg-raised`.
+- Com uma imagem só, sem botões e sem contador.
+
+Menu (DropdownMenu):
+
+- Botão com o ícone `chevronDown`. Conciliação com D-16, **proposta a confirmar com a Helena**: sem ícone próprio, o botão mostra o texto com o `chevronDown` no fim; com ícone próprio, mostra só esse ícone.
+- Aberto: painel abaixo do botão, com fundo `bg-raised`, borda `border-subtle`, cantos `radius` e sombra `shadow-modal`.
+- Opção com altura mínima `hit-min`, hover com fundo `bg-placeholder` (só onde há ponteiro, no formato que os testes de hover do kit exigem) e anel de foco `focus-ring`.
+
+Movimento: abrir e fechar com `dur-fast` e `ease`, sem animação com movimento reduzido.
+
+Valores que não são token: `32rem` e `90%` vêm da própria orientação da Helena e não têm token equivalente; os testes de estilo do kit só recusam valor fixo que já tem token.
+
+Catálogo: cada componente tem um botão que o abre de verdade, com Esc e foco funcionando.
 
 ### Contratos (proposta, nomes finais na implementação)
 
@@ -225,7 +261,7 @@ Cada tarefa de código é um commit, com o teste escrito primeiro e visto falhan
 
 **Trabalho em paralelo com a issue #15.** Outra dev mexe, em outra worktree, nos mesmos arquivos compartilhados: exportações do kit, CSS dos componentes, catálogo e wiki. Nesses arquivos, só acrescente linhas, no fim do bloco correspondente, sem reorganizar, reordenar nem reformatar o que já existe. A branch que ficar pronta por último atualiza a branch com a `main` (mesclagem, resolvendo conflitos só somando as linhas das duas) antes de abrir o PR, e roda o gate de fase de novo. Na wiki, o clone é o mesmo: `git pull --rebase` antes de editar, commit só com os arquivos tocados, e a contagem de componentes nas páginas de visão geral é corrigida por quem commitar por último.
 
-**Visual.** A Helena define a orientação visual e o Tiago escreve o CSS seguindo-a (D-20, provisória). As tarefas de visual (T4, T7 e T11) ficam juntas numa fase própria, depois dos três componentes funcionando e antes do catálogo, e só começam com a orientação em mãos. A trava de rolagem (T3) e o alvo de toque das opções do menu (T8) são regras funcionais e não esperam a Helena.
+**Visual.** A Helena orienta e revisa a aparência no catálogo antes do merge; o Tiago escreve o CSS seguindo a orientação registrada no Desenho (D-20, aprovada). As tarefas de visual (T4, T7 e T11) ficam juntas numa fase própria, depois dos três componentes funcionando e antes do catálogo; a orientação já está em mãos. A trava de rolagem (T3) e o alvo de toque das opções do menu (T8) são regras funcionais.
 
 - Fase 1 (sequencial, diálogo funcionando): T1 → T2 → T3
   - Gate de fase: `npx tsc`, `npm test` (testes Node e Vitest) e `npm run build`.
@@ -233,7 +269,7 @@ Cada tarefa de código é um commit, com o teste escrito primeiro e visto falhan
   - Gate de fase: o mesmo.
 - Fase 3 (sequencial, menu funcionando): T8 → T9 → T10
   - Gate de fase: o mesmo.
-- Fase 4 (sequencial, visual, com a orientação da Helena): T4 → T7 → T11
+- Fase 4 (sequencial, visual, pela orientação da Helena no Desenho): T4 → T7 → T11
   - Gate de fase: o mesmo.
 - Fase 5 (sequencial, catálogo): T12 → T13 → T13b
   - Gate de fase: o mesmo, mais `npm run catalog` e abrir o catálogo gerado em tela de computador e de celular, usando os três exemplos pelo mouse e pelo teclado.
@@ -302,7 +338,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - Com dois diálogos abertos, fechar o de cima mantém a trava; fechar o último a tira.
   - O teste de servidor confirma que não há janela global, importa o kit e renderiza o diálogo fechado e o marcado como aberto, os dois sem erro e sem o diálogo no resultado.
   - No navegador, o diálogo marcado como aberto desde o início aparece aberto, com foco e trava.
-  - A trava não espera a orientação da Helena; as checagens de estilo existentes passam (prefixo `uk-`, uso de tokens).
+  - A trava é regra funcional, separada do visual de T4; as checagens de estilo existentes passam (prefixo `uk-`, uso de tokens).
   - Gate verde.
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "aberto, a página não rola" (hoje a classe não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
@@ -335,7 +371,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Onde:** `src/components/Lightbox.tsx` e `src/components/test/Lightbox.test.tsx`.
 - **Dev:** Tiago
 - **Depende de:** T5
-- **Reaproveita:** `IconButton` com os ícones de seta que já existem no kit (conferir os nomes em `iconNames`; se faltar, parar e avisar a orchestrator) e a navegação do portfólio como referência, sem a volta circular.
+- **Reaproveita:** `IconButton` com os ícones `chevronLeft` e `chevronRight`, que já existem no kit e a navegação do portfólio como referência, sem a volta circular.
 - **Atende:** RN-21, RN-22, RN-24; CA-28, CA-29, CA-30, CA-31, CA-32, CA-35
 - **Pronto quando:**
   - Com várias imagens: botões de anterior e próxima com os rótulos passados e o contador com o texto devolvido por `counterLabel` (posição a partir de 1 e total).
@@ -432,46 +468,47 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 
 ### T4 Diálogo: visual
 
-- **O quê:** escrever o visual do diálogo (fundo escurecido, caixa, cabeçalho, corpo, rodapé, aparência no celular) seguindo a orientação da Helena.
-- **Onde:** fim de `src/styles/components.css` e, se precisar de classes novas, `src/components/Modal.tsx`; testes de estilo em `src/styles/test/` quando houver regra verificável (por exemplo, movimento reduzido, alto contraste, hover só onde há ponteiro).
+- **O quê:** escrever o visual do diálogo (fundo `overlay`, caixa centralizada, título, fechar no canto, aparência no celular e transição) conforme a orientação da Helena no Desenho.
+- **Onde:** fim de `src/styles/components.css` e, se precisar de classes novas, `src/components/Modal.tsx`; testes de estilo em `src/styles/test/`.
 - **Dev:** Tiago
-- **Depende de:** T10 (fase 3 fechada) e a orientação da Helena
-- **Reaproveita:** tokens existentes e as regras de movimento, alto contraste e hover já testadas em `src/styles/test/`.
-- **Atende:** RN-07, RN-08; CA-08 (diálogo), CA-09
+- **Depende de:** T10 (fase 3 fechada)
+- **Reaproveita:** tokens existentes, o IconButton sem regra nova de tamanho e as regras de movimento já testadas em `src/styles/test/`.
+- **Atende:** RN-07, RN-07b, RN-07c, RN-08; CA-08, CA-08b, CA-08c, CA-08d (diálogo), CA-09
 - **Pronto quando:**
-  - Só tokens existentes e classes `uk-`; as checagens de estilo existentes passam sem alteração.
-  - No celular, cabe na tela sem rolagem lateral; o botão de fechar segue com o alvo `hit-min` do IconButton.
-  - Se houver animação, ela respeita o movimento reduzido.
+  - Caixa com largura `min(32rem, 100% - 2 * var(--space-4))`, `var(--radius)`, `var(--shadow-modal)`, fundo `var(--bg-raised)`, borda `var(--border-subtle)`, espaço interno `var(--space-6)`; título em `var(--font-heading)` com `var(--font-size-h3)` e `var(--line-height-h3)`; fundo `var(--overlay)` cobrindo a tela e caixa centralizada; fechar no canto superior direito.
+  - Altura limitada à tela, com rolagem por dentro.
+  - Transição com `var(--dur-fast)` e `var(--ease)`; sem animação com movimento reduzido.
+  - Só variáveis de tokens, classes `uk-`, nenhuma cor nova; as checagens de estilo existentes passam sem alteração.
   - Gate verde.
-- **Teste:** de estilo (node:test) para cada regra verificável pedida pela Helena; o primeiro a falhar é o da primeira regra nova.
+- **Teste:** de estilo (node:test). Deve falhar primeiro: "a caixa do diálogo usa a sombra do modal e o fundo elevado".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
 - **Status:** pendente
 
 ### T7 Ampliação de imagem: visual
 
-- **O quê:** escrever o visual da ampliação (imagem, legenda, contador, posição dos botões) seguindo a orientação da Helena.
-- **Onde:** fim de `src/styles/components.css`, `src/components/Lightbox.tsx` se precisar de classes, e testes em `src/styles/test/` quando verificável.
+- **O quê:** escrever o visual da ampliação (fundo `overlay`, imagem centralizada, botões nas laterais, contador embaixo) conforme a orientação da Helena no Desenho.
+- **Onde:** fim de `src/styles/components.css`, `src/components/Lightbox.tsx` se precisar de classes, e testes em `src/styles/test/`.
 - **Dev:** Tiago
-- **Depende de:** T4 e a orientação da Helena
-- **Reaproveita:** o que T4 criou para o fundo escurecido, se a Helena indicar o mesmo.
-- **Atende:** RN-07, RN-08; CA-08 (ampliação), CA-09
-- **Pronto quando:** como em T4, para a ampliação; a imagem não passa da largura da tela no celular; o botão indisponível é distinguível do disponível.
-- **Teste:** de estilo, quando houver regra verificável.
+- **Depende de:** T4
+- **Reaproveita:** o fundo `overlay` de T4 e o IconButton com `chevronLeft`, `chevronRight` e `close`, sem regra nova de tamanho.
+- **Atende:** RN-07, RN-07c, RN-08; CA-08, CA-08c, CA-08d (ampliação), CA-09
+- **Pronto quando:** imagem centralizada, no máximo 90% da altura da tela, `object-fit: contain` e sem passar da largura no celular; anterior e próxima nas laterais; contador embaixo em `var(--text-body)` sobre faixa `var(--bg-raised)`; o botão indisponível é distinguível do disponível; transição e movimento reduzido como em T4; gate verde.
+- **Teste:** de estilo (node:test). Deve falhar primeiro: "a imagem ampliada fica inteira, sem corte, até 90% da altura".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
 - **Status:** pendente
 
 ### T11 Menu suspenso: visual
 
-- **O quê:** escrever o visual do menu (painel, opções, opção com foco) seguindo a orientação da Helena.
-- **Onde:** fim de `src/styles/components.css`, os arquivos do menu se precisar de classes e testes em `src/styles/test/` quando verificável.
+- **O quê:** escrever o visual do menu (botão com `chevronDown`, painel abaixo do botão, opções com hover e anel de foco) conforme a orientação da Helena no Desenho.
+- **Onde:** fim de `src/styles/components.css`, os arquivos do menu se precisar de classes e testes em `src/styles/test/`.
 - **Dev:** Tiago
-- **Depende de:** T7 e a orientação da Helena
-- **Reaproveita:** tokens e as regras de estilo já testadas.
-- **Atende:** RN-07, RN-08; CA-08 (menu), CA-09
-- **Pronto quando:** como em T4, para o menu; no celular o painel cabe na tela; a altura mínima das opções de T8 continua.
-- **Teste:** de estilo, quando houver regra verificável.
+- **Depende de:** T7
+- **Reaproveita:** tokens, o Button ou IconButton do botão e os auxiliares de teste de hover e movimento em `src/styles/test/`.
+- **Atende:** RN-07, RN-07c, RN-08; CA-08, CA-08c, CA-08d (menu), CA-09
+- **Pronto quando:** painel abaixo do botão com `var(--bg-raised)`, `var(--border-subtle)`, `var(--radius)` e `var(--shadow-modal)`; no celular cabe na tela; opção com altura mínima `var(--hit-min)` (de T8), hover com `var(--bg-placeholder)` só onde há ponteiro e anel `var(--focus-ring)`; transição e movimento reduzido como em T4; gate verde.
+- **Teste:** de estilo (node:test). Deve falhar primeiro: "o hover da opção do menu usa o fundo de espaço reservado só onde há ponteiro".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
 - **Status:** pendente
@@ -521,7 +558,9 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Reaproveita:** `buildIconSamples.tsx` como modelo e as imagens que o catálogo já tiver; se não houver imagem, usar uma gerada no próprio catálogo, sem arquivo externo.
 - **Atende:** RN-05; CA-05, CA-06, CA-08 (conferência no celular)
 - **Pronto quando:**
+  - Cada componente tem um botão no catálogo que o abre de verdade, com Esc e foco funcionando (Helena).
   - O diálogo abre por um botão e fecha por Esc, clique fora e botão de fechar; a ampliação abre com pelo menos três imagens e navega; o menu abre, navega pelas setas e avisa a escolha na própria página.
+  - A Helena revisa a aparência no catálogo antes do merge; o resultado vai no relato.
   - Em tela de computador o restante do catálogo aparece como antes; em celular (360 pixels) não há rolagem lateral.
   - Gate verde, mais `npm run catalog` sem erro.
 - **Teste:** unitário (Vitest, montando os exemplos). Deve falhar primeiro: "o exemplo do diálogo no catálogo abre ao acionar o botão".
@@ -592,21 +631,23 @@ Recomendação do product-owner (Rika) adotada, **a confirmar com o usuário** (
 - **D-14:** sem reserva quando a imagem não carrega; isso é da #15 (RN-27).
 - **D-19:** a ampliação é só a camada, aberta por quem usa o kit, sem a miniatura (RN-26).
 
-Decisão provisória da orchestrator:
+Designer (Helena), em 2026-12-05:
 
-- **D-20:** a Helena define a orientação visual e o Tiago escreve o CSS seguindo-a (RN-07). A trava de rolagem de T3 e o alvo de toque das opções do menu de T8 são regras funcionais e não esperam a Helena.
+- **D-17:** só o básico: sem tamanho largo nem subtítulo, que ficam para uma issue futura (RN-07b).
+- **D-20:** aprovada: a Helena orienta e revisa a aparência no catálogo antes do merge; o Tiago escreve o CSS com variáveis de tokens, classes `uk-`, nenhum valor solto e nenhuma cor nova (RN-07). A orientação completa está em "Orientação visual" no Desenho.
 
 ### Dúvidas em aberto
 
-Com a Helena:
+Nenhuma dúvida de regra bloqueia. Pendentes:
 
-- **D-17:** o diálogo precisa de tamanhos (largo, grande) e de subtítulo, como no portfólio, ou só o básico nesta entrega? Não bloqueia as fases funcionais; afeta T4.
+- **D-14 e D-19:** confirmação do usuário das recomendações adotadas (ver acima).
+- **Botão do menu (Helena):** conciliar o `chevronDown` com o botão de texto ou ícone da D-16. Proposta no Desenho: sem ícone próprio, texto com `chevronDown` no fim; com ícone próprio, só esse ícone. Afeta CA-43, T8 e T11.
 
 Propostas desta especificação, a confirmar na revisão (não bloqueiam; se forem recusadas, os critérios e tarefas indicados mudam):
 
 - Abrir, fechar e a imagem atual da ampliação controlados por quem usa o kit (Desenho).
 - Ampliação: sem volta da última imagem para a primeira, com o botão do limite indisponível e ainda focável (CA-30, CA-31); o portfólio hoje volta.
-- Ampliação com uma imagem só, sem anterior, próxima e contador (CA-32); lista vazia se comporta como fechada (CA-33); número fora da lista usa a imagem mais próxima (CA-34).
+- Ampliação com lista vazia se comporta como fechada (CA-33); número fora da lista usa a imagem mais próxima (CA-34).
 - Aviso da troca de imagem com o contador e a legenda (CA-35).
 - Apertar dentro do diálogo e soltar fora não fecha (CA-17).
 - Menu: foco na primeira opção ao abrir (CA-44), volta nas pontas com as setas (CA-45), Esc dentro de um diálogo fecha só o menu (CA-50), não trava a rolagem (RN-34) e forma do botão com texto ou ícone (CA-43).
