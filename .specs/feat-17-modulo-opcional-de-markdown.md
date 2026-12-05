@@ -1,0 +1,366 @@
+# Módulo opcional de Markdown
+
+> Status: em-revisao
+> Tipo: funcionalidade
+> Tamanho: grande
+> Branch: feat/17-modulo-opcional-de-markdown
+> Criada em: 2026-12-05
+
+Issue: #17
+
+## Objetivo
+
+Criar um módulo de Markdown que quem usa o kit importa por uma entrada separada, para mostrar textos em Markdown com tabelas, títulos com âncora e blocos de código com realce. O portfólio mostra conteúdo em Markdown, mas quem usa o kit só para botões e campos não deve instalar nem carregar as bibliotecas de Markdown. O módulo aceita só endereços de uma lista permitida em links e imagens e traz um arquivo de estilos próprio (documento, bloco de código e tabela), com tema claro e escuro, também separado do resto do kit.
+
+## Regras
+
+- RN-01: O módulo é importado por uma entrada própria do pacote, separada da entrada principal. A entrada principal não leva nem cita nada do módulo. (issue #17)
+- RN-02: Quem usa o kit sem o módulo não instala nem carrega as bibliotecas de Markdown. Elas são dependências opcionais que quem quiser o módulo instala por conta própria, e nunca dependências obrigatórias do kit. (issue #17; forma das dependências: usuário)
+- RN-03: Um teste automático prova que o conjunto básico do kit não inclui código do módulo. (issue #17)
+- RN-04: Links aceitam só endereços `http`, `https`, `mailto` e relativos (inclusive os que levam a um título da própria página, como `#instalacao`). (product-owner e usuário)
+- RN-05: Imagens aceitam só endereços `http`, `https` e relativos. `mailto` não vale para imagem. (product-owner e usuário)
+- RN-06: Qualquer outro formato de endereço, como `javascript:`, `data:` ou `vbscript:`, é descartado, sem importar letras maiúsculas ou minúsculas e espaços antes. Um endereço vazio também é descartado. (product-owner e usuário; letras, espaços e vazio: consequência da regra, a confirmar na revisão)
+- RN-07: HTML escrito no meio do texto em Markdown não vira HTML de verdade na tela. (padrão de segurança do projeto: escapar o que vai para a tela; forma exata em Dúvidas)
+- RN-08: O módulo mostra tabelas no formato do GitHub (com alinhamento de colunas). (issue #17)
+- RN-09: Cada título ganha uma âncora criada a partir do texto dele, para que se possa ligar direto àquele trecho. Títulos com o mesmo texto ganham âncoras diferentes. (issue #17)
+- RN-10: Blocos de código com a linguagem informada aparecem com realce de cores. Bloco sem linguagem, ou com linguagem que o módulo não conhece, aparece como texto simples dentro do bloco de código, sem erro. (issue #17; sem linguagem e linguagem desconhecida: consequência da regra, a confirmar na revisão)
+- RN-11: Os estilos do módulo (documento, bloco de código, tabela e cores do realce) ficam em um arquivo de estilos separado, que só quem usa o módulo importa. (usuário)
+- RN-12: Os estilos funcionam no tema claro e no escuro usando só os tokens que o kit já tem, sem cores escritas à mão. (issue #17 e usuário)
+- RN-13: As cores do realce de código são definidas pela designer (Helena). A especificação não define cores. (usuário)
+- RN-14: As dependências novas passam pelo roteiro "Dependência nova" do padrão de segurança, e o resultado fica registrado nesta especificação e na descrição do pull request. (issue #17)
+- RN-15: O módulo fica documentado na wiki. (issue #17)
+- RN-16: Nada no conjunto básico muda além do necessário para garantir que ele não leva o módulo: os componentes, os estilos e o que a entrada principal exporta continuam iguais. (usuário)
+
+## Critérios de aceite
+
+Entrada separada e conjunto básico:
+
+- CA-01: QUANDO alguém instala o kit sem instalar as bibliotecas de Markdown ENTÃO a instalação DEVE terminar sem trazê-las e o uso dos componentes do conjunto básico DEVE funcionar normalmente. (RN-01, RN-02)
+- CA-02: QUANDO se confere a descrição do pacote ENTÃO as bibliotecas de Markdown DEVEM aparecer só como dependências opcionais de quem usa o kit (e como ferramentas de desenvolvimento do próprio kit), nunca como dependências obrigatórias. (RN-02)
+- CA-03: QUANDO o kit é gerado ENTÃO o arquivo da biblioteca principal e os tipos dela NÃO DEVEM conter nenhuma referência às bibliotecas de Markdown nem ao componente ou às classes do módulo, e um teste DEVE falhar se isso acontecer. (RN-01, RN-03)
+- CA-04: QUANDO o kit é gerado ENTÃO o arquivo do módulo DEVE chamar as bibliotecas de Markdown de fora, sem copiar o código delas para dentro dele. (RN-02)
+- CA-05: QUANDO quem usa o kit pede a entrada do módulo e o arquivo de estilos do módulo pelos caminhos públicos do pacote ENTÃO os dois DEVEM ser encontrados, com os tipos do módulo. (RN-01, RN-11)
+- CA-06: QUANDO se confere o que seria publicado ENTÃO o pacote DEVE trazer exatamente o que já trazia, mais o arquivo do módulo, os tipos dele e o arquivo de estilos dele, nem mais nem menos. (RN-01, RN-11)
+- CA-07: QUANDO se compara o conjunto básico com o de antes ENTÃO os componentes, os estilos dos componentes e a lista do que a entrada principal exporta DEVEM continuar iguais, e os testes já existentes DEVEM passar sem alteração. (RN-16)
+
+Endereços permitidos:
+
+- CA-08: QUANDO um link usa `http`, `https`, `mailto`, um endereço relativo (como `./guia` ou `../docs/a`) ou uma âncora da página (como `#instalacao`) ENTÃO o link DEVE manter o endereço. (RN-04)
+- CA-09: QUANDO uma imagem usa `http`, `https` ou um endereço relativo ENTÃO a imagem DEVE manter o endereço. (RN-05)
+- CA-10: QUANDO um link usa `javascript:`, `data:`, `vbscript:` ou qualquer outro formato fora da lista ENTÃO o endereço DEVE ser descartado. (RN-04, RN-06)
+- CA-11: QUANDO uma imagem usa `data:`, `javascript:`, `mailto:` ou qualquer outro formato fora da lista ENTÃO o endereço DEVE ser descartado. (RN-05, RN-06)
+- CA-12: QUANDO o formato perigoso vem com letras maiúsculas ou misturadas (como `JavaScript:`), com espaços ou caracteres invisíveis antes, ou escrito com códigos de caractere do Markdown (como `&#106;avascript:`) ENTÃO o endereço DEVE ser descartado do mesmo jeito. (RN-06)
+- CA-13: QUANDO um link ou uma imagem tem endereço vazio ENTÃO o endereço DEVE ser descartado. (RN-06)
+- CA-14: QUANDO um endereço é descartado ENTÃO o que aparece na tela DEVE seguir a decisão registrada em Dúvidas (proposta: o link vira texto comum, sem levar a lugar nenhum, e a imagem não aparece), e nunca DEVE sobrar um endereço que leve à própria página no lugar do descartado. (RN-06)
+- CA-15: QUANDO o texto traz HTML escrito no meio (como uma marcação de script ou de imagem) ENTÃO esse HTML NÃO DEVE virar elemento na tela nem executar nada. (RN-07)
+
+Tabelas, títulos e código:
+
+- CA-16: QUANDO o texto traz uma tabela no formato do GitHub ENTÃO o módulo DEVE mostrá-la como tabela, com cabeçalho, linhas e o alinhamento de colunas pedido. (RN-08)
+- CA-17: QUANDO o texto traz um título ENTÃO o título DEVE ganhar uma âncora criada a partir do texto (por exemplo, "Como instalar" vira `como-instalar`, e acentos são mantidos como no GitHub) e um link para ela mesma, que pode ser seguido pelo teclado. (RN-09)
+- CA-18: QUANDO dois títulos têm o mesmo texto ENTÃO cada um DEVE ganhar uma âncora diferente (por exemplo, `uso` e `uso-1`). (RN-09)
+- CA-19: QUANDO um bloco de código informa uma linguagem conhecida ENTÃO as partes do código DEVEM aparecer marcadas para o realce de cores. (RN-10)
+- CA-20: QUANDO um bloco de código não informa linguagem, ou informa uma que o módulo não conhece ENTÃO o código DEVE aparecer como texto simples dentro do bloco, sem erro e sem quebrar o resto do texto. (RN-10)
+- CA-21: QUANDO o texto está vazio ENTÃO o módulo DEVE mostrar o documento vazio, sem erro. (RN-01)
+
+Estilos:
+
+- CA-22: QUANDO o arquivo de estilos do módulo é conferido ENTÃO ele DEVE usar só tokens do kit para cores, espaços, bordas e tipografia, sem cores escritas à mão, e só classes com o prefixo do kit. (RN-11, RN-12)
+- CA-23: QUANDO a página está no tema escuro (escolhido ou vindo do sistema) ENTÃO documento, tabela e bloco de código DEVEM usar as cores do tema escuro, sem nenhuma regra própria do módulo para isso. (RN-12)
+- CA-24: QUANDO o arquivo de estilos do kit (componentes) é importado sem o do módulo ENTÃO nada do módulo DEVE vir junto, e o arquivo de estilos dos componentes DEVE ser idêntico ao de antes. (RN-11, RN-16)
+- CA-25: QUANDO as cores do realce são entregues ENTÃO elas DEVEM ser as definidas pela designer, usando tokens, para os dois temas. (RN-12, RN-13)
+- CA-26 (celular, proposta a confirmar): QUANDO uma tabela larga ou uma linha longa de código aparece em tela de celular ENTÃO a página NÃO DEVE ganhar rolagem lateral, e a tabela ou o código DEVEM rolar de lado dentro do próprio bloco (como decidido para o catálogo na issue #29). (RN-11)
+- CA-27 (computador): QUANDO o documento aparece em tela de computador ENTÃO tabela e código DEVEM caber na largura do documento sem rolagem quando o conteúdo couber, e os componentes do conjunto básico DEVEM continuar exatamente como antes. (RN-11, RN-16)
+- CA-28: QUANDO o sistema pede alto contraste ENTÃO bordas de tabela e de bloco de código DEVEM continuar visíveis, como já acontece nos componentes do kit. (RN-12)
+
+Dependências e documentação:
+
+- CA-29: QUANDO se lê esta especificação e a descrição do pull request ENTÃO cada dependência nova DEVE ter o resultado dos quatro pontos do roteiro registrado. (RN-14)
+- CA-30: QUANDO alguém lê a wiki ENTÃO DEVE encontrar como instalar as bibliotecas opcionais, como importar o módulo e o arquivo de estilos, quais endereços são aceitos e o que acontece com os descartados, e como funcionam tabelas, âncoras e realce. (RN-15)
+
+## Critérios de sucesso
+
+- O portfólio consegue trocar o Markdown próprio pelo módulo do kit para tabelas, títulos com âncora e código com realce, sem ganhar comportamento inseguro.
+- Quem instala só o conjunto básico não recebe nenhuma biblioteca de Markdown e o arquivo principal do kit não cresce.
+- Os seis critérios da issue estão cobertos por teste automático ou por registro conferível (dependências e wiki).
+- Typecheck, suíte completa e build passam ao fim de cada fase, e nenhum teste existente foi alterado.
+
+## Fora do escopo
+
+- Componentes das issues #15 e #16.
+- Qualquer mudança no conjunto básico além de garantir que ele não leva o módulo (RN-16).
+- Recursos próprios do Markdown do portfólio que a issue não pede: rebaixar o nível dos títulos, numerar tabelas e blocos de código, caixa de tarefa personalizada, código em linha e partes do código com componentes próprios, e bloquear imagens. Ficam no portfólio até alguém pedir (ver Dúvidas).
+- Trocar o Markdown do portfólio pelo módulo: é trabalho do portfólio.
+- Publicar o pacote no npm.
+- Escolher as cores do realce: são da designer (RN-13).
+
+## Registro do roteiro "Dependência nova"
+
+Conferido em 2026-12-05 com `npm view`, `gh api` (situação do repositório) e `npm audit` em um projeto de teste isolado com React 19 e as seis bibliotecas candidatas.
+
+| Biblioteca | Versão | 1. Mantida | 2. Avisos | 3. Compatível | 4. Vale o peso |
+| --- | --- | --- | --- | --- | --- |
+| react-markdown | 10.1.0 | Sim. Repositório ativo (último envio em 2026-10-03), não arquivado nem obsoleto. | Nenhum aberto | Pede React 18 ou maior: serve o React 19 do kit. Traz os próprios tipos. | Sim. É o que transforma Markdown em React, base do módulo; 52 kB sem compactar. |
+| remark-gfm | 4.0.1 | Sim. Versão de 2025-02, não obsoleta. | Nenhum aberto | Sem dependência de React. Traz tipos. | Sim. Dá as tabelas do GitHub (RN-08); 22 kB. |
+| rehype-slug | 6.0.0 | Estável desde 2023-11, sem versão nova porque não precisou; não obsoleta, mesmo grupo de mantenedores do react-markdown. | Nenhum aberto | Traz tipos. | Sim. Cria a âncora dos títulos (RN-09); 12 kB. |
+| rehype-autolink-headings | 7.1.0 | Estável desde 2023-11; não obsoleta, mesmo grupo. | Nenhum aberto | Traz tipos. | Sim. Põe o link para a âncora no título (RN-09); 30 kB. |
+| rehype-highlight | 7.0.2 | Sim. Versão de 2025-02, repositório não arquivado. | Nenhum aberto | Traz tipos. Usa lowlight 3.3.0 e highlight.js 11.12.0 (atualizado em 2026-08). | Sim. Faz o realce (RN-10); 26 kB. O highlight.js tem 5,5 MB sem compactar, mas só o conjunto comum de linguagens entra no projeto de quem usa o módulo (ver Dúvidas). |
+| rehype-sanitize | 6.0.0 | Estável desde 2023-11. | Nenhum aberto | Traz tipos. | **Não entra.** Ver decisão abaixo. |
+
+Resultado do `npm audit` no projeto de teste: 0 vulnerabilidades em 115 pacotes (114 das bibliotecas e 2 de React). A compatibilidade com TypeScript 7 e Vite 8 só fica provada na instalação real: é condição de pronto da T1 e da T5, com a regra de parar e relatar se falhar.
+
+Decisão: a lista permitida de endereços usa a opção de troca de endereço do próprio react-markdown (`urlTransform`), e não o rehype-sanitize. Motivos, conferidos no código do react-markdown 10.1.0 instalado no portfólio:
+
+- Ela recebe o endereço, o nome do atributo e o elemento, então links e imagens podem ter listas diferentes (RN-04 e RN-05).
+- Ela substitui a lista padrão do react-markdown (que aceita também `irc` e `xmpp`), em vez de somar a ela.
+- Ela roda depois dos plugins de título, então as âncoras dos títulos (`#como-instalar`) passam pela mesma regra.
+- Não acrescenta nenhuma dependência. O rehype-sanitize acrescentaria um pacote e, na configuração padrão, prefixa as âncoras com `user-content-`, o que quebraria os links dos títulos sem configuração extra.
+
+O portfólio já usa a mesma técnica, o que reforça a escolha (mas com outra lista: ele bloqueia imagens e não aceita endereços relativos).
+
+## Desenho
+
+Peças e contratos entre elas:
+
+1. **Contrato do pacote (T1).**
+   - Entrada nova `./markdown`: tipos em `./dist/markdown.d.ts` e código em `./dist/markdown.js`. Estilos em `./markdown.css`, apontando para `./dist/markdown.css`. Os três entram em `files`.
+   - O ponto de entrada do código é `src/markdown.ts`. Com o `rootDir` em `src`, os tipos saem em `dist/markdown.d.ts`, o que bate com o `exports`. Esse caminho fica fixo.
+   - `peerDependencies` ganha `react-markdown ^10.1.0`, `remark-gfm ^4.0.1`, `rehype-slug ^6.0.0`, `rehype-autolink-headings ^7.1.0` e `rehype-highlight ^7.0.2`, cada um marcado como opcional em `peerDependenciesMeta`. As mesmas versões entram em `devDependencies`, para os testes e o typecheck. Nenhuma entra em `dependencies`.
+2. **Filtro de endereços (T2).** Uma função pura recebe o endereço, o nome do atributo e o elemento, no formato `UrlTransform` exportado pelo react-markdown. Devolve o endereço quando ele é permitido e `undefined` quando não é. Não devolve texto vazio, porque um `href` vazio leva à própria página. É relativo o endereço sem `:` antes do primeiro `/`, `?` ou `#`, o mesmo critério do react-markdown. Antes de conferir o formato, a função tira espaços e caracteres de controle do começo e compara sem diferenciar maiúsculas.
+3. **Componente (T3).** `Markdown`, exportado só por `src/markdown.ts`, em `src/markdown/Markdown.tsx`.
+   - Recebe o texto em `content`, o mesmo nome do portfólio para facilitar a troca. Não aceita plugins nem componentes de fora (ver Dúvidas).
+   - Mostra um elemento raiz com a classe `uk-markdown`.
+   - Usa `remarkGfm`, `rehypeSlug`, `rehypeAutolinkHeadings` com `behavior: "wrap"` (proposta, ver Dúvidas: não cria ícone nem classe sem prefixo) e `rehypeHighlight` com `prefix: "uk-code-"`, para as classes do realce terem o prefixo do kit. Também usa `skipHtml` (RN-07) e o filtro da T2 em `urlTransform`.
+   - Se a Dúvida sobre a imagem descartada for aceita como proposta, uma troca de `img` não mostra a imagem sem endereço.
+   - Não importa nada de `src/components` nem de `src/index.ts`. Assim as duas entradas não compartilham módulo e o build não cria arquivo compartilhado.
+4. **Estilos (T4 e T6).** Arquivo `src/styles/markdown.css`, com seletores a partir de `.uk-markdown` (elementos dentro dele e classes `uk-code-*`). Usa só `var(--...)` dos tokens existentes, então o tema escuro vem dos próprios tokens (`data-theme` e preferência do sistema), sem regra própria. As cores do realce (T6) ficam no mesmo arquivo, em bloco separado, depois da resposta da designer.
+5. **Build (T5).**
+   - `scripts/build.ts` passa a gerar as duas entradas, cada uma em um build do Vite separado (`emptyOutDir: false` já permite isso). O build separado garante que nenhum arquivo compartilhado apareça, coisa que a lista exata do pacote recusaria.
+   - O build do módulo marca como externas as cinco bibliotecas e os subcaminhos delas (por exemplo, por expressão), além de React.
+   - `createLibraryConfig` hoje fixa o nome `index` e uma lista exata de externos. Ela passa a aceitar o nome do arquivo e os externos, mantendo os valores de hoje como padrão.
+   - `emitDeclarations` apaga todos os `.d.ts` da pasta antes de gerar. Por isso os tipos das duas entradas são gerados em uma única chamada, com as duas entradas em `files`. A função passa a aceitar uma entrada ou uma lista, e com uma entrada só o comportamento é o de hoje.
+   - `buildPackage` copia também `markdown.css`.
+   - As assinaturas atuais continuam válidas, para que os testes existentes (`buildLibrary`, `buildPackage`, `buildPackageProbe`, `emitDeclarations` e `scripts/test/build.test.ts`) passem sem alteração. Se alguma assinatura não puder continuar igual, o dev para e explica antes de mudar teste.
+6. **Provas do conjunto básico (T5).**
+   - O teste do build confere que `index.js` e `index.d.ts` não citam `react-markdown`, `remark`, `rehype`, `uk-markdown` nem `Markdown`, e que `markdown.js` importa as bibliotecas de fora e não contém o código delas (por exemplo, nenhum `micromark` nem `lowlight` dentro dele).
+   - O teste do consumidor, que já instala o pacote em uma pasta limpa sem as bibliotecas de Markdown, prova que a entrada principal carrega e que `./markdown` e `./markdown.css` são encontrados.
+   - O teste do conteúdo do pacote passa a esperar `dist/markdown.js` e `dist/markdown.css`.
+
+## Plano de execução
+
+Um único dev (Marcos). Ele executa uma tarefa por vez, mesmo nas marcadas com `[P]`: a marca só diz que a ordem entre elas pode mudar. Nenhuma tarefa mexe em conteúdo sincronizado. Cada tarefa vira um commit atômico (`Build :rocket: [#17] ...` para pacote e build, `Feat :sparkles: [#17] ...` para módulo e estilos, `Docs :bulb: [#17] ...` para a wiki), com o teste escrito primeiro e visto falhando pelo motivo certo. Comentários em código são proibidos.
+
+Antes de começar: rode `npm ci` na worktree, porque ela não tem as dependências instaladas. Não há linter, formatador nem CI no projeto. A checagem de tipos é rápida e fica no gate de cada tarefa.
+
+- Fase 1 (sequencial): T1
+- Gate de fase: `npx tsc`, `npm test` e `npm run build`.
+- Fase 2 (paralelo): T2 [P] T4 [P]
+- Gate de fase: `npx tsc`, `npm test` e `npm run build`.
+- Fase 3 (sequencial): T3 → T5
+- Gate de fase: `npx tsc`, `npm test` e `npm run build`. O reviewer pode começar aqui pelo que já está pronto.
+- Fase 4 (sequencial, depende da resposta da designer sobre as cores e o formato da âncora): T6 → T7 → T8
+- Gate de fase: T8.
+
+Se a designer demorar, as fases 1 a 3 seguem sem ela. Só a T6, e a wiki na parte das cores, esperam.
+
+## Tarefas
+
+### T1 Contrato do pacote e dependências opcionais
+
+- **O quê:** declarar a entrada `./markdown`, o arquivo `./markdown.css` e as bibliotecas como dependências opcionais de quem usa o kit, com teste da descrição do pacote.
+- **Onde:** `package.json` (`exports`, `files`, `peerDependencies`, `peerDependenciesMeta`, `devDependencies`), `package-lock.json` e `scripts/test/packageContents.test.ts` (só checagens novas da descrição do pacote).
+- **Dev:** Marcos
+- **Depende de:** nada
+- **Reaproveita:** as checagens do pacote em `packageContents.test.ts` ("exporta o arquivo de base") como modelo.
+- **Atende:** RN-01, RN-02, RN-14; CA-02, CA-05 (parte do pacote), CA-29
+- **Pronto quando:**
+  - Testes novos conferem que `exports["./markdown"]` é `{ types: "./dist/markdown.d.ts", import: "./dist/markdown.js" }`, que `exports["./markdown.css"]` é `"./dist/markdown.css"` e que os três arquivos estão em `files`.
+  - Outro teste confere que cada uma das cinco bibliotecas está em `peerDependencies` com `peerDependenciesMeta.<nome>.optional === true`, está em `devDependencies` e não está em `dependencies` (o campo pode nem existir).
+  - Instalação com as versões do Desenho. `npm audit` continua sem vulnerabilidade. No `package-lock.json` só podem entrar os pacotes novos e as dependências deles. Qualquer mudança em pacote que já existia faz o dev parar e relatar.
+  - `npx tsc` passa com TypeScript 7 e as bibliotecas instaladas. Se falhar por causa delas, o dev para e relata.
+  - O teste de lista exata do pacote continua passando, porque os arquivos novos ainda não existem e o npm ignora o que falta.
+  - Gate verde.
+- **Teste:** integração (`node:test`). Deve falhar primeiro: "exporta a entrada do módulo de Markdown" (hoje não existe).
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T2 [P] Filtro de endereços permitidos
+
+- **O quê:** criar a função que mantém ou descarta o endereço de links e imagens conforme a lista permitida.
+- **Onde:** `src/markdown/transformMarkdownUrl.ts` e `src/markdown/test/transformMarkdownUrl.test.ts` (`node:test`).
+- **Dev:** Marcos
+- **Depende de:** T1
+- **Reaproveita:** o tipo `UrlTransform` do react-markdown. A ideia de `isAllowedMarkdownUrl` do portfólio serve só como referência, porque a lista do kit é outra.
+- **Atende:** RN-04, RN-05, RN-06; CA-08 a CA-13
+- **Pronto quando:**
+  - Os formatos permitidos ficam em constantes com nome, uma para links e outra para imagens.
+  - Os testes cobrem:
+    - Link: `https://a.com`, `http://a.com`, `mailto:a@b.com`, `./guia`, `../a`, `guia.md` e `#instalacao` são mantidos.
+    - Imagem: `https://a.com/x.png`, `http://...` e `./x.png` são mantidos.
+    - Link: `javascript:alert(1)`, `JavaScript:alert(1)`, `  javascript:x` (com espaço e com tabulação antes), `vbscript:x`, `data:text/html,x` e `ftp://a.com` são descartados.
+    - Imagem: `data:image/png;base64,x`, `javascript:x` e `mailto:a@b.com` são descartados.
+    - Endereço vazio é descartado nos dois.
+  - Descartado significa devolver `undefined`, nunca `""`.
+  - `//host/x` segue a decisão da Dúvida. Proposta: mantido, como relativo.
+  - Gate verde.
+- **Teste:** unitário. Deve falhar primeiro: "descarta link com javascript:" (a função ainda não existe).
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T3 Componente Markdown com tabelas, âncoras, realce e filtro
+
+- **O quê:** criar o componente `Markdown` e a entrada `src/markdown.ts`, ligando os plugins, o filtro da T2 e o bloqueio de HTML.
+- **Onde:** `src/markdown.ts`, `src/markdown/Markdown.tsx` e `src/markdown/test/Markdown.test.tsx` (Vitest).
+- **Dev:** Marcos
+- **Depende de:** T2
+- **Reaproveita:** o filtro da T2, `src/testing/setupTests.ts` e o estilo dos testes de `src/components/test/`.
+- **Atende:** RN-01, RN-04 a RN-10; CA-12 (códigos de caractere), CA-14 a CA-21
+- **Pronto quando:**
+  - O componente tem a configuração do Desenho, item 3, e não importa nada de `src/components` nem de `src/index.ts`.
+  - Testes renderizam texto real com o react-markdown verdadeiro, sem dublê, e conferem:
+    - Tabela com cabeçalho e alinhamento.
+    - Título com âncora (`id`) e link para `#id` alcançável pelo teclado.
+    - Dois títulos iguais com âncoras diferentes.
+    - Bloco com linguagem conhecida (por exemplo, `ts`) com classes `uk-code-*`.
+    - Bloco sem linguagem e com linguagem desconhecida como texto simples, sem erro.
+    - Texto vazio sem erro.
+    - Link com `&#106;avascript:` sem endereço.
+    - Link descartado sem atributo `href` e com o texto visível.
+    - Imagem descartada conforme a Dúvida.
+    - HTML escrito no texto (por exemplo, `<script>` e `<img onerror>`) não vira elemento.
+    - Raiz com a classe `uk-markdown`.
+  - Gate verde.
+- **Teste:** unitário de componente (Vitest + Testing Library). Deve falhar primeiro: "dá uma âncora a cada título" (o componente ainda não existe).
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T4 [P] Estilos de documento, tabela e bloco de código
+
+- **O quê:** criar o arquivo de estilos do módulo (documento, tabela e caixa do bloco de código), só com tokens, sem as cores do realce.
+- **Onde:** `src/styles/markdown.css` e `src/styles/test/markdownStyles.test.ts` (`node:test`).
+- **Dev:** Marcos
+- **Depende de:** T1
+- **Reaproveita:** `findUnprefixedClasses`, `findRules` e `extractMediaBlocks` de `src/styles/test/`, além do modelo de `componentTokens.test.ts` e `forcedColors.test.ts`. A solução de rolagem dentro do bloco vem da issue #29.
+- **Atende:** RN-11, RN-12, RN-16; CA-22, CA-23, CA-24, CA-26, CA-27, CA-28
+- **Pronto quando:**
+  - Todos os seletores partem de `.uk-markdown`.
+  - Testes conferem:
+    - Nenhuma classe sem o prefixo `uk-`.
+    - Nenhuma cor escrita à mão (hexadecimal, `rgb`, `hsl` ou nome de cor) fora de `var(--...)`.
+    - Todo `var(--...)` usado existe nos tokens.
+    - Tabela e bloco de código com rolagem lateral dentro do próprio bloco (`overflow-x: auto`) e largura máxima de 100%.
+    - Bordas visíveis em alto contraste, como nos componentes.
+  - `components.css` e `base.css` não mudam (`git diff` vazio neles).
+  - Gate verde.
+- **Teste:** unitário de estilo. Deve falhar primeiro: "só usa classes com o prefixo uk- no estilo do Markdown" (o arquivo ainda não existe).
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T5 Build da entrada separada e provas do conjunto básico
+
+- **O quê:** fazer o build gerar `dist/markdown.js`, os tipos e `dist/markdown.css`, com as bibliotecas de fora, e provar que o conjunto básico não leva nada do módulo.
+- **Onde:** `scripts/build.ts`, `src/build/buildPackage.ts`, `src/build/buildLibrary.ts`, `src/build/createLibraryConfig.ts`, `src/build/emitDeclarations.ts`, `scripts/test/build.test.ts` e `scripts/test/packageContents.test.ts` (testes novos e a lista esperada).
+- **Dev:** Marcos
+- **Depende de:** T3 e T4
+- **Reaproveita:** os testes "comando build" e "pacote visto por um consumidor" de `scripts/test/build.test.ts`, `findUnprefixedClasses` e a lista esperada de `packageContents.test.ts`.
+- **Atende:** RN-01, RN-02, RN-03, RN-11, RN-16; CA-01, CA-03 a CA-07, CA-24
+- **Pronto quando:**
+  - O build segue o Desenho, item 5, com um build do Vite por entrada, os externos do módulo cobrindo os subcaminhos e os tipos gerados em uma única chamada.
+  - Testes novos no "comando build":
+    - `markdown.js`, `markdown.d.ts` e `markdown.css` existem.
+    - `index.js` e `index.d.ts` não citam `react-markdown`, `remark`, `rehype`, `uk-markdown` nem `Markdown`.
+    - `markdown.js` importa `react-markdown` de fora e não contém `micromark` nem `lowlight`.
+    - Nenhum arquivo `.js` além de `index.js` e `markdown.js` é gerado.
+    - `markdown.css` passa na checagem de prefixo.
+  - Testes novos no "pacote visto por um consumidor":
+    - A pasta do consumidor não tem `react-markdown`.
+    - A entrada principal importa e exporta os mesmos 8 componentes.
+    - `./markdown` e `./markdown.css` são encontrados pelos caminhos públicos.
+  - O teste de lista exata do pacote passa a esperar `dist/markdown.js` e `dist/markdown.css`. Os tipos já entram pela leitura da pasta.
+  - Os testes existentes de build passam sem alteração. Se alguma assinatura precisar mudar, o dev para e explica antes.
+  - O build funciona com Vite 8. Se a opção de externos não for respeitada, o dev para e relata.
+  - Gate verde.
+- **Teste:** integração. Deve falhar primeiro: "gera a entrada do módulo de Markdown" (hoje o build só gera `index.js`).
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T6 Cores do realce de código
+
+- **O quê:** acrescentar ao estilo do módulo as cores do realce definidas pela designer, para os dois temas, usando tokens.
+- **Onde:** `src/styles/markdown.css` e `src/styles/test/markdownStyles.test.ts`.
+- **Dev:** Marcos
+- **Depende de:** T5 e a resposta da designer (Helena) sobre as cores, recebida pela orchestrator
+- **Reaproveita:** as checagens da T4 e as classes `uk-code-*` da T3.
+- **Atende:** RN-12, RN-13; CA-22, CA-23, CA-25
+- **Pronto quando:**
+  - Cada classe de realce que a designer listar tem a cor indicada, via `var(--...)`.
+  - Se a designer pedir token novo, o dev para e avisa, porque token novo é mudança no conjunto básico e precisa de decisão.
+  - Os testes da T4 continuam passando, mais um teste que confere as classes listadas pela designer.
+  - Gate verde.
+- **Teste:** unitário de estilo. Deve falhar primeiro: "a palavra-chave do código usa a cor indicada pela designer".
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** economico
+- **Status:** pendente (bloqueada pela resposta da designer)
+
+### T7 Wiki do módulo
+
+- **O quê:** documentar o módulo na wiki.
+- **Onde:** só no clone `/home/felipe/pessoal/ui-kit.wiki-clone` (branch `master`): página nova `Modulo-Markdown.md`, `_Sidebar.md` (link para ela) e a seção "Markdown" de `Componentes-que-faltam.md` (que hoje diz que o módulo ainda falta).
+- **Dev:** Marcos
+- **Depende de:** T6 (a wiki descreve o que foi entregue)
+- **Reaproveita:** o formato das páginas `Componente-*.md`.
+- **Atende:** RN-15; CA-30
+- **Pronto quando:**
+  - A página diz como instalar as cinco bibliotecas opcionais e importar o módulo e `markdown.css`.
+  - Ela mostra a lista de endereços aceitos em links e em imagens, o que acontece com os descartados e que HTML no texto não é mostrado como HTML.
+  - Ela explica como funcionam tabelas, âncoras dos títulos e realce (inclusive linguagem desconhecida), além de tema claro e escuro e rolagem em celular.
+  - Ela avisa que o conjunto básico não leva o módulo.
+  - Antes de editar, `git pull --rebase` no clone. Commit local só dos três arquivos, por caminho exato (`git commit -m "Docs :bulb: [#17] ..." -- Modulo-Markdown.md _Sidebar.md Componentes-que-faltam.md`), sem push.
+  - `git show --stat HEAD` no clone mostra só esses arquivos.
+- **Teste:** nenhum (só documentação).
+- **Gate:** releitura da página contra o CA-30 e `git show --stat HEAD` no clone. Sem typecheck, porque não muda código.
+- **Modelo:** economico
+- **Status:** pendente
+
+### T8 Gate de fase final
+
+- **O quê:** rodar as checagens completas depois de todas as tarefas, antes do reviewer final, e preparar o registro das dependências para o pull request.
+- **Onde:** worktree da tarefa.
+- **Dev:** Marcos
+- **Depende de:** T1 a T7
+- **Reaproveita:** os comandos do `package.json` e a seção "Registro do roteiro" desta especificação.
+- **Atende:** critérios de sucesso; RN-14 (registro no pull request); CA-29
+- **Pronto quando:**
+  - `npx tsc`, `npm test` (Node e Vitest) e `npm run build` passam, com a contagem de testes registrada.
+  - `npm audit` sem vulnerabilidade.
+  - O registro do roteiro está pronto para entrar na seção "Observações" do pull request.
+- **Teste:** nenhum novo.
+- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Modelo:** economico
+- **Status:** pendente
+
+## Dúvidas
+
+Product-owner (nenhuma bloqueia o início: cada uma tem proposta e pode ser respondida até a T3):
+
+- O que a pessoa vê quando um endereço é descartado? Proposta: o link vira texto comum, sem levar a lugar nenhum, e a imagem não aparece. A alternativa é mostrar o texto alternativo da imagem no lugar dela.
+- Um endereço que começa com `//` (outro site, mesmo protocolo da página) conta como relativo? Proposta: sim, porque na prática ele vira `http` ou `https`, que já são aceitos.
+- HTML escrito no meio do texto deve sumir ou aparecer como texto puro? Proposta: sumir, como o portfólio já faz.
+- Quem usa o módulo pode passar plugins ou componentes próprios? Proposta: não nesta entrega, porque isso permitiria contornar a lista permitida. Fica para uma issue futura, se o portfólio precisar.
+- O realce deve conhecer só o conjunto comum de linguagens do highlight.js (cerca de 37, o padrão) ou uma lista menor e mais leve? Proposta: o conjunto comum.
+- Confirmar que os recursos próprios do Markdown do portfólio ficam fora desta entrega: rebaixar títulos, numerar tabelas e código, caixa de tarefa personalizada e bloqueio de imagens.
+- Confirmar o comportamento em celular do CA-26: rolagem lateral dentro da tabela e do bloco de código, nunca na página.
+
+Designer (Helena), via orchestrator:
+
+- Quais cores o realce de código usa no tema claro e no escuro, e para quais partes do código (palavra-chave, texto, número, comentário, função etc.), usando tokens existentes? Bloqueia a T6.
+- A âncora do título deve ser o próprio título como link (proposta, sem ícone) ou um ícone ao lado do título? Se for ícone, ele precisa usar um ícone do kit e classes com o prefixo `uk-`.
+
+Usuário:
+
+- Nenhuma.
