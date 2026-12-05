@@ -202,7 +202,8 @@
 }
 
 .uk-markdown .uk-code-comment,
-.uk-markdown .uk-code-quote {
+.uk-markdown .uk-code-quote,
+.uk-markdown .uk-code-meta {
     color: var(--code-comment);
     font-style: italic;
 }
@@ -213,17 +214,25 @@
     font-weight: 700;
 }
 
-.uk-markdown .uk-code-string {
+.uk-markdown .uk-code-built_in {
+    color: var(--code-keyword);
+}
+
+.uk-markdown .uk-code-string,
+.uk-markdown .uk-code-regexp,
+.uk-markdown .uk-code-meta-string {
     color: var(--code-string);
 }
 
 .uk-markdown .uk-code-number,
-.uk-markdown .uk-code-symbol {
+.uk-markdown .uk-code-symbol,
+.uk-markdown .uk-code-bullet {
     color: var(--code-number);
 }
 
 .uk-markdown .uk-code-title,
-.uk-markdown .uk-code-function_ {
+.uk-markdown .uk-code-function_,
+.uk-markdown .uk-code-section {
     color: var(--code-function);
 }
 
@@ -235,7 +244,9 @@
 }
 
 .uk-markdown .uk-code-operator,
-.uk-markdown .uk-code-variable {
+.uk-markdown .uk-code-variable,
+.uk-markdown .uk-code-params,
+.uk-markdown .uk-code-params .uk-code-attr {
     color: var(--code-text);
 }
 
@@ -248,9 +259,8 @@
 
 @media (forced-colors: active) {
     .uk-markdown pre,
-    .uk-markdown__table,
     .uk-markdown th,
     .uk-markdown td {
-        border: 1px solid CanvasText;
+        border: var(--border-width) solid CanvasText;
     }
 }

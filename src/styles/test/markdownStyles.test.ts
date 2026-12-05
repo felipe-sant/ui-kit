@@ -91,13 +91,14 @@ describe("estilo do módulo de Markdown", () => {
         assert.match(declarationsOf(".uk-markdown td"), /border:\s*var\(--border-width\) solid var\(--border-subtle\)/)
     })
 
-    it("no alto contraste a tabela e o bloco de código têm borda de 1px na cor do sistema", () => {
-        const selectors = [".uk-markdown pre", ".uk-markdown__table", ".uk-markdown th", ".uk-markdown td"]
+    it("no alto contraste as células e o bloco de código têm borda na cor do sistema, sem borda dupla no contêiner da tabela", () => {
         const rule = findRules(forcedColorsCss).find((candidate) => candidate.selectors.includes(".uk-markdown pre"))
 
         assert.ok(rule, "regra do bloco de código não encontrada")
-        assert.deepEqual(selectors.filter((selector) => !rule.selectors.includes(selector)), [])
-        assert.match(rule.declarations, /border:\s*1px solid CanvasText/)
+        assert.deepEqual(rule.selectors, [".uk-markdown pre", ".uk-markdown th", ".uk-markdown td"])
+        assert.match(rule.declarations, /border:\s*var\(--border-width\) solid CanvasText/)
+        assert.doesNotMatch(forcedColorsCss, /uk-markdown__table/)
+        assert.doesNotMatch(forcedColorsCss, /\b1px\b/)
     })
 
     it("o link usa a cor de link e o foco usa o anel de foco do kit", () => {
@@ -171,11 +172,12 @@ describe("estilo do módulo de Markdown", () => {
 })
 
 const highlightColors: [string, string[], string][] = [
-    ["comentário", ["comment", "quote"], "code-comment"],
-    ["palavra-chave e literal", ["keyword", "literal"], "code-keyword"],
-    ["texto entre aspas", ["string"], "code-string"],
-    ["número e símbolo", ["number", "symbol"], "code-number"],
-    ["função e título", ["title", "function_"], "code-function"],
+    ["comentário e meta", ["comment", "quote", "meta"], "code-comment"],
+    ["palavra-chave, literal e tipo embutido", ["keyword", "literal", "built_in"], "code-keyword"],
+    ["texto entre aspas e expressão regular", ["string", "regexp", "meta-string"], "code-string"],
+    ["número, símbolo e marcador de lista", ["number", "symbol", "bullet"], "code-number"],
+    ["função, título e seção", ["title", "function_", "section"], "code-function"],
+    ["parâmetros de função", ["params"], "code-text"],
     ["tipo, classe e atributo", ["type", "class_", "attr", "attribute"], "code-type"],
     ["operador e variável", ["operator", "variable"], "code-text"]
 ]
@@ -206,5 +208,11 @@ describe("realce do código usa os tokens definidos pela designer", () => {
 
         assert.ok(positionOf(".uk-markdown .uk-code-title") >= 0)
         assert.ok(positionOf(".uk-markdown .uk-code-class_") > positionOf(".uk-markdown .uk-code-title"))
+    })
+
+    it("o atributo dentro dos parâmetros de função usa a cor do texto, não a de tipo", () => {
+        const declarations = declarationsOf(".uk-markdown .uk-code-params .uk-code-attr")
+
+        assert.match(declarations, /color:\s*var\(--code-text\)/)
     })
 })
