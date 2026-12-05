@@ -72,7 +72,7 @@ describe("hover do Button ghost no components.css", () => {
 
         assert.ok(ghostRules.length > 0)
         for (const selector of ghostRules.flatMap((rule) => rule.selectors).filter((candidate) => candidate.includes(".uk-button--ghost:hover"))) {
-            assert.ok(hasExclusionsOnHover(selector, ".uk-button--ghost:hover"), `${selector} sem as exclusões de desabilitado no mesmo elemento do hover`)
+            assert.ok(hasExclusionsOnHover(selector, ".uk-button--ghost"), `${selector} sem as exclusões de desabilitado no mesmo elemento do hover`)
         }
         assert.ok(ghostRules.some((rule) => /color:\s*var\(--text-strong\)/.test(rule.declarations)))
         assert.doesNotMatch(cssOutsideMedia, /\.uk-button--ghost:hover/)

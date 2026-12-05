@@ -55,7 +55,7 @@ describe("estados do IconButton no components.css", () => {
 
         assert.ok(hoverSelectors.length > 0)
         for (const selector of hoverSelectors) {
-            assert.ok(hasExclusionsOnHover(selector, ".uk-icon-button:hover"), `${selector} sem as exclusões de desabilitado no mesmo elemento do hover`)
+            assert.ok(hasExclusionsOnHover(selector, ".uk-icon-button"), `${selector} sem as exclusões de desabilitado no mesmo elemento do hover`)
         }
         assert.doesNotMatch(cssOutsideMedia, /\.uk-icon-button:hover/)
     })
