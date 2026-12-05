@@ -44,7 +44,19 @@ describe("CopyButton", () => {
         expect(screen.getByRole("button", { name: "Copiar e-mail" }).classList.contains("uk-button--secondary")).toBe(true)
         expect(container.querySelectorAll("svg")).toHaveLength(1)
         expect(screen.getByRole("status").textContent).toBe("")
-        expect(container.textContent).toBe("Copiar e-mail")
+    })
+
+    it("reserva a largura dos três textos: mostra os três no mesmo lugar e esconde dois do leitor de tela", async () => {
+        setClipboard({ writeText: vi.fn().mockResolvedValue(undefined) })
+        const { container } = renderButton()
+        const labels = () => [...container.querySelectorAll(".uk-copy-button__label")]
+
+        expect(labels().map((label) => label.textContent)).toEqual(["Copiar e-mail", "Copiado", "Falhou"])
+        expect(labels().map((label) => label.getAttribute("aria-hidden"))).toEqual([null, "true", "true"])
+
+        await click()
+
+        expect(labels().map((label) => label.getAttribute("aria-hidden"))).toEqual(["true", null, "true"])
     })
 
     it("copia o texto exato ao acionar e mostra e anuncia o texto de sucesso", async () => {
@@ -79,7 +91,8 @@ describe("CopyButton", () => {
 
         expect(screen.getByRole("button", { name: "Falhou" })).toBeTruthy()
         expect(screen.getByRole("status").textContent).toBe("Falhou")
-        expect(container.querySelector("svg")?.innerHTML).toBe(iconBefore)
+        expect(container.querySelector("svg")?.innerHTML).not.toBe(iconBefore)
+        expect(screen.getByRole("button").classList.contains("uk-copy-button--failure")).toBe(true)
         expect(screen.getByRole("button").classList.contains("uk-copy-button--success")).toBe(false)
     })
 
@@ -207,11 +220,11 @@ describe("CopyButton", () => {
     it("não mostra texto além dos recebidos", async () => {
         setClipboard({ writeText: vi.fn().mockResolvedValue(undefined) })
         const { container } = renderButton()
-        expect(container.textContent).toBe("Copiar e-mail")
+        expect(container.textContent).toBe("Copiar e-mailCopiadoFalhou")
 
         await click()
 
-        expect(container.textContent).toBe("CopiadoCopiado")
+        expect(container.textContent).toBe("Copiar e-mailCopiadoFalhouCopiado")
     })
 
     it.each(["", "   "])("com o rótulo %j renderiza sem defesa e a verificação acusa o botão sem nome", async (label) => {

@@ -7,6 +7,8 @@ const FEEDBACK_DURATION_MS = 2200
 
 type CopyResult = "success" | "failure"
 
+const ICONS = { idle: "copy", success: "check", failure: "alert" } as const
+
 type CopyButtonProps = Omit<ComponentProps<typeof Button>, "icon" | "iconPosition" | "loading"> & {
     text: string
     successLabel: string
@@ -57,9 +59,13 @@ function CopyButton({
         timeoutRef.current = setTimeout(() => setResult(undefined), FEEDBACK_DURATION_MS)
     }
 
-    const label = result === "success" ? successLabel : result === "failure" ? failureLabel : children
+    const labels = [
+        { key: "idle", text: children, active: result === undefined },
+        { key: "success", text: successLabel, active: result === "success" },
+        { key: "failure", text: failureLabel, active: result === "failure" }
+    ]
     const announcement = result === "success" ? successLabel : result === "failure" ? failureLabel : ""
-    const classes = [result === "success" && "uk-copy-button--success", className].filter(Boolean).join(" ")
+    const classes = [result && `uk-copy-button--${result}`, className].filter(Boolean).join(" ")
 
     return (
         <>
@@ -67,10 +73,16 @@ function CopyButton({
                 {...rest}
                 variant={variant}
                 className={classes}
-                icon={result === "success" ? "check" : "copy"}
+                icon={ICONS[result ?? "idle"]}
                 onClick={handleClick}
             >
-                {label}
+                <span className="uk-copy-button__labels">
+                    {labels.map(({ key, text, active }) => (
+                        <span key={key} className="uk-copy-button__label" aria-hidden={active ? undefined : true}>
+                            {text}
+                        </span>
+                    ))}
+                </span>
             </Button>
             <VisuallyHidden role="status">{announcement}</VisuallyHidden>
         </>

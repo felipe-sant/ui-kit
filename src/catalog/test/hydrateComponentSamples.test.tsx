@@ -112,7 +112,7 @@ describe("hydrateComponentSamples", () => {
             const container = await clickInside("success")
 
             expect(writeText).toHaveBeenCalledOnce()
-            expect(container.querySelector("button")?.textContent).toBe(
+            expect(container.querySelector(".uk-copy-button__label:not([aria-hidden])")?.textContent).toBe(
                 propsOf("success").successLabel
             )
         })
@@ -123,11 +123,11 @@ describe("hydrateComponentSamples", () => {
             const failureContainer = await clickInside("failure")
             const successContainer = document.querySelector('[data-component-sample="copy-button-success"]')
 
-            expect(failureContainer.querySelector("button")?.textContent).toBe(
+            expect(failureContainer.querySelector(".uk-copy-button__label:not([aria-hidden])")?.textContent).toBe(
                 propsOf("failure").failureLabel
             )
             expect(writeText).not.toHaveBeenCalled()
-            expect(successContainer?.querySelector("button")?.textContent).toBe(
+            expect(successContainer?.querySelector(".uk-copy-button__label:not([aria-hidden])")?.textContent).toBe(
                 propsOf("success").children
             )
         })

@@ -15,8 +15,10 @@ describe("CopyButton no servidor", () => {
         })
 
         assert.match(html, /<button[^>]*type="button"[^>]*>/)
-        assert.match(html, /Copiar e-mail/)
-        assert.doesNotMatch(html, /Copiado|Falhou|oi@exemplo\.com/)
+        assert.match(html, /<span class="uk-copy-button__label">Copiar e-mail<\/span>/)
+        assert.match(html, /<span class="uk-copy-button__label" aria-hidden="true">Copiado<\/span>/)
+        assert.match(html, /<span class="uk-copy-button__label" aria-hidden="true">Falhou<\/span>/)
+        assert.doesNotMatch(html, /oi@exemplo\.com/)
         assert.match(html, /<span class="uk-visually-hidden" role="status"><\/span>/)
     })
 })
