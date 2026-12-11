@@ -530,6 +530,23 @@ describe("Lightbox: comportamento de camada", () => {
         expect(onCloseModal).not.toHaveBeenCalled()
     })
 
+    it("com um diálogo aberto por cima, as setas não trocam a imagem da ampliação de trás", () => {
+        const props = createProps()
+        render(
+            <>
+                <Lightbox {...props} />
+                <Modal open onClose={vi.fn()} title="Diálogo" closeLabel="Fechar diálogo">
+                    <p>Texto</p>
+                </Modal>
+            </>
+        )
+
+        pressKey("ArrowRight")
+        pressKey("ArrowLeft")
+
+        expect(props.onIndexChange).not.toHaveBeenCalled()
+    })
+
     it("marcada como aberta desde o servidor, aparece aberta depois que a página carrega, com foco e trava", async () => {
         const element = <Lightbox {...createProps()} />
         const container = document.createElement("div")

@@ -126,4 +126,9 @@ function registerLayer(layer: Layer, opener: Element | null, initialFocus: HTMLE
     }
 }
 
+function isTopLayer(element: HTMLElement): boolean {
+    return stack.at(-1)?.element === element
+}
+
+export { isTopLayer }
 export default registerLayer

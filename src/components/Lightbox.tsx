@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactElement } from "react"
 import { createPortal } from "react-dom"
 import IconButton from "./IconButton.tsx"
+import { isTopLayer } from "./layer/layerStack.ts"
 import useBackdropClick from "./layer/useBackdropClick.ts"
 import useLayer from "./layer/useLayer.ts"
 import usePortalTarget from "./layer/usePortalTarget.ts"
@@ -75,6 +76,9 @@ function LightboxLayer({
         }
 
         function handleKeyDown(event: KeyboardEvent): void {
+            if (overlayRef.current === null || !isTopLayer(overlayRef.current)) {
+                return
+            }
             if (event.key === "ArrowRight") {
                 goTo(1)
             } else if (event.key === "ArrowLeft") {
