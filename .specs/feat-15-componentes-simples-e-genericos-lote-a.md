@@ -29,6 +29,8 @@ Gerais
 - **RN-11** Os componentes existentes (Badge, Button, Chip, Icon, IconButton, Skeleton, Spinner, TextField) não mudam. Quando fizer sentido, os novos os reaproveitam como estão. Fonte: usuário.
 - **RN-12** Um texto formado só por espaços em branco vale como vazio. Um texto com conteúdo e espaços ao redor vale como preenchido e aparece como veio. Fonte: product-owner (issues #23 e #28).
 - **RN-13** A aparência final de cada componente passa pela designer (Helena) antes da entrega. Fonte: usuário.
+- **RN-28** Na imagem com reserva, o texto alternativo é obrigatório como propriedade e não tem valor padrão. Texto alternativo vazio é aceito e marca a imagem como decorativa. Fonte: decisão da #16 (D-15 da Rika), adotada aqui por orientação da orchestrator. Divergência aceita: a verificação automática não acusa a imagem que carrega com texto alternativo vazio.
+- **RN-27** A aparência segue a orientação da designer, detalhada no Desenho (D-01, D-04, D-06 e D-09): o resultado do botão que copia nunca é indicado só por cor, e o link de pular, o link com aparência de botão e a reserva da imagem continuam visíveis no modo de cores forçadas do sistema. Fonte: designer (respostas H-01 a H-03).
 - **RN-22** Os componentes não se defendem de texto obrigatório vazio ou só de espaços (texto e destino do link de pular, texto do link com aparência de botão, rótulos do botão que copia, texto alternativo da imagem não decorativa). O tipo exige a propriedade, e a verificação de acessibilidade acusa a falta de nome. Fonte: product-owner (resposta P-03), no mesmo sentido da P-03 da #9 e da #28.
 - **RN-23** Os nomes dos componentes são VisuallyHidden, SkipLink, ButtonLink, CopyButton e FallbackImage. Fonte: usuário (resposta U-07).
 
@@ -56,7 +58,7 @@ Botão que copia (CopyButton)
 
 Imagem com reserva (FallbackImage)
 
-- **RN-21** Mostra a imagem. Quando ela não carrega, mostra no lugar um bloco liso, com o texto alternativo como nome acessível (escondido do leitor de tela quando a imagem é decorativa). Não há nova tentativa automática. Trocar o endereço tenta carregar de novo. Endereço vazio mostra a reserva direto. A proporção do bloco fica com a designer (H-01). Fonte: portfólio e product-owner (resposta P-02).
+- **RN-21** Mostra a imagem. Quando ela não carrega, mostra no lugar um bloco liso, com o texto alternativo como nome acessível (escondido do leitor de tela quando a imagem é decorativa). Não há nova tentativa automática. Trocar o endereço tenta carregar de novo. Endereço vazio mostra a reserva direto. O bloco tem a proporção de mídia do kit (16:9), sem ícone nem texto visível. Fonte: portfólio, product-owner (resposta P-02) e designer (resposta H-01).
 
 ## Critérios de aceite
 
@@ -69,7 +71,8 @@ Gerais
 - **CA-05** QUANDO o pacote é carregado e cada componente é renderizado num ambiente sem janela de navegador ENTÃO nada DEVE quebrar e o HTML DEVE sair com o conteúdo esperado. Cobre RN-07.
 - **CA-07** QUANDO a branch é comparada com a principal ENTÃO os oito componentes existentes NÃO DEVEM ter mudado, nem os testes deles, e os blocos de estilo existentes DEVEM continuar iguais e na mesma ordem. Cobre RN-10, RN-11.
 - **CA-08** QUANDO um texto opcional é vazio ou só de espaços ENTÃO o componente DEVE se comportar como sem esse texto. QUANDO tem conteúdo com espaços ao redor ENTÃO DEVE aparecer como veio. Cobre RN-12.
-- **CA-44** QUANDO um texto obrigatório vem vazio ou só de espaços ENTÃO o componente DEVE renderizar sem defesa, e a verificação de acessibilidade DEVE acusar a falta de nome (no link de pular, no link com aparência de botão, no botão que copia e na imagem não decorativa). QUANDO a propriedade obrigatória falta ENTÃO a checagem de tipos DEVE recusar. Cobre RN-22, RN-05.
+- **CA-44** QUANDO um texto obrigatório vem vazio ou só de espaços (texto e destino do link de pular, texto do link com aparência de botão, rótulos do botão que copia) ENTÃO o componente DEVE renderizar sem defesa, e a verificação de acessibilidade DEVE acusar a falta de nome. QUANDO a propriedade obrigatória falta, inclusive o texto alternativo da imagem ENTÃO a checagem de tipos DEVE recusar. Cobre RN-22, RN-28, RN-05.
+- **CA-48** QUANDO a imagem recebe texto alternativo vazio ENTÃO ela DEVE ser tratada como decorativa: a imagem que carrega passa na verificação de acessibilidade, e a reserva fica escondida do leitor de tela. O texto alternativo continua obrigatório como propriedade, sem valor padrão. Cobre RN-28, RN-21.
 
 Catálogo
 
@@ -88,7 +91,7 @@ Texto só para leitor de tela
 Link "pular para o conteúdo"
 
 - **CA-12** QUANDO é renderizado com o destino e o texto ENTÃO DEVE ser um link para o elemento do destino, com o texto recebido como nome. Cobre RN-15, RN-02.
-- **CA-13** QUANDO a pessoa aperta Tab ao abrir a página e o link é o primeiro item ENTÃO ele DEVE receber foco e ficar visível, e QUANDO aperta Enter ENTÃO DEVE seguir para o destino. Sem foco, ele DEVE ficar fora da vista. Cobre RN-04, RN-15.
+- **CA-13** QUANDO a pessoa aperta Tab ao abrir a página e o link é o primeiro item ENTÃO ele DEVE receber foco e ficar visível, e QUANDO aperta Enter ENTÃO DEVE seguir para o destino. Sem foco, ele DEVE ficar fora da vista, escondido como o texto só para leitor de tela. Com foco, DEVE aparecer fixo no canto superior esquerdo, afastado da borda, com o visual do botão principal e o anel de foco, acima do cabeçalho da página. Cobre RN-04, RN-15, RN-27.
 - **CA-14** QUANDO é desligado temporariamente ENTÃO NÃO DEVE receber foco nem ser alcançado pelo leitor de tela. Cobre RN-15.
 
 Link com aparência de botão
@@ -105,8 +108,9 @@ Link com aparência de botão
 Botão que copia
 
 - **CA-23** QUANDO a pessoa aciona o botão por clique, Enter ou Espaço ENTÃO o texto recebido DEVE ser copiado para a área de transferência, exatamente como veio. Cobre RN-04, RN-19.
-- **CA-24** QUANDO a cópia dá certo ENTÃO o texto do botão DEVE trocar para o texto de sucesso e o sucesso DEVE ser anunciado na região de status. Depois de 2,2 segundos, o botão DEVE voltar ao texto inicial e a região DEVE ficar vazia. Cobre RN-20.
-- **CA-25** QUANDO o navegador recusa a cópia ENTÃO o texto do botão DEVE trocar para o texto de falha e a falha DEVE ser anunciada, sem erro sem tratamento, voltando ao inicial depois de 2,2 segundos. Cobre RN-20, RN-26.
+- **CA-24** QUANDO a cópia dá certo ENTÃO o texto do botão DEVE trocar para o texto de sucesso, na cor de sucesso, com o ícone de confirmação no lugar do ícone de copiar, e o sucesso DEVE ser anunciado na região de status. Depois de 2,2 segundos, o botão DEVE voltar ao texto e ao ícone iniciais e a região DEVE ficar vazia. Cobre RN-20, RN-27.
+- **CA-47** QUANDO o texto do botão que copia troca entre o inicial, o de sucesso e o de falha ENTÃO a largura do botão NÃO DEVE mudar, e o leitor de tela DEVE ler só o texto do estado atual. Cobre RN-20, RN-27.
+- **CA-25** QUANDO o navegador recusa a cópia ENTÃO o texto do botão DEVE trocar para o texto de falha, na cor de perigo, com o ícone de alerta no lugar do ícone de copiar, e a falha DEVE ser anunciada, sem erro sem tratamento, voltando ao inicial depois de 2,2 segundos. Cobre RN-20, RN-26, RN-27.
 - **CA-26** QUANDO o navegador não oferece a área de transferência ENTÃO o resultado DEVE ser o mesmo do CA-25. Cobre RN-26.
 - **CA-27** QUANDO a pessoa aciona o botão de novo antes de voltar ao inicial ENTÃO DEVE copiar de novo, mostrar o novo resultado e contar os 2,2 segundos a partir desse acionamento. QUANDO o componente sai da tela antes do fim ENTÃO nada DEVE ser atualizado depois disso (sem aviso no console). Cobre RN-19, RN-20.
 - **CA-28** QUANDO o texto a copiar é vazio ENTÃO o botão DEVE copiar o vazio e mostrar o resultado normalmente. Cobre RN-19.
@@ -114,7 +118,7 @@ Botão que copia
 Imagem com reserva
 
 - **CA-30** QUANDO a imagem carrega ENTÃO DEVE aparecer a imagem com o texto alternativo recebido e os atributos comuns de imagem repassados. Cobre RN-21.
-- **CA-31** QUANDO a imagem não carrega ENTÃO DEVE aparecer o bloco liso de reserva, com o texto alternativo como nome acessível, e NÃO DEVE haver nova tentativa automática. Cobre RN-21.
+- **CA-31** QUANDO a imagem não carrega ENTÃO DEVE aparecer o bloco liso de reserva, na cor de reserva do kit, com cantos arredondados, na largura da imagem e na proporção 16:9, sem ícone nem texto visível, com o texto alternativo como nome acessível, e NÃO DEVE haver nova tentativa automática. Cobre RN-21, RN-27.
 - **CA-32** QUANDO a imagem já falhou antes de a página ficar interativa (página renderizada no servidor ou no catálogo) ENTÃO a reserva DEVE aparecer assim que o componente monta (proposta técnica D-05). Cobre RN-07, RN-21.
 - **CA-33** QUANDO o endereço muda depois de uma falha ENTÃO o componente DEVE tentar carregar o novo endereço. QUANDO o endereço é vazio ENTÃO DEVE mostrar a reserva direto. Cobre RN-21.
 - **CA-34** QUANDO a imagem é decorativa ENTÃO ela e a reserva DEVEM ficar escondidas do leitor de tela. Cobre RN-21.
@@ -124,7 +128,7 @@ Tela
 - **CA-35** QUANDO o link com aparência de botão, o botão que copia e o link de pular aparecem no celular ENTÃO a área de toque DEVE ter pelo menos a altura mínima de toque do kit (2,75rem). A imagem e a reserva DEVEM ocupar a largura disponível sem rolagem lateral, e a seção de componentes do catálogo NÃO DEVE criar rolagem lateral. Cobre RN-04.
 - **CA-36** QUANDO a página está em tamanho de computador ENTÃO os componentes existentes e o restante do catálogo DEVEM continuar como antes. Verificado por QA e designer. Cobre RN-11.
 - **CA-37** QUANDO um link ou botão novo recebe foco pelo teclado ENTÃO DEVE aparecer o contorno de foco do kit (2 pixels na cor de foco, afastado 2 pixels), sem depender de estilo global de quem usa. Cobre RN-04.
-- **CA-38** QUANDO o sistema está em modo de cores forçadas ENTÃO o link de pular e a reserva da imagem DEVEM seguir a regra definida pela designer (H-02). Cobre RN-13.
+- **CA-38** QUANDO o sistema está em modo de cores forçadas ENTÃO o link de pular DEVE ter borda de 1 pixel na cor de texto de botão do sistema, o link com aparência de botão na variação principal DEVE ter a mesma borda, e a reserva da imagem DEVE usar o fundo do sistema com borda de 1 pixel na cor de texto do sistema. Cobre RN-13, RN-27.
 - **CA-39** QUANDO a designer confere os cinco componentes ENTÃO a aparência final DEVE ter o aval dela antes da entrega. Cobre RN-13.
 
 ## Critérios de sucesso
@@ -154,22 +158,22 @@ Tela
 | Componentes | Um arquivo por componente, `export default`, sem comentários | `src/components/VisuallyHidden.tsx`, `SkipLink.tsx`, `ButtonLink.tsx`, `CopyButton.tsx`, `FallbackImage.tsx`. Testes em `src/components/test/<Nome>.test.tsx` |
 | Entrada pública | `src/index.ts` | Uma linha `export { default as <Nome> } from "./components/<Nome>.tsx"` por componente, em ordem alfabética entre as existentes. Nada do catálogo é importado aqui |
 | Estilos | `src/styles/components.css` | Um bloco por componente acrescentado no fim do arquivo, sem mexer nos blocos existentes |
-| Lista de amostras (T1) | Fonte única das amostras, usada no HTML gerado e no navegador | `src/catalog/componentSamples.tsx`: lista de `ComponentSample` (`name`, `caption`, `element`, este um elemento React com as propriedades da amostra). Começa vazia; cada tarefa de componente acrescenta as próprias amostras |
+| Lista de amostras (T1) | Fonte única das amostras, usada no HTML gerado e no navegador | `src/catalog/componentSamples.tsx`: lista de `ComponentSample` com o contrato implementado `{ name, title, legend, render, forceClipboardFailure? }`, em que `render` devolve o elemento React da amostra e `forceClipboardFailure` marca a amostra de falha da cópia (D-07). Cada tarefa de componente acrescentou as próprias amostras |
 | HTML do catálogo (T1) | Seção "Componentes" com `id="componentes"` | O `buildCatalog.ts` carrega a lista com o `runnerImport` do Vite, renderiza cada amostra com `renderToString` dentro de `<div class="catalog-component-sample" data-component-sample="<name>">` e passa o resultado ao `buildCatalogHtml`. Lista vazia, seção ausente. Liga `components.css` (copiado para `dist/catalog`) |
-| Vida do catálogo (T1) | Interação de verdade na página gerada | Entrada só do catálogo, `src/catalog/hydrateComponentSamples.tsx`: para cada `data-component-sample`, procura a amostra de mesmo nome na lista e chama `hydrateRoot` com o mesmo elemento. O `buildCatalog.ts` empacota essa entrada com o Vite, com o React incluído, num script clássico (formato `iife`, não módulo, porque o navegador recusa script de módulo em página aberta do arquivo) em `dist/catalog/components.js`, ligado no fim da página |
+| Vida do catálogo (T1) | Interação de verdade na página gerada | Entrada só do catálogo, `src/catalog/hydrateComponentSamples.tsx`: para cada `data-component-sample`, procura a amostra de mesmo nome na lista e chama `hydrateRoot` com o mesmo elemento. O `buildCatalog.ts` empacota essa entrada com o Vite, com o React incluído e o JSX de produção (sem o código de desenvolvimento do React, corrigido no 7179514), num script clássico (formato `iife`, não módulo, porque o navegador recusa script de módulo em página aberta do arquivo) em `dist/catalog/components.js`, ligado no fim da página |
 | Renderização no servidor (T2) | Prova do CA-05 sem diretiva de ambiente | Apoio `src/testing/renderOnServer.ts`, que carrega um módulo `.tsx` com o `runnerImport` do Vite e chama `renderToString` num processo Node sem `window`. Cada componente tem o próprio `src/components/test/<Nome>.server.test.ts` (`node:test`, com `createElement`, sem JSX), sem arquivo de teste compartilhado |
 
 ### Decisões técnicas propostas
 
-- **D-01 Link com aparência de botão:** gera as classes do botão (`uk-button`, `uk-button--<variação>`, `uk-button--<tamanho>`) mais `uk-button-link`, sem renderizar o Button (que é um elemento botão). O componente Button não muda. O bloco `uk-button-link` só tira o sublinhado e garante a área de toque. As regras de desabilitado do botão não se aplicam a links. O `base.css` do kit não tem regra para links, então nada sobrepõe as cores do botão; se isso mudar, a T5 ganha um teste de que o link visitado mantém a cor do botão.
+- **D-01 Link com aparência de botão:** gera as classes do botão (`uk-button`, `uk-button--<variação>`, `uk-button--<tamanho>`) mais `uk-button-link`, sem renderizar o Button (que é um elemento botão). O componente Button não muda. O bloco `uk-button-link` tira o sublinhado, mantém o cursor de mão e garante a área de toque; foco e toque são os do botão. O link não tem estado desabilitado. Em cores forçadas, a variação principal ganha borda de 1px em `ButtonText` (designer). O `base.css` do kit não tem regra para links, então nada sobrepõe as cores do botão; se isso mudar, a T5 ganha um teste de que o link visitado mantém a cor do botão.
 - **D-02 Link interno com o componente de quem usa:** uma propriedade opcional recebe o componente de link (por exemplo, o do roteador), que é chamado com o destino, as classes e os demais atributos. Com o destino marcado como externo, o componente sempre usa a âncora simples, porque o roteador não serve para outro site. O aviso de externo usa um trecho com a classe `uk-visually-hidden` dentro do link.
 - **D-03 Texto só para leitor de tela:** conteúdo vazio mantém o elemento vazio, porque uma região de status precisa existir antes de receber o anúncio.
-- **D-04 Link de pular:** classe `uk-skip-link`, fora da vista por deslocamento e visível com foco, acima do resto da página. O "desligar" usa o atributo `inert`.
+- **D-04 Link de pular:** classe `uk-skip-link`. Fora de foco, sai da vista por recorte, com as mesmas regras do `uk-visually-hidden`, e não por deslocamento, como dizia a proposta inicial (divergência aceita, orientação da designer). Com foco, fixo no canto superior esquerdo com margem `space-4`, visual do botão principal (degradê da marca e texto em `brand-ink`), anel de foco do kit e camada acima do cabeçalho. Em cores forçadas, borda de 1px em `ButtonText`. O "desligar" usa o atributo `inert` (designer).
 - **D-05 Imagem com reserva antes da interação:** se a imagem falha antes de o React assumir a página (servidor ou catálogo), o aviso de erro já passou. Ao montar, o componente confere se a imagem terminou de carregar sem largura natural e, nesse caso, mostra a reserva. A reserva vale para o endereço que falhou; trocar o endereço tenta de novo.
-- **D-06 Botão que copia:** reaproveita o Button do kit, variação secundária, com o ícone `copy`, sem alterá-lo. O anúncio usa um elemento com a classe `uk-visually-hidden` e papel de status, como o Spinner já faz. A área de transferência só é acessada no acionamento, nunca na importação nem na renderização. O tempo de 2,2 segundos é uma constante com nome. Nos testes, a área de transferência e o relógio são falsificados (fronteiras), nos três casos: aceita, recusa e ausente. No sucesso, o ícone troca para `check` e o texto de sucesso usa a cor `success-ink`; na falha e no estado inicial, o ícone é `copy` (orientação da designer, H-03).
-- **D-07 Falha de cópia no catálogo:** num navegador comum a cópia dá certo, então a amostra de falha precisa forçar a recusa sem mudar o componente. Proposta: o script do catálogo, só no contêiner da amostra de falha, intercepta o acionamento antes do componente e troca a cópia do navegador por uma que recusa, restaurando a original logo depois. Nada disso entra no pacote.
+- **D-06 Botão que copia:** reaproveita o Button do kit, variação secundária, com o ícone `copy`, sem alterá-lo. O anúncio usa um elemento com a classe `uk-visually-hidden` e papel de status, como o Spinner já faz. A área de transferência só é acessada no acionamento, nunca na importação nem na renderização. O tempo de 2,2 segundos é uma constante com nome. Nos testes, a área de transferência e o relógio são falsificados (fronteiras), nos três casos: aceita, recusa e ausente. Aparência (designer, H-03): normal, botão secundário com ícone `copy` e o rótulo; sucesso, ícone `check` e texto de sucesso em `success-ink`; falha, ícone `alert` e texto de falha em `danger-ink`; os dois por 2,2 segundos, depois volta. Os três textos ficam empilhados no mesmo lugar, para a largura ser fixa pelo maior, e os dois inativos ficam escondidos do leitor de tela. O anúncio vai na região de status escondida. O resultado nunca é indicado só por cor (o ícone e o texto também mudam).
+- **D-07 Falha de cópia no catálogo:** num navegador comum a cópia dá certo, então a amostra de falha precisa forçar a recusa sem mudar o componente. Implementado: a amostra marcada com `forceClipboardFailure` tem o script do catálogo, só no contêiner dela, intercepta o acionamento antes do componente e troca a cópia do navegador por uma que recusa, restaurando a original logo depois. Nada disso entra no pacote.
 - **D-08 Imagem no catálogo:** a amostra que carrega usa uma imagem embutida na própria página (sem arquivo externo), e a amostra de falha usa um endereço que não existe.
-- **D-09 Valores do estilo:** reserva com `bg-placeholder` (existe nos tokens do kit); proporção provisória `ratio-media` até a resposta da H-01; área de toque com `hit-min`; foco com `focus-ring`. Valores sem token ficam fixos no estilo, como na #9.
+- **D-09 Valores do estilo:** reserva com `bg-placeholder` (existe nos tokens do kit); reserva com `ratio-media` (16:9, H-01), `radius`, largura da imagem, sem ícone nem texto, e em cores forçadas fundo `Canvas` com borda de 1px em `CanvasText` (H-02); área de toque com `hit-min`; foco com `focus-ring`. Valores sem token ficam fixos no estilo, como na #9.
 
 ### Nomes das classes (proposta)
 
@@ -194,7 +198,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Fase 1 (paralelo):** T1 [P], T2 [P]. A T1 é commitada assim que estiver pronta, para a #16 partir dela.
   - Gate de fase: `npm run build`, `npm test`, `npx tsc`, `npm run catalog`.
 - **Fase 2 (paralelo, depois da Fase 1):** T3 [P], T4 [P], T5 [P], T6 [P], T7 [P].
-  - Só a parte de estilo da T7 (proporção) e as regras de cores forçadas da T4 e da T7 esperam a designer (H-01 e H-02).
+  - A orientação da designer (H-01 a H-03) foi aplicada depois das tarefas, num commit próprio.
   - Gate de fase: `npm run build`, `npm test`, `npx tsc`, `npm run catalog`, `npm pack --dry-run`.
 - **Fase 3 (sequencial):** T8.
   - Gate de fase: o mesmo da Fase 2, agora com o consumidor de teste usando os cinco componentes. Depois, validação da aparência pela designer, conferência do QA no catálogo aberto no navegador e revisão.
@@ -220,7 +224,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário e integração (`node:test` e Vitest). Devem falhar primeiro: "mostra a seção de componentes com as amostras recebidas", "o catálogo gerado carrega o estilo e o script dos componentes" e "a amostra ativada responde ao clique".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`, `npm run catalog`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit cc6c352). Vermelho: "mostra a seção de componentes com as amostras recebidas", "liga o estilo e o script dos componentes", "o catálogo gerado traz o estilo e o script dos componentes, com o script clássico", e o teste de ativação por módulo ausente ("Failed to resolve import ../hydrateComponentSamples.tsx"). Correção posterior do script do catálogo no 7179514 (vermelho: "o script gerado não leva o código de desenvolvimento do React", por `jsxDEV` no script, e "o script gerado roda numa página sem erro e a amostra de cópia responde ao clique"). Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T2 [P] Criar o apoio de teste de renderização no servidor
 
@@ -238,7 +242,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "falha quando o módulo acessa a janela ao ser importado".
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 9f32b4d). Vermelho: `ERR_MODULE_NOT_FOUND` de `renderOnServer.ts`, depois "falha quando o módulo acessa a janela ao ser importado". Conversões de tipo retiradas dos testes e do apoio no c9a8c17. Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T3 [P] Adicionar o VisuallyHidden
 
@@ -255,25 +259,25 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário (Vitest) e `node:test`. Deve falhar primeiro: "o conteúdo é lido pelo leitor de tela e fica fora da vista".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 3ef84d9). Vermelho: "Failed to resolve import ../VisuallyHidden.tsx". Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T4 [P] Adicionar o SkipLink
 
 - **O quê:** criar o link de pular, fora da vista até receber foco, com destino e texto por propriedade e opção de desligar.
 - **Onde:** `src/components/SkipLink.tsx`, `src/components/test/SkipLink.test.tsx`, `src/components/test/SkipLink.server.test.ts`, `src/styles/components.css` (bloco `uk-skip-link`), teste do estilo em `src/styles/test/`, `src/index.ts`, `src/catalog/componentSamples.tsx`.
 - **Dev:** dev da #15.
-- **Depende de:** T1, T2. A regra de cores forçadas espera a H-02.
+- **Depende de:** T1, T2.
 - **Reaproveita:** o SkipLink do portfólio, trocando o texto traduzido pelo recebido, e o contorno de foco do kit.
-- **Atende:** RN-01, RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-08, RN-10, RN-15, RN-22, RN-23, CA-01, CA-02, CA-03, CA-05, CA-06, CA-12, CA-13, CA-14, CA-35, CA-37, CA-38, CA-44.
+- **Atende:** RN-01, RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-08, RN-10, RN-15, RN-22, RN-23, CA-01, CA-02, CA-03, CA-05, CA-06, CA-12, CA-13, CA-14, CA-35, CA-37, CA-38, CA-44, RN-27.
 - **Pronto quando:**
   - Os testes cobrem: link para o destino com o texto como nome; recebe foco; desligado não recebe foco; texto vazio ou só de espaços renderiza sem defesa e a verificação acusa link sem nome; falta de texto ou de destino recusada pelo tipo (`expectTypeOf`, sem comentário); verificação de acessibilidade sem violação no uso correto; renderização no servidor.
-  - O teste do estilo confere que o link fica fora da vista sem foco, aparece com foco e tem a área de toque mínima, e a regra de cores forçadas da H-02.
+  - O teste do estilo confere que o link fica fora da vista sem foco, aparece com foco e tem a área de toque mínima, e a borda de 1px em `ButtonText` em cores forçadas.
   - Exportado em `src/index.ts` e com amostra no catálogo (legenda dizendo para apertar Tab).
   - Commit: `Feat :sparkles: [#15] Adiciona o componente SkipLink`.
 - **Teste:** unitário (Vitest) e `node:test` do estilo. Deve falhar primeiro: "é um link para o destino com o texto recebido".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit dd2b9f6). Vermelho: módulo SkipLink ausente e, no estilo, "regra .uk-skip-link não encontrada". Orientação da designer aplicada no cdc408f (11 testes falharam antes). Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T5 [P] Adicionar o ButtonLink
 
@@ -282,7 +286,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Dev:** dev da #15.
 - **Depende de:** T1, T2.
 - **Reaproveita:** as classes do Button sem alterá-lo (D-01), a classe `uk-visually-hidden`, o ButtonLink e o ExternalButtonLink do portfólio, fundidos.
-- **Atende:** RN-01, RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-08, RN-10, RN-11, RN-12, RN-16, RN-17, RN-18, RN-22, RN-23, RN-24, RN-25, CA-01, CA-02, CA-03, CA-05, CA-06, CA-07, CA-08, CA-16, CA-17, CA-18, CA-19, CA-20, CA-22, CA-35, CA-37, CA-44, CA-45, CA-46.
+- **Atende:** RN-01, RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-08, RN-10, RN-11, RN-12, RN-16, RN-17, RN-18, RN-22, RN-23, RN-24, RN-25, CA-01, CA-02, CA-03, CA-05, CA-06, CA-07, CA-08, CA-16, CA-17, CA-18, CA-19, CA-20, CA-22, CA-35, CA-37, CA-44, CA-45, CA-46, RN-27, CA-38.
 - **Pronto quando:**
   - Os testes cobrem: link de verdade nos dois destinos, sem papel de botão; marcado como externo, nova aba e proteção de origem, mesmo com endereço que parece interno; sem a marca, mesma aba, mesmo com endereço que parece externo; aviso de externo lido e fora da vista, ausente quando vazio ou só de espaços, e com espaços ao redor mostrado como veio; componente de link de quem usa recebe destino, classes e atributos, e não é usado no externo; principal e médio por padrão; as três variações e os três tamanhos com as classes do botão; repasse de atributos e referência; texto vazio sem defesa, com a verificação acusando link sem nome; falta de texto ou destino recusada pelo tipo; verificação de acessibilidade sem violação nos dois destinos; renderização no servidor.
   - O teste do estilo confere que o link não tem sublinhado e tem a área de toque mínima, e que a palavra longa quebra (herdado do botão).
@@ -291,7 +295,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário (Vitest) e `node:test` do estilo. Deve falhar primeiro: "marcado como externo, abre em outra aba com proteção de origem".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 20e9a68). Vermelho: módulo ButtonLink ausente e "regra .uk-button-link não encontrada". Orientação da designer aplicada no cdc408f. Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T6 [P] Adicionar o CopyButton
 
@@ -299,8 +303,8 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Onde:** `src/components/CopyButton.tsx`, `src/components/test/CopyButton.test.tsx`, `src/components/test/CopyButton.server.test.ts`, `src/styles/components.css` (bloco `uk-copy-button`, se precisar), `src/index.ts`, `src/catalog/componentSamples.tsx`, `src/catalog/hydrateComponentSamples.tsx` (só a recusa forçada da amostra de falha, D-07).
 - **Dev:** dev da #15.
 - **Depende de:** T1, T2.
-- **Reaproveita:** o Button e os ícones `copy` e `check` do kit sem alterá-los (D-06, com o ícone `check` e a cor `success-ink` no sucesso, pela H-03), a classe `uk-visually-hidden`, o CopyEmailButton e o hook de cópia do portfólio.
-- **Atende:** RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-08, RN-10, RN-11, RN-12, RN-19, RN-20, RN-22, RN-23, RN-26, CA-02, CA-03, CA-05, CA-06, CA-07, CA-08, CA-23, CA-24, CA-25, CA-26, CA-27, CA-28, CA-35, CA-37, CA-40, CA-44.
+- **Reaproveita:** o Button e os ícones `copy`, `check` e `alert` do kit sem alterá-los (D-06, com o ícone `check` e a cor `success-ink` no sucesso, pela H-03, e o ícone `alert` com `danger-ink` na falha: divergência aceita em relação à proposta de manter o ícone de copiar), a classe `uk-visually-hidden`, o CopyEmailButton e o hook de cópia do portfólio.
+- **Atende:** RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-08, RN-10, RN-11, RN-12, RN-19, RN-20, RN-22, RN-23, RN-26, CA-02, CA-03, CA-05, CA-06, CA-07, CA-08, CA-23, CA-24, CA-25, CA-26, CA-27, CA-28, CA-35, CA-37, CA-40, CA-44, RN-27, CA-47.
 - **Pronto quando:**
   - Os testes, com a área de transferência e o relógio falsificados, cobrem: copia o texto exato ao acionar; sucesso troca o texto e anuncia; recusa e ausência da área de transferência trocam para a falha e anunciam, sem erro sem tratamento; volta ao inicial e esvazia o anúncio depois de 2,2 segundos; novo acionamento reinicia a contagem; sair da tela antes do fim não gera atualização; texto a copiar vazio copia o vazio; rótulo vazio ou só de espaços sem defesa, com a verificação acusando botão sem nome; falta de algum dos três textos ou do texto a copiar recusada pelo tipo; verificação de acessibilidade sem violação no estado inicial, no sucesso e na falha; renderização no servidor sem tocar na área de transferência.
   - Um teste da ativação do catálogo mostra que a amostra de falha mostra a falha e que a amostra de sucesso não é afetada.
@@ -310,25 +314,25 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário (Vitest) e `node:test`. Devem falhar primeiro: "copia o texto recebido e mostra o texto de sucesso" e "mostra o texto de falha quando o navegador recusa a cópia".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`, `npm run catalog`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit ea4a64a). Vermelho: módulo CopyButton ausente e, no catálogo, "expected [] to deeply equal [ 'copy-button-success', ... ]". Orientação da designer aplicada no cdc408f. Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T7 [P] Adicionar o FallbackImage
 
 - **O quê:** criar a imagem que mostra um bloco liso de reserva quando não carrega, inclusive quando a falha acontece antes de a página ficar interativa, e as amostras do catálogo.
 - **Onde:** `src/components/FallbackImage.tsx`, `src/components/test/FallbackImage.test.tsx`, `src/components/test/FallbackImage.server.test.ts`, `src/styles/components.css` (blocos `uk-fallback-image` e `uk-fallback-image__placeholder`), teste do estilo em `src/styles/test/`, `src/index.ts`, `src/catalog/componentSamples.tsx`.
 - **Dev:** dev da #15.
-- **Depende de:** T1, T2. A proporção da reserva espera a H-01 e a regra de cores forçadas espera a H-02; até lá vale a proporção provisória (D-09).
+- **Depende de:** T1, T2.
 - **Reaproveita:** o FallbackImage do portfólio e o token `bg-placeholder`.
-- **Atende:** RN-01, RN-03, RN-05, RN-06, RN-07, RN-08, RN-10, RN-21, RN-22, RN-23, CA-01, CA-02, CA-03, CA-05, CA-06, CA-30, CA-31, CA-32, CA-33, CA-34, CA-35, CA-38, CA-41, CA-44.
+- **Atende:** RN-01, RN-03, RN-05, RN-06, RN-07, RN-08, RN-10, RN-21, RN-22, RN-23, CA-01, CA-02, CA-03, CA-05, CA-06, CA-30, CA-31, CA-32, CA-33, CA-34, CA-35, CA-38, CA-41, CA-44, RN-27.
 - **Pronto quando:**
-  - Os testes cobrem: imagem com texto alternativo e atributos repassados; reserva ao falhar, com o texto alternativo como nome; nenhuma nova tentativa depois da falha; falha anterior à montagem (D-05); troca de endereço tenta de novo; endereço vazio mostra a reserva direto; decorativa escondida do leitor de tela nos dois estados; texto alternativo vazio ou só de espaços sem defesa, com a verificação acusando imagem sem nome; falta do texto alternativo recusada pelo tipo; verificação de acessibilidade sem violação com imagem e com reserva; renderização no servidor.
-  - O teste do estilo confere a cor e a proporção da reserva (a da H-01), a largura total e a regra de cores forçadas da H-02.
+  - Os testes cobrem: imagem com texto alternativo e atributos repassados; reserva ao falhar, com o texto alternativo como nome; nenhuma nova tentativa depois da falha; falha anterior à montagem (D-05); troca de endereço tenta de novo; endereço vazio mostra a reserva direto; decorativa escondida do leitor de tela nos dois estados; texto alternativo vazio tratado como decorativa (RN-28); falta do texto alternativo recusada pelo tipo; verificação de acessibilidade sem violação com imagem e com reserva; renderização no servidor.
+  - O teste do estilo confere a cor, os cantos e a proporção 16:9 da reserva, a largura total, e o fundo `Canvas` com borda `CanvasText` em cores forçadas.
   - Exportado em `src/index.ts` e com amostras no catálogo: uma imagem embutida que carrega e um endereço que não existe (D-08).
   - Commit: `Feat :sparkles: [#15] Adiciona o componente FallbackImage`.
 - **Teste:** unitário (Vitest) e `node:test`. Deve falhar primeiro: "mostra a reserva quando a imagem não carrega".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`, `npm run catalog`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 1cc3a6f). Vermelho: módulo FallbackImage ausente e regra de estilo ausente. Orientação da designer aplicada no cdc408f. Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T8 Fechar o lote com o consumidor de teste e a validação da aparência
 
@@ -345,7 +349,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** integração (`node:test`). Deve falhar primeiro: "o consumidor importa os cinco componentes novos", antes de acrescentá-los à lista.
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`, `npm run build`, `npm pack --dry-run`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** em-andamento. O consumidor de teste já usa os cinco componentes, acrescentados junto com cada um (3ef84d9, dd2b9f6, 20e9a68, ea4a64a e 1cc3a6f). Falta o aval da designer (Helena) e o QA (Gabi).
 
 ### T9 Documentar os cinco componentes na wiki
 
@@ -357,6 +361,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Atende:** RN-09.
 - **Pronto quando:**
   - Cada página traz as propriedades, os padrões e as regras de acessibilidade como implementados, com as classes `uk-`, e diz que todo texto vem por propriedade. A do ButtonLink explica como passar o componente de link do roteador; a do CopyButton, os três textos e o tempo de 2,2 segundos.
+  - A página do ButtonLink explica que o componente de link passado precisa aceitar `href`; o do React Router (que usa `to`) precisa de um adaptador, com exemplo.
   - Commit local, sem envio: `Docs :bulb: [#15] Documenta os componentes do lote A`.
 - **Teste:** nenhum.
 - **Gate:** releitura das páginas e conferência dos links.
@@ -367,16 +372,18 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 
 ### Para a designer (Helena)
 
-- **H-01 Proporção da reserva da imagem:** qual proporção o bloco de reserva usa. Sugestão: a proporção de mídia do kit (16:9), que fica como provisória até a resposta.
-- **H-02 Cores forçadas:** como o link de pular e a reserva da imagem aparecem no modo de cores forçadas do sistema, como o ponto do Badge ganhou regra na #25. Sugestão: borda visível com as cores do sistema nos dois.
-- **H-03 Ícone do botão que copia (respondida pela designer):** no sucesso, o ícone troca para `check` e o texto de sucesso usa a cor `success-ink`. Ver D-06.
+Nenhuma em aberto. Respondidas:
+
+- **H-01:** a reserva da imagem usa a proporção de mídia do kit (16:9), com cantos arredondados, na largura da imagem, sem ícone nem texto. Ver RN-21, CA-31 e D-09.
+- **H-02:** em cores forçadas, a reserva usa o fundo do sistema com borda de 1px na cor de texto do sistema; o link de pular e o link principal com aparência de botão ganham borda de 1px na cor de texto de botão do sistema. Ver CA-38, D-01, D-04 e D-09.
+- **H-03:** botão que copia: ícone de copiar no normal, de confirmação com texto em cor de sucesso no sucesso, de alerta com texto em cor de perigo na falha; largura fixa pelos três textos; nunca só cor. Ver CA-24, CA-25, CA-47 e D-06.
 
 ### Para o product-owner
 
 Nenhuma em aberto. Respondidas:
 
 - **P-01:** o texto do botão troca para o de sucesso ou o de falha, ambos por propriedade, por um tempo fixo de 2,2 segundos (constante com nome), e volta ao inicial; o resultado é anunciado numa região de status. Ver RN-20.
-- **P-02:** a reserva é um bloco liso, o texto alternativo é o nome acessível, não há nova tentativa automática, trocar o endereço tenta de novo e endereço vazio mostra a reserva. A proporção fica com a designer (H-01). Ver RN-21.
+- **P-02:** a reserva é um bloco liso, o texto alternativo é o nome acessível, não há nova tentativa automática, trocar o endereço tenta de novo e endereço vazio mostra a reserva. A proporção é 16:9 (H-01). Ver RN-21.
 - **P-03:** sem defesa: o tipo exige e a verificação de acessibilidade acusa. Ver RN-22.
 - **P-04:** copiar vazio copia o vazio. Ver RN-19.
 
@@ -391,4 +398,4 @@ Nenhuma em aberto. Respondidas:
 - **U-05:** a #15 cria a estrutura da seção de componentes do catálogo num commit pequeno e logo (T1); a #16 parte dela depois.
 - **U-06:** o catálogo mostra os componentes com interação de verdade (o botão que copia mostra sucesso e falha, a imagem mostra a reserva). Ver RN-08, CA-40 a CA-43 e T1.
 - **U-07:** nomes VisuallyHidden, SkipLink, ButtonLink, CopyButton e FallbackImage. Ver RN-23.
-- **U-08:** a regra de cores forçadas fica com a designer (H-02).
+- **U-08:** a regra de cores forçadas ficou com a designer e foi respondida na H-02.
