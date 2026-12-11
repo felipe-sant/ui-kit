@@ -8,6 +8,7 @@ const buildComponentsScript = async (projectRoot: string, outputFolder: string):
         root: projectRoot,
         configFile: false,
         logLevel: "warn",
+        oxc: { jsx: { runtime: "automatic", development: false } },
         define: { "process.env.NODE_ENV": JSON.stringify("production") },
         build: {
             outDir: outputFolder,

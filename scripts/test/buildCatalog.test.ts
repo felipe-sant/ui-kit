@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { after, describe, it } from "node:test"
+import { JSDOM } from "jsdom"
 
 const scriptPath = join(dirname(import.meta.dirname), "buildCatalog.ts")
 const outputFolder = mkdtempSync(join(tmpdir(), "ui-kit-catalog-"))
@@ -62,5 +63,37 @@ describe("comando catalog", () => {
         assert.ok(script.length > 0)
         assert.doesNotMatch(script, /^\s*(import|export)\s/m)
         assert.match(readFileSync(join(catalogFolder, "index.html"), "utf8"), /<script src="components\.js"><\/script>/)
+    })
+
+    it("o script gerado não leva o código de desenvolvimento do React", () => {
+        const catalogFolder = join(outputFolder, "production-script")
+
+        execFileSync("node", [scriptPath, catalogFolder])
+
+        const script = readFileSync(join(catalogFolder, "components.js"), "utf8")
+        assert.doesNotMatch(script, /jsxDEV/)
+        assert.doesNotMatch(script, /ui-kit-worktrees|\/src\/components\//)
+    })
+
+    it("o script gerado roda numa página sem erro e a amostra de cópia responde ao clique", async () => {
+        const catalogFolder = join(outputFolder, "running-script")
+        execFileSync("node", [scriptPath, catalogFolder])
+        const dom = new JSDOM(readFileSync(join(catalogFolder, "index.html"), "utf8"), { runScripts: "outside-only" })
+        const { window } = dom
+        const errors: unknown[] = []
+        window.addEventListener("error", (event) => errors.push(event.error))
+        Object.defineProperty(window.navigator, "clipboard", {
+            value: { writeText: () => Promise.resolve() },
+            configurable: true
+        })
+
+        window.eval(readFileSync(join(catalogFolder, "components.js"), "utf8"))
+        const sample = window.document.querySelector('[data-component-sample="copy-button-success"]')
+        sample?.querySelector("button")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }))
+        await new Promise((resolve) => setTimeout(resolve, 50))
+
+        assert.deepEqual(errors, [])
+        assert.equal(sample?.querySelector(".uk-copy-button__label:not([aria-hidden])")?.textContent, "Copiado")
+        window.close()
     })
 })
