@@ -2,11 +2,15 @@ import type { ComponentProps } from "react"
 import { afterEach, beforeEach, describe, it, expect, expectTypeOf, vi } from "vitest"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import CopyButton from "../CopyButton.tsx"
+import Icon from "../Icon.tsx"
 import runAxe from "../../testing/runAxe.ts"
 
 type Props = ComponentProps<typeof CopyButton>
 
 const FEEDBACK_MILLISECONDS = 2200
+
+const drawingOf = (name: ComponentProps<typeof Icon>["name"]): string | undefined =>
+    render(<Icon name={name} />).container.querySelector("svg")?.innerHTML
 
 const setClipboard = (clipboard: unknown) => {
     Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true })
@@ -74,24 +78,23 @@ describe("CopyButton", () => {
     it("no sucesso troca o ícone e marca o botão como sucesso", async () => {
         setClipboard({ writeText: vi.fn().mockResolvedValue(undefined) })
         const { container } = renderButton()
-        const iconBefore = container.querySelector("svg")?.innerHTML
+        expect(container.querySelector("svg")?.innerHTML).toBe(drawingOf("copy"))
 
         await click()
 
-        expect(container.querySelector("svg")?.innerHTML).not.toBe(iconBefore)
+        expect(container.querySelector("svg")?.innerHTML).toBe(drawingOf("check"))
         expect(screen.getByRole("button").classList.contains("uk-copy-button--success")).toBe(true)
     })
 
     it("quando o navegador recusa a cópia, mostra e anuncia a falha sem erro", async () => {
         setClipboard({ writeText: vi.fn().mockRejectedValue(new Error("negado")) })
         const { container } = renderButton()
-        const iconBefore = container.querySelector("svg")?.innerHTML
 
         await click()
 
         expect(screen.getByRole("button", { name: "Falhou" })).toBeTruthy()
         expect(screen.getByRole("status").textContent).toBe("Falhou")
-        expect(container.querySelector("svg")?.innerHTML).not.toBe(iconBefore)
+        expect(container.querySelector("svg")?.innerHTML).toBe(drawingOf("alert"))
         expect(screen.getByRole("button").classList.contains("uk-copy-button--failure")).toBe(true)
         expect(screen.getByRole("button").classList.contains("uk-copy-button--success")).toBe(false)
     })
