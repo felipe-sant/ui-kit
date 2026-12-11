@@ -1,6 +1,6 @@
 # Levar para o kit cinco componentes simples e genéricos do portfólio (lote A)
 
-> Status: aprovada
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/15-componentes-simples-e-genericos-lote-a
@@ -349,7 +349,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** integração (`node:test`). Deve falhar primeiro: "o consumidor importa os cinco componentes novos", antes de acrescentá-los à lista.
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`, `npm run build`, `npm pack --dry-run`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** em-andamento. O consumidor de teste já usa os cinco componentes, acrescentados junto com cada um (3ef84d9, dd2b9f6, 20e9a68, ea4a64a e 1cc3a6f). Falta o aval da designer (Helena) e o QA (Gabi).
+- **Status:** feita. O consumidor de teste usa os cinco componentes, acrescentados junto com cada um (3ef84d9, dd2b9f6, 20e9a68, ea4a64a e 1cc3a6f). Aval da designer (Helena) na validação visual e QA (Gabi) aprovado no commit ea9cead.
 
 ### T9 Documentar os cinco componentes na wiki
 
