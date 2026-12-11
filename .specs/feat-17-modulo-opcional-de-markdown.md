@@ -381,7 +381,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura da página contra o CA-30 e `git show --stat HEAD` no clone. Sem typecheck, porque não muda código.
 - **Modelo:** economico
-- **Status:** feita, em commits locais no clone da wiki, sem push: e77853f, 6e1c960, d4b96e9 e 7ab8917 (o mais recente)
+- **Status:** feita, em commits locais no clone da wiki, sem push: e77853f, 6e1c960, d4b96e9, 7ab8917, f22126b e ec016da (o mais recente)
 
 ### T8 Gate de fase final
 
@@ -447,11 +447,11 @@ Aceitas como limitação (product-owner), sem teste de correção e documentadas
 - S2: dentro de `style` e `iframe`, o que vem depois de uma linha em branco pode aparecer como parágrafo.
 - S3: `<b>` ou `<div>` em bloco próprio podem esconder o texto de dentro, e `</script foo>` pode esconder o texto seguinte.
 
-Respondidas (product-owner, Rika, depois da revisão; a wiki foi atualizada em cada ponto, último commit local f22126b):
+Respondidas (product-owner, Rika, depois da revisão; a wiki foi atualizada em cada ponto, commits locais da wiki e77853f, 6e1c960, d4b96e9, 7ab8917, f22126b e ec016da, o mais recente):
 
-- N1 (product-owner, Rika): as notas de rodapé do GFM ficam desligadas. `# Título[^1]` e `[^1]: nota` saem como texto comum, sem seção de notas, sem "Footnotes", "Back to reference", `sr-only`, `footnotes` nem `data-footnote-backref`. Tabela, tachado e lista de tarefas continuam. Commit 45c6b20 (`src/markdown/disableFootnotes.ts`); vermelho: o teste falhou com "Título1 Footnotes nota ↩". A wiki diz que o kit não suporta notas de rodapé.
-- S10 (decisão: corrigir): `![a <!-- c --> b](./x.png)` sai com texto alternativo "a b". Commit b4d5c0c; vermelho: "a <!-- c --> b".
-- S12 (decisão: corrigir): a limpeza do texto alternativo com mais de 2000 caracteres só tira `<` e `>` (custo linear). Teste em `src/markdown/test/dropRawHtmlContent.test.ts`; sem o limite, 8000 repetições de `<a ` levaram 129 ms (limite do teste: 100 ms). O teste vale só para a limpeza do texto alternativo; não há teste de tempo para o Markdown inteiro. O gargalo maior (cerca de 0,5 s para 8000 `<a ` no Markdown inteiro) está na extensão de autolink do GFM, na leitura do texto, fora do código do kit. Decisão da product-owner: entrada longa e malformada (milhares de `<a ` sem fechar) pode deixar a leitura do Markdown mais lenta; fica aceito como limitação, sem tirar o autolink. O conteúdo deve vir de quem edita o site, não de visitante anônimo. Se passar a vir de visitante anônimo, a regra volta para revisão.
+- N1 (product-owner, Rika): as notas de rodapé do GFM ficam desligadas. `# Título[^1]` e `[^1]: nota` saem como texto comum, sem seção de notas, sem "Footnotes", "Back to reference", `sr-only`, `footnotes` nem `data-footnote-backref`. Tabela, tachado e lista de tarefas continuam. Commit 88f1328 (`src/markdown/disableFootnotes.ts`); vermelho: o teste falhou com "Título1 Footnotes nota ↩". A wiki diz que o kit não suporta notas de rodapé.
+- S10 (decisão: corrigir): `![a <!-- c --> b](./x.png)` sai com texto alternativo "a b". Commit 56284eb; vermelho: "a <!-- c --> b".
+- S12 (decisão: corrigir): a limpeza do texto alternativo com mais de 2000 caracteres só tira `<` e `>` (custo linear). Teste em `src/markdown/test/dropRawHtmlContent.test.ts`, sem medir tempo: prova o comportamento (acima de 2000 caracteres o texto perde só `<` e `>` e o conteúdo de script fica; abaixo, vale a limpeza por marcação), com mutação provada nos dois sentidos. Esse teste vale só para a limpeza do texto alternativo; não há teste de tempo para o Markdown inteiro. No texto alternativo longo, o conteúdo de `script` e `style` fica como texto (S16, na wiki). O gargalo maior (cerca de 0,5 s para 8000 `<a ` no Markdown inteiro) está na extensão de autolink do GFM, na leitura do texto, fora do código do kit. Decisão da product-owner: entrada longa e malformada (milhares de `<a ` sem fechar) pode deixar a leitura do Markdown mais lenta; fica aceito como limitação, sem tirar o autolink. O conteúdo deve vir de quem edita o site, não de visitante anônimo. Se passar a vir de visitante anônimo, a regra volta para revisão.
 - S11 (limitação aceita pela product-owner): texto escapado de propósito no texto alternativo (`&lt;b&gt;`, `\<b>`, `x <y and z> w`) pode perder conteúdo. Sem teste; está na wiki.
 - S13 (limitação aceita): título com link descartado (endereço não permitido) perde a âncora e fica só com o `id`.
 
