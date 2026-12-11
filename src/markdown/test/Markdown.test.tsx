@@ -343,6 +343,13 @@ describe("Markdown", () => {
         expect(container.querySelector<HTMLInputElement>("input[type=checkbox]")?.checked).toBe(true)
     })
 
+    it("mostra o texto alternativo da imagem sem comentário de HTML", () => {
+        const { container } = renderMarkdown("![a <!-- c --> b](./x.png)")
+
+        const alternative = container.querySelector("img")?.getAttribute("alt")
+        expect(alternative).toBe("a b")
+    })
+
     it("mantém o texto interno das demais marcações", () => {
         const { container } = renderMarkdown("Antes <b>negrito</b> depois")
 

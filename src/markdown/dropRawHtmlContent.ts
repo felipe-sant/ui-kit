@@ -9,7 +9,9 @@ const CONTENT_DROPPING_TAGS = ["script", "style", "iframe", "object", "embed", "
 
 const TAG_BODY = `(?:[^>"']|"[^"]*"|'[^']*')*`
 const OPENING_TAG = new RegExp(`^<(${CONTENT_DROPPING_TAGS.join("|")})(?=[\\s/>])${TAG_BODY}>$`, "i")
-const ANY_TAG = new RegExp(`<\\/?[a-zA-Z]${TAG_BODY}>`, "g")
+const ANY_TAG = new RegExp(`<\\/?[a-zA-Z]${TAG_BODY}>|<!--[\\s\\S]*?(?:-->|$)`, "g")
+const ANGLE_BRACKETS = /[<>]/g
+const MAX_TAG_SCAN_LENGTH = 2000
 const WHITESPACE = /\s+/g
 const SELF_CLOSING_TAG = /\/>$/
 
@@ -59,13 +61,15 @@ const splitIntoTagsAndText = (text: string): MdastNode[] => {
     return parts
 }
 
-const plainAlternativeText = (alternative: string): string =>
-    dropContent(splitIntoTagsAndText(alternative))
-        .filter((part) => part.type === "text")
-        .map((part) => part.value)
-        .join("")
-        .replace(WHITESPACE, " ")
-        .trim()
+const withoutTags = (alternative: string): string =>
+    alternative.length > MAX_TAG_SCAN_LENGTH
+        ? alternative.replace(ANGLE_BRACKETS, "")
+        : dropContent(splitIntoTagsAndText(alternative))
+              .filter((part) => part.type === "text")
+              .map((part) => part.value)
+              .join("")
+
+const plainAlternativeText = (alternative: string): string => withoutTags(alternative).replace(WHITESPACE, " ").trim()
 
 const IMAGE_TYPES = ["image", "imageReference"]
 
