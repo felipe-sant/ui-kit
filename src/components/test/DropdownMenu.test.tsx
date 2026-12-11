@@ -432,6 +432,41 @@ describe("DropdownMenu: Esc, perda de foco e limpeza", () => {
         expect(notPrevented).toBe(false)
     })
 
+    it("apertar o botão do mouse numa opção não tira o foco do menu, e o clique ainda escolhe e fecha", () => {
+        const { props } = renderMenuWithOutside()
+        openMenu()
+        const option = screen.getByRole("menuitem", { name: "Duplicar" })
+
+        const notPrevented = fireEvent.mouseDown(option)
+        fireEvent.click(option)
+
+        expect(notPrevented).toBe(false)
+        expect(props.onSelect).toHaveBeenCalledWith("duplicar")
+        expect(screen.queryByRole("menu")).toBeNull()
+    })
+
+    it("com o menu aberto, apertar o botão do mouse no botão não tira o foco do menu, e o clique ainda fecha", () => {
+        renderMenuWithOutside()
+        openMenu()
+
+        const notPrevented = fireEvent.mouseDown(getTrigger())
+        fireEvent.click(getTrigger())
+
+        expect(notPrevented).toBe(false)
+        expect(screen.queryByRole("menu")).toBeNull()
+        expect(document.activeElement).toBe(getTrigger())
+    })
+
+    it("com o menu fechado, apertar o botão do mouse no botão segue o comportamento normal", () => {
+        renderMenuWithOutside()
+
+        const notPrevented = fireEvent.mouseDown(getTrigger())
+        fireEvent.click(getTrigger())
+
+        expect(notPrevented).toBe(true)
+        expect(screen.getByRole("menu")).toBeTruthy()
+    })
+
     it("clicar fora fecha o menu sem escolher opção", () => {
         const { props, outside } = renderMenuWithOutside()
         openMenu()

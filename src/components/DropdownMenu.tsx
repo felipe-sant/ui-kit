@@ -86,10 +86,17 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
         }
     }
 
-    function keepFocusInsideOnPanelPress(event: MouseEvent<HTMLDivElement>): void {
-        if (event.target === event.currentTarget) {
+    function keepFocusInsideWhileOpen(event: MouseEvent<HTMLDivElement>): void {
+        if (open) {
             event.preventDefault()
         }
+    }
+
+    function toggle(): void {
+        if (open) {
+            triggerRef.current?.focus()
+        }
+        setOpen((wasOpen) => !wasOpen)
     }
 
     function handleSelect(id: string): void {
@@ -104,11 +111,17 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
         "aria-haspopup": "menu",
         "aria-expanded": open,
         "aria-controls": listId,
-        onClick: () => setOpen((wasOpen) => !wasOpen)
+        onClick: toggle
     } as const
 
     return (
-        <div ref={rootRef} className="uk-dropdown-menu" onKeyDown={handleRootKeyDown} onBlur={handleRootBlur}>
+        <div
+            ref={rootRef}
+            className="uk-dropdown-menu"
+            onKeyDown={handleRootKeyDown}
+            onBlur={handleRootBlur}
+            onMouseDown={keepFocusInsideWhileOpen}
+        >
             {icon === undefined ? (
                 <Button {...triggerProps} variant="secondary" icon="chevronDown" iconPosition="end">
                     {label}
@@ -124,7 +137,6 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
                 className="uk-dropdown-menu__list"
                 hidden={!open}
                 onKeyDown={handleKeyDown}
-                onMouseDown={keepFocusInsideOnPanelPress}
             >
                 {items.map((item) => (
                     <button
