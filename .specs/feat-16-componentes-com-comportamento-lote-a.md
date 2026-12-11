@@ -1,6 +1,6 @@
 # Componentes com comportamento, lote A: diálogo, ampliação de imagem e menu suspenso
 
-> Status: aprovada
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/16-componentes-com-comportamento-lote-a
@@ -302,7 +302,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário (Vitest + Testing Library). Deve falhar primeiro: "aberto, aparece como diálogo com o título como nome".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 951aa86. Gate verde no fecho da fase 1 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T2 Diálogo: foco preso, Esc, foco inicial, devolução do foco e resto da página fora do alcance
 
@@ -324,7 +324,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário. Deve falhar primeiro: "Tab no último elemento do diálogo leva ao primeiro".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 3aa43a4. Gate verde no fecho da fase 1 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T3 Diálogo: trava de rolagem, abertura depois do carregamento e carregamento sem janela
 
@@ -344,7 +344,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "aberto, a página não rola" (hoje a classe não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 563abad. Gate verde no fecho da fase 1 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T5 Ampliação de imagem: estrutura, imagem atual e fechar
 
@@ -364,7 +364,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário. Deve falhar primeiro: "aberta, mostra a imagem atual com o texto alternativo dela".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 28d40ce. Gate verde no fecho da fase 2 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T5b Ampliação de imagem: anterior, próxima, setas, contador e aviso da troca
 
@@ -386,7 +386,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário. Deve falhar primeiro: "seta para a direita pede a próxima imagem".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 726ae09. Gate verde no fecho da fase 2 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T6 Ampliação de imagem: comportamento de camada e carregamento sem janela
 
@@ -406,7 +406,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "Esc com a ampliação aberta pede o fechamento".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit acf58a7. Gate verde no fecho da fase 2 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T8 Menu suspenso: botão, abrir e fechar e opções anunciadas como menu
 
@@ -428,7 +428,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário e de estilo. Deve falhar primeiro: "acionar o botão abre o menu e informa que está aberto".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 6cef869. Gate verde no fecho da fase 3 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T9 Menu suspenso: setas e escolha de uma opção
 
@@ -446,7 +446,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário. Deve falhar primeiro: "seta para baixo leva o foco à opção seguinte".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit fcc5917. Gate verde no fecho da fase 3 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T10 Menu suspenso: Esc, perda de foco e carregamento sem janela
 
@@ -465,7 +465,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "Esc fecha o menu e devolve o foco ao botão".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit ce16081. Gate verde no fecho da fase 3 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor. Ajustes da revisão e da QA em 3cd9486 e b41d8cb (ver "Achados da revisão e da QA").
 
 ### T4 Diálogo: visual
 
@@ -484,7 +484,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "a caixa do diálogo usa a sombra do modal e o fundo elevado".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit e73d3ff. Gate verde no fecho da fase 4 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T7 Ampliação de imagem: visual
 
@@ -498,7 +498,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "a imagem ampliada fica inteira, sem corte, até 90% da altura".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 2f17446. Gate verde no fecho da fase 4 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T11 Menu suspenso: visual
 
@@ -512,7 +512,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "o hover da opção do menu usa o fundo de espaço reservado só onde há ponteiro".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 43b7329. Gate verde no fecho da fase 4 (contagem por commit não registrada). Vermelho: sem registro no commit; provado por mutação pelo revisor.
 
 ### T12 Catálogo: seção de componentes
 
@@ -530,7 +530,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário (node:test). Deve falhar primeiro: "com amostras de componentes, o catálogo mostra a seção de componentes com o nome de cada um".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** dispensada. A #15 (PR #39, mesclado na `main` e trazido para esta branch em a9179d6) já entregou a seção de componentes do catálogo e o contrato da amostra (`name`, `title`, `legend`, `render`, `forceClipboardFailure`); esta branch só usa o que existe.
 
 ### T13 Catálogo: código de interação leve
 
@@ -548,7 +548,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário (node:test). Deve falhar primeiro: "a página do catálogo carrega o código de interação".
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** dispensada. A #15 (PR #39, mesclado na `main`) já entregou o código de interação do catálogo gerado com o Vite (`components.js`), ligado à página; esta branch só acrescenta as amostras em T13b.
 
 ### T13b Catálogo: exemplos interativos dos três componentes
 
@@ -567,7 +567,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário (Vitest, montando os exemplos). Deve falhar primeiro: "o exemplo do diálogo no catálogo abre ao acionar o botão".
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 782ea7a, sobre o contrato de amostra da #15. Gate: 422 testes node e 483 vitest no 782ea7a. Vermelho: sem registro no commit; provado por mutação pelo revisor. Aparência aprovada pela Helena no 782ea7a; uso no Chrome real aprovado pela Gabi (menu revalidado no 3cd9486).
 
 ### T14 Wiki: páginas e listas dos três componentes
 
@@ -586,7 +586,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura das páginas e `git show --stat HEAD` no clone. Sem typecheck: não muda código.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita, em commits locais no clone da wiki: b463339 (páginas e listas), e047220, 88ef4ae e 721a8fb (ajustes depois da revisão e da QA, incluindo o S3 e o aviso de que Safari e Firefox do Mac não foram verificados). Sem push: o envio fica para depois do merge, com autorização do usuário.
 
 ### T15 Gate final
 
@@ -600,7 +600,30 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** nenhum novo.
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita no b41d8cb, depois da mesclagem com a `main` (a9179d6): 422 testes node e 490 vitest, aprovado pelo revisor (Fábio) nesse commit.
+
+## Achados da revisão e da QA
+
+Revisor (Fábio), aprovado no b41d8cb. Fez 19 mutações no código, todas pegas pelos testes.
+
+- **Falha da QA (Gabi): menu continuava aberto quando o foco saía da página.** Corrigido em 3cd9486; 3 testes falharam antes da correção.
+- **B1 (bloqueia): conversões de tipo** no menu e nos testes. Corrigido em 637f6bb (menu) e d63cc50 (testes, trocadas por verificação e listas tipadas).
+- **S1 e S4 (sugestões): ordem das exportações e quebra dos atributos da lista do menu.** Feitas em 17418ba.
+- **S2 (sugestão): as setas da ampliação agiam mesmo com outra camada por cima.** Agora só agem quando a ampliação é a camada de cima. Feito em 567b215, em TDD.
+- **Foco do mouse no menu para Safari e Firefox do Mac:** apertar o mouse numa opção ou no botão não tira mais o foco do menu antes da escolha. Feito em b41d8cb; 2 testes falharam antes. Safari e Firefox do Mac NÃO foram verificados em navegador, só por teste automatizado.
+- **S3 (aceito): Shift+Tab na primeira opção deixa o menu aberto.** Aceito como está, coerente com o CA-49; registrado na wiki.
+- **S5 e S6 (sugestões):** registradas pelo revisor, sem bloquear a entrega.
+
+QA (Gabi), aprovada em Chrome real, com o menu revalidado no 3cd9486. Limites do que foi testado:
+
+- Diálogos aninhados, menu dentro de diálogo e ampliação sobre diálogo não têm amostra no catálogo: verificados só por teste automatizado.
+- Não testados: leitor de tela real, modo de alto contraste real, Firefox, Safari e celular físico.
+
+Designer (Helena), aparência aprovada no 782ea7a. Sugestões opcionais, sem issue por ora:
+
+- Destaque da opção do menu sob o mouse no modo de alto contraste.
+- Menu ancorado à esquerda pode passar da largura da tela em 360 pixels.
+- Botões da ampliação sobre a imagem em 360 pixels: aceito como está.
 
 ## Dúvidas
 
@@ -636,6 +659,11 @@ Designer (Helena), em 2026-12-05:
 
 - **D-17:** só o básico: sem tamanho largo nem subtítulo, que ficam para uma issue futura (RN-07b).
 - **D-20:** aprovada: a Helena orienta e revisa a aparência no catálogo antes do merge; o Tiago escreve o CSS com variáveis de tokens, classes `uk-`, nenhum valor solto e nenhuma cor nova (RN-07). A orientação completa está em "Orientação visual" no Desenho.
+
+Product-owner (Rika) e usuário, durante a implementação:
+
+- A ampliação reabre sempre na primeira imagem.
+- Menu vazio abre um painel sem opções, sem tratamento especial.
 
 ### Dúvidas em aberto
 
