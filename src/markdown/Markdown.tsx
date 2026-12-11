@@ -7,6 +7,7 @@ import rehypeHighlight from "rehype-highlight"
 import rehypeSlug from "rehype-slug"
 import remarkGfm from "remark-gfm"
 import dropRawHtmlContent from "./dropRawHtmlContent.ts"
+import hasNoLink from "./hasNoLink.ts"
 import prefixHighlightClasses from "./prefixHighlightClasses.ts"
 import refineHighlightClasses from "./refineHighlightClasses.ts"
 import transformMarkdownUrl from "./transformMarkdownUrl.ts"
@@ -25,7 +26,7 @@ const REMARK_PLUGINS = [remarkGfm, dropRawHtmlContent]
 
 const REHYPE_PLUGINS: NonNullable<Parameters<typeof ReactMarkdown>[0]["rehypePlugins"]> = [
     rehypeSlug,
-    [rehypeAutolinkHeadings, { behavior: "wrap" }],
+    [rehypeAutolinkHeadings, { behavior: "wrap", test: hasNoLink }],
     [rehypeHighlight, { prefix: CODE_CLASS_PREFIX }],
     [prefixHighlightClasses, { prefix: CODE_CLASS_PREFIX }],
     refineHighlightClasses

@@ -271,6 +271,59 @@ describe("Markdown", () => {
         expect(visibleText(container)).toBe("Antes meio depois")
     })
 
+    for (const tag of ["script", "style", "iframe", "object"]) {
+        for (const quote of ['"', "'"]) {
+            it(`não encerra a abertura de ${tag} com o sinal de maior entre aspas ${quote}`, () => {
+                const { container } = renderMarkdown(`Antes <${tag} data-x=${quote}>${quote}>S3</${tag}> depois`)
+
+                expect(container.querySelector("p")?.textContent?.replace(/\s+/g, " ").trim()).toBe("Antes depois")
+                expect(container.innerHTML).not.toContain("S3")
+            })
+        }
+    }
+
+    it("mostra o texto alternativo da imagem sem a marcação e sem o conteúdo do script", () => {
+        const { container } = renderMarkdown("![a <script>S</script> b](./x.png)")
+
+        const alternative = container.querySelector("img")?.getAttribute("alt")
+        expect(alternative).toBe("a b")
+        expect(container.innerHTML).not.toContain("script")
+    })
+
+    it("mostra o texto alternativo da imagem de referência sem a marcação", () => {
+        const { container } = renderMarkdown("![a <b>x</b> <style>S</style> b][r]\n\n[r]: ./x.png")
+
+        expect(container.querySelector("img")?.getAttribute("alt")).toBe("a x b")
+    })
+
+    it("não envolve na âncora o título que já tem link, e mantém o id", () => {
+        const { container } = renderMarkdown("# Veja [docs](https://a.com)")
+
+        const heading = container.querySelector("h1")
+        expect(heading?.id).toBe("veja-docs")
+        expect(container.querySelectorAll("a")).toHaveLength(1)
+        expect(heading?.querySelector("a")?.getAttribute("href")).toBe("https://a.com")
+        expect(heading?.querySelector("a a")).toBeNull()
+    })
+
+    for (const source of ["# [docs](https://a.com) no começo", "# antes [docs](https://a.com) no meio", "# no fim [docs](https://a.com)", "# **forte [docs](https://a.com)**"]) {
+        it(`não põe link dentro de link no título ${source}`, () => {
+            const { container } = renderMarkdown(source)
+
+            expect(container.querySelectorAll("a")).toHaveLength(1)
+            expect(container.querySelector("a a")).toBeNull()
+            expect(container.querySelector("a")?.getAttribute("href")).toBe("https://a.com")
+        })
+    }
+
+    it("mantém o título sem link envolvido pela âncora", () => {
+        const { container } = renderMarkdown("# Veja docs")
+
+        const anchor = container.querySelector("h1 > a")
+        expect(anchor?.getAttribute("href")).toBe("#veja-docs")
+        expect(anchor?.textContent).toBe("Veja docs")
+    })
+
     it("mantém o texto interno das demais marcações", () => {
         const { container } = renderMarkdown("Antes <b>negrito</b> depois")
 

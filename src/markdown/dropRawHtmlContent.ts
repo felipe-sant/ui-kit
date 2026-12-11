@@ -1,12 +1,16 @@
 type MdastNode = {
     type: string
     value?: string
+    alt?: string | null
     children?: MdastNode[]
 }
 
 const CONTENT_DROPPING_TAGS = ["script", "style", "iframe", "object", "embed", "noscript", "template", "textarea", "title", "xmp", "noembed", "noframes"]
 
-const OPENING_TAG = new RegExp(`^<(${CONTENT_DROPPING_TAGS.join("|")})(?=[\\s/>])[^>]*>$`, "i")
+const TAG_BODY = `(?:[^>"']|"[^"]*"|'[^']*')*`
+const OPENING_TAG = new RegExp(`^<(${CONTENT_DROPPING_TAGS.join("|")})(?=[\\s/>])${TAG_BODY}>$`, "i")
+const ANY_TAG = new RegExp(`<\\/?[a-zA-Z]${TAG_BODY}>`, "g")
+const WHITESPACE = /\s+/g
 const SELF_CLOSING_TAG = /\/>$/
 
 const matchingClosingTag = (tagName: string): RegExp => new RegExp(`^</${tagName}\\s*>$`, "i")
@@ -43,7 +47,32 @@ const dropContent = (children: MdastNode[]): MdastNode[] => {
     return kept
 }
 
+const splitIntoTagsAndText = (text: string): MdastNode[] => {
+    const parts: MdastNode[] = []
+    let position = 0
+    for (const match of text.matchAll(ANY_TAG)) {
+        parts.push({ type: "text", value: text.slice(position, match.index) })
+        parts.push({ type: "html", value: match[0] })
+        position = match.index + match[0].length
+    }
+    parts.push({ type: "text", value: text.slice(position) })
+    return parts
+}
+
+const plainAlternativeText = (alternative: string): string =>
+    dropContent(splitIntoTagsAndText(alternative))
+        .filter((part) => part.type === "text")
+        .map((part) => part.value)
+        .join("")
+        .replace(WHITESPACE, " ")
+        .trim()
+
+const IMAGE_TYPES = ["image", "imageReference"]
+
 const dropInNode = (node: MdastNode): void => {
+    if (IMAGE_TYPES.includes(node.type) && typeof node.alt === "string") {
+        node.alt = plainAlternativeText(node.alt)
+    }
     if (node.children === undefined) {
         return
     }
