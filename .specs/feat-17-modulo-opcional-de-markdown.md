@@ -436,11 +436,16 @@ Respondida (product-owner, Rika):
 
 - Endereço `\/host`: o Markdown o entrega como `/host`, que é relativo e fica com `href="/host"`. Só `//` e barra invertida no começo do endereço, como chega ao filtro, são descartados. Testes no commit 6a7f5b4.
 
-Em aberto (achados do revisor Fábio, dependem de decisão):
+Respondidas (achados do revisor Fábio), implementadas no commit b6d614f (testes em `Markdown.test.tsx`; vermelho: 15 testes falharam antes; 4 mutações pegas):
 
-- B1: HTML escrito no texto alternativo da imagem.
-- B2: título que contém um link vira link dentro de link, por causa do link da âncora.
-- B3: o sinal `>` entre aspas em atributo de marcação faz o conteúdo do script aparecer.
+- B1 (product-owner, Rika): em `![a <script>S</script> b](./x.png)` o texto alternativo sai "a b", sem marcação, sem conteúdo de script e sem `<` ou `>` de tag. Vale também para imagem de referência.
+- B2 (designer, Helena): título que já contém link não é envolvido pela âncora; o `id` fica no título e o link do texto fica como está. Título sem link continua envolvido (`behavior: wrap`).
+- B3 (product-owner, Rika): `>` entre aspas simples ou duplas dentro da abertura da tag não a encerra (`Antes <script data-x=">">S3</script> depois` mostra "Antes depois"). Vale para `style`, `iframe`, `object` e parecidos.
+
+Aceitas como limitação (product-owner), sem teste de correção e documentadas na wiki (commit local 6e1c960, sem push), com a orientação de usar Markdown em vez de HTML:
+
+- S2: dentro de `style` e `iframe`, o que vem depois de uma linha em branco pode aparecer como parágrafo.
+- S3: `<b>` ou `<div>` em bloco próprio podem esconder o texto de dentro, e `</script foo>` pode esconder o texto seguinte.
 
 Usuário:
 
