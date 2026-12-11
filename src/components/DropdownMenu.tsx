@@ -116,7 +116,12 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
             ) : (
                 <IconButton {...triggerProps} icon={icon} label={label} />
             )}
-            <div ref={listRef} id={listId} role="menu" aria-labelledby={triggerId} className="uk-dropdown-menu__list"
+            <div
+                ref={listRef}
+                id={listId}
+                role="menu"
+                aria-labelledby={triggerId}
+                className="uk-dropdown-menu__list"
                 hidden={!open}
                 onKeyDown={handleKeyDown}
                 onMouseDown={keepFocusInsideOnPanelPress}
