@@ -38,6 +38,19 @@ describe("endereço de link", () => {
     }
 })
 
+describe("endereço de link com barras codificadas", () => {
+    for (const address of ["%5Cevil.example", "%5C%5Chost", "%5c%5chost", "/%5Chost", "%5C/host", "/%2Fhost", "%2F%2Fhost", "\\evil.example", "\\/host"]) {
+        it(`descarta ${address}`, () => {
+            assert.equal(transformLink(address), undefined)
+            assert.equal(transformImage(address), undefined)
+        })
+    }
+
+    it("mantém o endereço relativo comum com barra codificada no meio", () => {
+        assert.equal(transformLink("/a%2Fb"), "/a%2Fb")
+    })
+})
+
 describe("endereço de imagem", () => {
     for (const address of ["https://a.com/x.png", "http://a.com/x.png", "./x.png", "x.png", "/img/x.png"]) {
         it(`mantém ${address}`, () => {

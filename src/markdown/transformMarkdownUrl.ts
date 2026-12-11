@@ -5,7 +5,9 @@ const ALLOWED_IMAGE_PROTOCOLS = ["http", "https"]
 const IMAGE_TAG_NAME = "img"
 const STRIPPED_BY_BROWSERS = /[\t\n\r]/g
 const LEADING_BLANKS = /^[\u0000- ]+/
-const SAME_PROTOCOL_ADDRESS = /^[/\\]{2}/
+const SAME_PROTOCOL_ADDRESS = /^[/\\]{2}|^\\/
+const ENCODED_SLASH = /%2f/gi
+const ENCODED_BACKSLASH = /%5c/gi
 const PROTOCOL_DELIMITERS = ["/", "?", "#"]
 
 const hasProtocol = (address: string): boolean => {
@@ -21,7 +23,8 @@ const hasProtocol = (address: string): boolean => {
 
 const transformMarkdownUrl: UrlTransform = (address, _attribute, element) => {
     const normalized = address.replace(STRIPPED_BY_BROWSERS, "").replace(LEADING_BLANKS, "")
-    if (normalized === "" || SAME_PROTOCOL_ADDRESS.test(normalized)) {
+    const decodedSlashes = normalized.replace(ENCODED_SLASH, "/").replace(ENCODED_BACKSLASH, "\\")
+    if (normalized === "" || SAME_PROTOCOL_ADDRESS.test(decodedSlashes)) {
         return undefined
     }
     if (!hasProtocol(normalized)) {

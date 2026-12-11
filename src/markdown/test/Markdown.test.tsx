@@ -116,6 +116,26 @@ describe("Markdown", () => {
         expect(container.querySelector("p")?.textContent).toBe("x y")
     })
 
+    for (const [description, source] of [
+        ["começa com uma barra invertida", "[x](\\\\evil.example)"],
+        ["começa com duas barras invertidas", "[x](\\\\\\\\host)"],
+        ["começa com barra e barra invertida", "[x](/\\\\host)"],
+        ["começa com barra invertida e barra", "[x](\\\\/host)"]
+    ] as const) {
+        it(`mostra como texto comum o link cujo endereço ${description}`, () => {
+            const { container } = renderMarkdown(source)
+
+            expect(container.querySelector("a")).toBeNull()
+            expect(container.querySelector("p")?.textContent).toBe("x")
+        })
+    }
+
+    it("não mostra a imagem cujo endereço começa com barra invertida", () => {
+        const { container } = renderMarkdown("![x](\\\\evil.example/x.png)")
+
+        expect(container.querySelector("img")).toBeNull()
+    })
+
     it("descarta o link com endereço vazio", () => {
         const { container } = renderMarkdown("[x](<>)")
 
