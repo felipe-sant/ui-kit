@@ -106,12 +106,15 @@ describe("amostras interativas do catálogo", () => {
             fireEvent.click(screen.getByRole("button", { name: "Ações" }))
 
             const [first, second] = screen.getAllByRole("menuitem")
+            if (first === undefined || second === undefined) {
+                throw new Error("O menu do catálogo deveria ter pelo menos duas opções")
+            }
             expect(document.activeElement).toBe(first)
-            fireEvent.keyDown(first as HTMLElement, { key: "ArrowDown" })
+            fireEvent.keyDown(first, { key: "ArrowDown" })
             expect(document.activeElement).toBe(second)
-            fireEvent.click(second as HTMLElement)
+            fireEvent.click(second)
 
-            expect(screen.getByRole("status").textContent).toContain(second?.textContent)
+            expect(screen.getByRole("status").textContent).toContain(second.textContent)
             expect(screen.getByRole("button", { name: "Ações" }).getAttribute("aria-expanded")).toBe("false")
         })
 

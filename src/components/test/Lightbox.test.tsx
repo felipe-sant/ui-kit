@@ -142,7 +142,7 @@ describe("Lightbox: estrutura, imagem atual e fechar", () => {
         const complete = createProps()
 
         expectTypeOf(complete).toExtend<LightboxProps>()
-        for (const missing of [
+        const requiredProps: (keyof LightboxProps)[] = [
             "open",
             "onClose",
             "images",
@@ -153,7 +153,8 @@ describe("Lightbox: estrutura, imagem atual e fechar", () => {
             "previousLabel",
             "nextLabel",
             "counterLabel"
-        ] as const) {
+        ]
+        for (const missing of requiredProps) {
             expectTypeOf<Omit<typeof complete, typeof missing>>().not.toExtend<LightboxProps>()
         }
     })

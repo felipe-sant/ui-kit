@@ -148,7 +148,8 @@ describe("DropdownMenu: botão, abrir e fechar e opções", () => {
         const complete = createProps()
 
         expectTypeOf(complete).toExtend<DropdownMenuProps>()
-        for (const missing of ["label", "items", "onSelect"] as const) {
+        const requiredProps: (keyof DropdownMenuProps)[] = ["label", "items", "onSelect"]
+        for (const missing of requiredProps) {
             expectTypeOf<Omit<typeof complete, typeof missing>>().not.toExtend<DropdownMenuProps>()
         }
         type Item = DropdownMenuProps["items"][number]
