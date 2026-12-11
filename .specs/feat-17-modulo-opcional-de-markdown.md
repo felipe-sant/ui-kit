@@ -31,6 +31,7 @@ Criar um módulo de Markdown que quem usa o kit importa por uma entrada separada
 - RN-11: Os estilos do módulo (documento, bloco de código, tabela e cores do realce) ficam em um arquivo de estilos separado, que só quem usa o módulo importa. (usuário)
 - RN-12: Os estilos funcionam no tema claro e no escuro usando só os tokens que o kit já tem, sem cores escritas à mão. (issue #17 e usuário)
 - RN-13: As cores do realce de código são as da designer, todas de tokens `code-*` que já existem, com contraste mínimo de 4,5:1 sobre o fundo do código (`code-bg`). Texto, pontuação, operadores e variáveis usam `code-text`. Comentário usa `code-comment`, em itálico. Palavra-chave e literal usam `code-keyword`, em negrito. Texto entre aspas usa `code-string`. Número e símbolo usam `code-number`. Função e título usam `code-function`. Tipo, classe e atributo usam `code-type`. O bloco de código tem fundo `code-bg` e borda `border-subtle`. O tema escuro vem dos tokens, sem regra própria do módulo. (designer, Helena; cores escolhidas por ela por decisão do usuário)
+- RN-13a: Ajuste do realce pedido pela designer. Em blocos JS/TS, parâmetros e campos de método de classe (marcados como `attr` pelo realce) usam `code-text`; o `attr` de outras linguagens (HTML, JSON) continua em `code-type`. O `built_in` cujo texto é tipo primitivo (`string`, `number`, `boolean`, `void`, `any` etc.) usa `code-type`; o `built_in` que é função global (`parseInt`, `print`) continua em `code-keyword`. Parâmetro de função comum, palavra-chave e comentário não mudam. Implementado em `src/markdown/refineHighlightClasses.ts`, passo depois do prefixo (commit 11ab711). (designer, Helena)
 - RN-17: A âncora é o próprio título como link, sem ícone. Ela tem a cor `text-strong` e sublinhado só ao passar o mouse e no foco. O foco usa o anel de foco do kit (`focus-ring`) com 2 px de distância. (designer, Helena)
 - RN-18: No celular, a tabela fica dentro de um contêiner que rola de lado, e o código rola de lado sem quebrar linha. A página nunca rola de lado. Os blocos que rolam podem receber foco pelo teclado. Eles só têm nome para o leitor de tela quando quem usa o módulo informa um rótulo (um para tabelas e outro para blocos de código): sem rótulo informado, não há nome nem texto padrão. No celular, o código usa o tamanho de texto `caption`. (designer, Helena)
 - RN-19: A tabela tem cabeçalho com fundo `bg-raised` e peso 600, linhas separadas por `border-subtle`, espaço interno `space-2` na vertical e `space-3` na horizontal, texto `body-sm` e largura mínima por coluna. (designer, Helena)
@@ -415,6 +416,10 @@ Respondidas (designer, Helena):
 
 - Cores do realce: tokens `code-*` existentes, com contraste mínimo de 4,5:1 sobre `code-bg` (RN-13).
 - Formato da âncora: o próprio título como link, sem ícone (RN-17).
+
+Em aberto (product-owner):
+
+- Endereço que começa com `\/host`: o Markdown lê como `/host`, caminho do próprio site, mas o CA-13a pedia descartar. Falta a decisão da PO sobre manter o descarte ou aceitar como caminho do site.
 
 Usuário:
 
