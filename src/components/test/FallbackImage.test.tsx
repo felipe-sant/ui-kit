@@ -110,11 +110,14 @@ describe("FallbackImage", () => {
     it("decorativa fica escondida do leitor de tela, na imagem e na reserva", () => {
         const { container } = render(<FallbackImage src={PICTURE} alt="Enfeite" decorative />)
         const image = container.querySelector("img")
+        if (!image) {
+            throw new Error("A imagem decorativa não foi renderizada")
+        }
 
-        expect(image?.getAttribute("aria-hidden")).toBe("true")
+        expect(image.getAttribute("aria-hidden")).toBe("true")
         expect(screen.queryByRole("img")).toBeNull()
 
-        fireEvent.error(image as HTMLImageElement)
+        fireEvent.error(image)
         const placeholder = container.querySelector(".uk-fallback-image__placeholder")
 
         expect(placeholder?.getAttribute("aria-hidden")).toBe("true")

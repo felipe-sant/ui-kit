@@ -71,16 +71,6 @@ describe("hydrateComponentSamples", () => {
         const copySamples = componentSamples.filter(({ name }) => name.startsWith("copy-button"))
         const writeText = vi.fn().mockResolvedValue(undefined)
 
-        const propsOf = (suffix: string) => {
-            const sample = copySamples.find(({ name }) => name === `copy-button-${suffix}`)
-            expect(sample).toBeDefined()
-            return (sample as ComponentSample).render().props as {
-                successLabel: string
-                failureLabel: string
-                children: string
-            }
-        }
-
         const hydrateCopySamples = async () => {
             Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
             placeGeneratedMarkup(copySamples)
@@ -91,10 +81,14 @@ describe("hydrateComponentSamples", () => {
 
         const clickInside = async (suffix: string) => {
             const container = document.querySelector(`[data-component-sample="copy-button-${suffix}"]`)
+            const button = container?.querySelector<HTMLButtonElement>("button")
+            if (!container || !button) {
+                throw new Error(`Amostra copy-button-${suffix} sem botão`)
+            }
             await act(async () => {
-                fireEvent.click(container?.querySelector("button") as HTMLButtonElement)
+                fireEvent.click(button)
             })
-            return container as Element
+            return container
         }
 
         afterEach(() => {
@@ -113,7 +107,7 @@ describe("hydrateComponentSamples", () => {
 
             expect(writeText).toHaveBeenCalledOnce()
             expect(container.querySelector(".uk-copy-button__label:not([aria-hidden])")?.textContent).toBe(
-                propsOf("success").successLabel
+                "Copiado"
             )
         })
 
@@ -124,11 +118,11 @@ describe("hydrateComponentSamples", () => {
             const successContainer = document.querySelector('[data-component-sample="copy-button-success"]')
 
             expect(failureContainer.querySelector(".uk-copy-button__label:not([aria-hidden])")?.textContent).toBe(
-                propsOf("failure").failureLabel
+                "Não foi possível copiar"
             )
             expect(writeText).not.toHaveBeenCalled()
             expect(successContainer?.querySelector(".uk-copy-button__label:not([aria-hidden])")?.textContent).toBe(
-                propsOf("success").children
+                "Copiar texto"
             )
         })
 
