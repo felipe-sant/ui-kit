@@ -324,6 +324,25 @@ describe("Markdown", () => {
         expect(anchor?.textContent).toBe("Veja docs")
     })
 
+    it("não cria seção de notas de rodapé e mostra a nota como texto comum", () => {
+        const { container } = renderMarkdown("# Título[^1]\n\n[^1]: nota")
+
+        const html = container.innerHTML
+        expect(container.textContent).toContain("[^1]")
+        expect(container.textContent).toContain("nota")
+        for (const forbidden of ["Footnotes", "Back to reference", "sr-only", "footnotes", "data-footnote-backref", "section"]) {
+            expect(html).not.toContain(forbidden)
+        }
+    })
+
+    it("continua mostrando tabela, tachado e lista de tarefas do GFM", () => {
+        const { container } = renderMarkdown(`${TABLE}\n\n~~fora~~\n\n- [x] feito`)
+
+        expect(container.querySelector("table")).toBeTruthy()
+        expect(container.querySelector("del")?.textContent).toBe("fora")
+        expect(container.querySelector<HTMLInputElement>("input[type=checkbox]")?.checked).toBe(true)
+    })
+
     it("mantém o texto interno das demais marcações", () => {
         const { container } = renderMarkdown("Antes <b>negrito</b> depois")
 

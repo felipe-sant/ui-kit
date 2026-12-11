@@ -6,6 +6,7 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings"
 import rehypeHighlight from "rehype-highlight"
 import rehypeSlug from "rehype-slug"
 import remarkGfm from "remark-gfm"
+import disableFootnotes from "./disableFootnotes.ts"
 import dropRawHtmlContent from "./dropRawHtmlContent.ts"
 import hasNoLink from "./hasNoLink.ts"
 import prefixHighlightClasses from "./prefixHighlightClasses.ts"
@@ -22,7 +23,7 @@ type ScrollableLabelAttributes = { role: "region"; "aria-label": string } | Reco
 
 const CODE_CLASS_PREFIX = "uk-code-"
 
-const REMARK_PLUGINS = [remarkGfm, dropRawHtmlContent]
+const REMARK_PLUGINS = [remarkGfm, disableFootnotes, dropRawHtmlContent]
 
 const REHYPE_PLUGINS: NonNullable<Parameters<typeof ReactMarkdown>[0]["rehypePlugins"]> = [
     rehypeSlug,
