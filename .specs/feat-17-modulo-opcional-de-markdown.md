@@ -381,7 +381,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura da página contra o CA-30 e `git show --stat HEAD` no clone. Sem typecheck, porque não muda código.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita, em commits locais no clone da wiki, sem push: e77853f, 6e1c960, d4b96e9 e 7ab8917 (o mais recente)
 
 ### T8 Gate de fase final
 
@@ -446,6 +446,14 @@ Aceitas como limitação (product-owner), sem teste de correção e documentadas
 
 - S2: dentro de `style` e `iframe`, o que vem depois de uma linha em branco pode aparecer como parágrafo.
 - S3: `<b>` ou `<div>` em bloco próprio podem esconder o texto de dentro, e `</script foo>` pode esconder o texto seguinte.
+
+Decisões e limites registrados depois da revisão (a wiki foi atualizada em cada ponto, no commit local 7ab8917):
+
+- N1 (product-owner, Rika): as notas de rodapé do GFM ficam desligadas. `# Título[^1]` e `[^1]: nota` saem como texto comum, sem seção de notas, sem "Footnotes", "Back to reference", `sr-only`, `footnotes` nem `data-footnote-backref`. Tabela, tachado e lista de tarefas continuam. Commit 45c6b20 (`src/markdown/disableFootnotes.ts`); vermelho: o teste falhou com "Título1 Footnotes nota ↩". A wiki diz que o kit não suporta notas de rodapé.
+- S10 (corrigida): `![a <!-- c --> b](./x.png)` sai com texto alternativo "a b". Commit b4d5c0c; vermelho: "a <!-- c --> b".
+- S12 (corrigida): a limpeza do texto alternativo com mais de 2000 caracteres só tira `<` e `>` (custo linear). Teste em `src/markdown/test/dropRawHtmlContent.test.ts`; sem o limite, 8000 repetições de `<a ` levaram 129 ms (limite do teste: 100 ms). Limitação conhecida da biblioteca, fora do código do kit: o gargalo maior (cerca de 0,5 s para 8000 `<a ` no Markdown inteiro) está na extensão de autolink do GFM, na leitura do texto.
+- S11 (limitação aceita pela product-owner): texto escapado de propósito no texto alternativo (`&lt;b&gt;`, `\<b>`, `x <y and z> w`) pode perder conteúdo. Sem teste; está na wiki.
+- S13 (limitação aceitável): título com link descartado (endereço não permitido) perde a âncora e fica só com o `id`.
 
 Usuário:
 
