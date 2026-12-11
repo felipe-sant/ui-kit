@@ -170,6 +170,29 @@ describe("Markdown", () => {
         })
     }
 
+    it("aceita como caminho do próprio site o endereço escrito com barra invertida antes da barra", () => {
+        const { container } = renderMarkdown("[x](\\/host)")
+
+        expect(container.querySelector("a")?.getAttribute("href")).toBe("/host")
+    })
+
+    for (const tag of ["script", "style", "iframe", "object", "embed", "noscript", "template", "textarea"]) {
+        it(`esconde tudo dali até o fim quando ${tag} não fecha`, () => {
+            const { container } = renderMarkdown(`antes <${tag}>alert(1) depois`)
+
+            expect(container.querySelector("p")?.textContent?.trim()).toBe("antes")
+            expect(container.querySelector(tag)).toBeNull()
+        })
+    }
+
+    it("esconde o texto depois de script sem fechar escrito em bloco próprio", () => {
+        const { container } = renderMarkdown("antes\n\n<script>\nalert(1)\n\ndepois")
+
+        expect(container.textContent).not.toContain("alert")
+        expect(container.textContent).not.toContain("depois")
+        expect(container.textContent).toContain("antes")
+    })
+
     it("não mostra a imagem cujo endereço começa com barra invertida", () => {
         const { container } = renderMarkdown("![x](\\\\evil.example/x.png)")
 
