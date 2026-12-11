@@ -160,7 +160,7 @@ Tela
 | Estilos | `src/styles/components.css` | Um bloco por componente acrescentado no fim do arquivo, sem mexer nos blocos existentes |
 | Lista de amostras (T1) | Fonte única das amostras, usada no HTML gerado e no navegador | `src/catalog/componentSamples.tsx`: lista de `ComponentSample` com o contrato implementado `{ name, title, legend, render, forceClipboardFailure? }`, em que `render` devolve o elemento React da amostra e `forceClipboardFailure` marca a amostra de falha da cópia (D-07). Cada tarefa de componente acrescentou as próprias amostras |
 | HTML do catálogo (T1) | Seção "Componentes" com `id="componentes"` | O `buildCatalog.ts` carrega a lista com o `runnerImport` do Vite, renderiza cada amostra com `renderToString` dentro de `<div class="catalog-component-sample" data-component-sample="<name>">` e passa o resultado ao `buildCatalogHtml`. Lista vazia, seção ausente. Liga `components.css` (copiado para `dist/catalog`) |
-| Vida do catálogo (T1) | Interação de verdade na página gerada | Entrada só do catálogo, `src/catalog/hydrateComponentSamples.tsx`: para cada `data-component-sample`, procura a amostra de mesmo nome na lista e chama `hydrateRoot` com o mesmo elemento. O `buildCatalog.ts` empacota essa entrada com o Vite, com o React incluído e o JSX de produção (sem o código de desenvolvimento do React, corrigido no 7179514), num script clássico (formato `iife`, não módulo, porque o navegador recusa script de módulo em página aberta do arquivo) em `dist/catalog/components.js`, ligado no fim da página |
+| Vida do catálogo (T1) | Interação de verdade na página gerada | Entrada só do catálogo, `src/catalog/hydrateComponentSamples.tsx`: para cada `data-component-sample`, procura a amostra de mesmo nome na lista e chama `hydrateRoot` com o mesmo elemento. O `buildCatalog.ts` empacota essa entrada com o Vite, com o React incluído e o JSX de produção (sem o código de desenvolvimento do React, corrigido no c0c49ba), num script clássico (formato `iife`, não módulo, porque o navegador recusa script de módulo em página aberta do arquivo) em `dist/catalog/components.js`, ligado no fim da página |
 | Renderização no servidor (T2) | Prova do CA-05 sem diretiva de ambiente | Apoio `src/testing/renderOnServer.ts`, que carrega um módulo `.tsx` com o `runnerImport` do Vite e chama `renderToString` num processo Node sem `window`. Cada componente tem o próprio `src/components/test/<Nome>.server.test.ts` (`node:test`, com `createElement`, sem JSX), sem arquivo de teste compartilhado |
 
 ### Decisões técnicas propostas
@@ -224,7 +224,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário e integração (`node:test` e Vitest). Devem falhar primeiro: "mostra a seção de componentes com as amostras recebidas", "o catálogo gerado carrega o estilo e o script dos componentes" e "a amostra ativada responde ao clique".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`, `npm run catalog`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit cc6c352). Vermelho: "mostra a seção de componentes com as amostras recebidas", "liga o estilo e o script dos componentes", "o catálogo gerado traz o estilo e o script dos componentes, com o script clássico", e o teste de ativação por módulo ausente ("Failed to resolve import ../hydrateComponentSamples.tsx"). Correção posterior do script do catálogo no 7179514 (vermelho: "o script gerado não leva o código de desenvolvimento do React", por `jsxDEV` no script, e "o script gerado roda numa página sem erro e a amostra de cópia responde ao clique"). Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
+- **Status:** feita (commit cc6c352). Vermelho: "mostra a seção de componentes com as amostras recebidas", "liga o estilo e o script dos componentes", "o catálogo gerado traz o estilo e o script dos componentes, com o script clássico", e o teste de ativação por módulo ausente ("Failed to resolve import ../hydrateComponentSamples.tsx"). Correção posterior do script do catálogo no c0c49ba (vermelho: "o script gerado não leva o código de desenvolvimento do React", por `jsxDEV` no script, e "o script gerado roda numa página sem erro e a amostra de cópia responde ao clique"). Gate final (HEAD cbeda7b): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T2 [P] Criar o apoio de teste de renderização no servidor
 
@@ -242,7 +242,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "falha quando o módulo acessa a janela ao ser importado".
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 9f32b4d). Vermelho: `ERR_MODULE_NOT_FOUND` de `renderOnServer.ts`, depois "falha quando o módulo acessa a janela ao ser importado". Conversões de tipo retiradas dos testes e do apoio no c9a8c17. Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
+- **Status:** feita (commit 9f32b4d). Vermelho: `ERR_MODULE_NOT_FOUND` de `renderOnServer.ts`, depois "falha quando o módulo acessa a janela ao ser importado". Conversões de tipo retiradas dos testes e do apoio no f08185d. Gate final (HEAD cbeda7b): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T3 [P] Adicionar o VisuallyHidden
 
@@ -259,7 +259,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário (Vitest) e `node:test`. Deve falhar primeiro: "o conteúdo é lido pelo leitor de tela e fica fora da vista".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** feita (commit 3ef84d9). Vermelho: "Failed to resolve import ../VisuallyHidden.tsx". Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
+- **Status:** feita (commit 3ef84d9). Vermelho: "Failed to resolve import ../VisuallyHidden.tsx". Gate final (HEAD cbeda7b): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T4 [P] Adicionar o SkipLink
 
@@ -277,7 +277,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário (Vitest) e `node:test` do estilo. Deve falhar primeiro: "é um link para o destino com o texto recebido".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** feita (commit dd2b9f6). Vermelho: módulo SkipLink ausente e, no estilo, "regra .uk-skip-link não encontrada". Orientação da designer aplicada no cdc408f (11 testes falharam antes). Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
+- **Status:** feita (commit dd2b9f6). Vermelho: módulo SkipLink ausente e, no estilo, "regra .uk-skip-link não encontrada". Orientação da designer aplicada no cdc408f (11 testes falharam antes). Ajuste posterior no c5d530a (Style): sem sublinhado no link de pular, vermelho "não tem sublinhado" do teste de estilo. Gate final (HEAD cbeda7b): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T5 [P] Adicionar o ButtonLink
 
@@ -295,7 +295,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário (Vitest) e `node:test` do estilo. Deve falhar primeiro: "marcado como externo, abre em outra aba com proteção de origem".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 20e9a68). Vermelho: módulo ButtonLink ausente e "regra .uk-button-link não encontrada". Orientação da designer aplicada no cdc408f. Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
+- **Status:** feita (commit 20e9a68). Vermelho: módulo ButtonLink ausente e "regra .uk-button-link não encontrada". Orientação da designer aplicada no cdc408f. Gate final (HEAD cbeda7b): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T6 [P] Adicionar o CopyButton
 
@@ -314,7 +314,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário (Vitest) e `node:test`. Devem falhar primeiro: "copia o texto recebido e mostra o texto de sucesso" e "mostra o texto de falha quando o navegador recusa a cópia".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`, `npm run catalog`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit ea4a64a). Vermelho: módulo CopyButton ausente e, no catálogo, "expected [] to deeply equal [ 'copy-button-success', ... ]". Orientação da designer aplicada no cdc408f. Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
+- **Status:** feita (commit ea4a64a). Vermelho: módulo CopyButton ausente e, no catálogo, "expected [] to deeply equal [ 'copy-button-success', ... ]". Orientação da designer aplicada no cdc408f. Ajuste posterior no c5d530a (Style): textos alinhados ao início, vermelho da falta de `justify-items: start` em `.uk-copy-button__labels`. O teste do ícone da falha comparado com o desenho do `alert` está no 111eaea. Gate final (HEAD cbeda7b): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T7 [P] Adicionar o FallbackImage
 
@@ -332,7 +332,7 @@ Arquivos compartilhados (`components.css`, `src/index.ts` e `src/catalog/compone
 - **Teste:** unitário (Vitest) e `node:test`. Deve falhar primeiro: "mostra a reserva quando a imagem não carrega".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`, `npm run catalog`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** feita (commit 1cc3a6f). Vermelho: módulo FallbackImage ausente e regra de estilo ausente. Orientação da designer aplicada no cdc408f. Gate final (HEAD c9a8c17): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
+- **Status:** feita (commit 1cc3a6f). Vermelho: módulo FallbackImage ausente e regra de estilo ausente. Orientação da designer aplicada no cdc408f. Gate final (HEAD cbeda7b): `npx tsc` sem erros, `npm test` com 377 testes Node e 339 Vitest sem falhas, `npm run build` e `npm run catalog` ok, e o catálogo conferido em Chrome real (Playwright), aberto direto do arquivo e servido.
 
 ### T8 Fechar o lote com o consumidor de teste e a validação da aparência
 
