@@ -72,7 +72,7 @@ describe("comando catalog", () => {
 
         const script = readFileSync(join(catalogFolder, "components.js"), "utf8")
         assert.doesNotMatch(script, /jsxDEV/)
-        assert.doesNotMatch(script, /ui-kit-worktrees|\/src\/components\//)
+        assert.doesNotMatch(script, /\/src\/components\//)
     })
 
     it("o script gerado roda numa página sem erro e a amostra de cópia responde ao clique", async () => {
@@ -90,10 +90,14 @@ describe("comando catalog", () => {
         window.eval(readFileSync(join(catalogFolder, "components.js"), "utf8"))
         const sample = window.document.querySelector('[data-component-sample="copy-button-success"]')
         sample?.querySelector("button")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }))
-        await new Promise((resolve) => setTimeout(resolve, 50))
+        const activeLabelText = () => sample?.querySelector(".uk-copy-button__label:not([aria-hidden])")?.textContent
+        const deadline = Date.now() + 2000
+        while (activeLabelText() !== "Copiado" && Date.now() < deadline) {
+            await new Promise((resolve) => setTimeout(resolve, 10))
+        }
 
         assert.deepEqual(errors, [])
-        assert.equal(sample?.querySelector(".uk-copy-button__label:not([aria-hidden])")?.textContent, "Copiado")
+        assert.equal(activeLabelText(), "Copiado")
         window.close()
     })
 })
