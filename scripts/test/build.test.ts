@@ -14,7 +14,7 @@ const projectRoot = dirname(dirname(import.meta.dirname))
 const scriptPath = join(projectRoot, "scripts", "build.ts")
 const workFolder = mkdtempSync(join(tmpdir(), "ui-kit-build-"))
 const outputFolder = join(workFolder, "dist")
-const componentNames = ["Badge", "Button", "ButtonLink", "Chip", "CopyButton", "FallbackImage", "Icon", "IconButton", "Skeleton", "SkipLink", "Spinner", "TextField", "VisuallyHidden"]
+const componentNames = ["Badge", "Button", "ButtonLink", "Chip", "CopyButton", "DropdownMenu", "FallbackImage", "Icon", "IconButton", "Lightbox", "Modal", "Skeleton", "SkipLink", "Spinner", "TextField", "VisuallyHidden"]
 
 describe("comando build", () => {
     before(() => {
@@ -92,6 +92,7 @@ describe("pacote visto por um consumidor", () => {
         mkdirSync(installedPackage, { recursive: true })
         mkdirSync(join(consumerFolder, "node_modules", "@types"), { recursive: true })
         symlinkSync(join(projectRoot, "node_modules", "react"), join(consumerFolder, "node_modules", "react"))
+        symlinkSync(join(projectRoot, "node_modules", "react-dom"), join(consumerFolder, "node_modules", "react-dom"))
         symlinkSync(join(projectRoot, "node_modules", "@types", "react"), join(consumerFolder, "node_modules", "@types", "react"))
         const stagedPackage = join(workFolder, "staged")
         mkdirSync(stagedPackage, { recursive: true })
