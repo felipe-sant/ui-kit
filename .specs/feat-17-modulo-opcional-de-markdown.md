@@ -30,12 +30,12 @@ Criar um módulo de Markdown que quem usa o kit importa por uma entrada separada
 - RN-10: Blocos de código com a linguagem informada aparecem com realce de cores. O módulo conhece o conjunto comum de linguagens do highlight.js (37 linguagens). Bloco sem linguagem, ou com linguagem fora desse conjunto, aparece como texto simples dentro do bloco de código, sem erro. (issue #17; conjunto comum: product-owner e usuário; sem linguagem e linguagem desconhecida: consequência da regra, a confirmar na revisão)
 - RN-11: Os estilos do módulo (documento, bloco de código, tabela e cores do realce) ficam em um arquivo de estilos separado, que só quem usa o módulo importa. (usuário)
 - RN-12: Os estilos funcionam no tema claro e no escuro usando só os tokens que o kit já tem, sem cores escritas à mão. (issue #17 e usuário)
-- RN-13: As cores do realce de código são as da designer, todas de tokens `code-*` que já existem, com contraste mínimo de 4,5:1 sobre o fundo do código (`code-bg`). Texto, pontuação, operadores e variáveis usam `code-text`. Comentário usa `code-comment`, em itálico. Palavra-chave e literal usam `code-keyword`, em negrito. Texto entre aspas usa `code-string`. Número e símbolo usam `code-number`. Função e título usam `code-function`. Tipo, classe e atributo usam `code-type`. O bloco de código tem fundo `code-bg` e borda `border-subtle`. O tema escuro vem dos tokens, sem regra própria do módulo. (designer, Helena; cores escolhidas por ela por decisão do usuário)
+- RN-13: As cores do realce de código são as da designer, todas de tokens `code-*` que já existem, com contraste mínimo de 4,5:1 sobre o fundo do código (`code-bg`). Texto, pontuação, operadores e variáveis usam `code-text`. Comentário usa `code-comment`, em itálico. Palavra-chave e literal usam `code-keyword`, em negrito. Texto entre aspas usa `code-string`. Número e símbolo usam `code-number`. Função e título usam `code-function`. Tipo, classe e atributo usam `code-type`. Classes de realce acrescentadas pela designer: `meta` (como comentário, em itálico), `built_in` (como palavra-chave), `regexp` e `meta-string` (como texto entre aspas), `bullet` (como número), `section` (como título) e `params` (como texto). O bloco de código tem fundo `code-bg` e borda `border-subtle`. O tema escuro vem dos tokens, sem regra própria do módulo. (designer, Helena; cores escolhidas por ela por decisão do usuário)
 - RN-13a: Ajuste do realce pedido pela designer. Em blocos JS/TS, parâmetros e campos de método de classe (marcados como `attr` pelo realce) usam `code-text`; o `attr` de outras linguagens (HTML, JSON) continua em `code-type`. O `built_in` cujo texto é tipo primitivo (`string`, `number`, `boolean`, `void`, `any` etc.) usa `code-type`; o `built_in` que é função global (`parseInt`, `print`) continua em `code-keyword`. Parâmetro de função comum, palavra-chave e comentário não mudam. Implementado em `src/markdown/refineHighlightClasses.ts`, passo depois do prefixo (commit 11ab711). (designer, Helena)
 - RN-17: A âncora é o próprio título como link, sem ícone. Ela tem a cor `text-strong` e sublinhado só ao passar o mouse e no foco. O foco usa o anel de foco do kit (`focus-ring`) com 2 px de distância. (designer, Helena)
 - RN-18: No celular, a tabela fica dentro de um contêiner que rola de lado, e o código rola de lado sem quebrar linha. A página nunca rola de lado. Os blocos que rolam podem receber foco pelo teclado. Eles só têm nome para o leitor de tela quando quem usa o módulo informa um rótulo (um para tabelas e outro para blocos de código): sem rótulo informado, não há nome nem texto padrão. No celular, o código usa o tamanho de texto `caption`. (designer, Helena)
 - RN-19: A tabela tem cabeçalho com fundo `bg-raised` e peso 600, linhas separadas por `border-subtle`, espaço interno `space-2` na vertical e `space-3` na horizontal, texto `body-sm` e largura mínima por coluna. (designer, Helena)
-- RN-20: Em alto contraste, a tabela e o bloco de código ganham borda de 1 px na cor de texto do sistema (`CanvasText`). Só tokens existentes. (designer, Helena)
+- RN-20: Em alto contraste, as células da tabela e o bloco de código ganham borda na cor de texto do sistema (`CanvasText`), com a largura do token `border-width`. O contêiner da tabela não tem essa borda: prevalece o pedido posterior da designer (commit 1c68f4b), que trocou a borda do contêiner por borda nas células. Só tokens existentes. (designer, Helena)
 - RN-14: As dependências novas passam pelo roteiro "Dependência nova" do padrão de segurança, e o resultado fica registrado nesta especificação e na descrição do pull request. (issue #17)
 - RN-15: O módulo fica documentado na wiki. (issue #17)
 - RN-16: Nada no conjunto básico muda além do necessário para garantir que ele não leva o módulo: os componentes, os estilos e o que a entrada principal exporta continuam iguais. (usuário)
@@ -87,7 +87,7 @@ Estilos:
 - CA-25d: QUANDO a tabela aparece ENTÃO o cabeçalho DEVE ter fundo `bg-raised` e peso 600, as linhas DEVEM ser separadas por `border-subtle`, e as células DEVEM usar o espaço e o texto da RN-19. (RN-19)
 - CA-26 (celular): QUANDO uma tabela larga ou uma linha longa de código aparece em tela de celular ENTÃO a página NÃO DEVE ganhar rolagem lateral, e a tabela ou o código DEVEM rolar de lado dentro do próprio bloco (como decidido para o catálogo na issue #29). O código não quebra linha e, no celular, usa o tamanho `caption`. (RN-11, RN-18; product-owner, usuário e designer)
 - CA-27 (computador): QUANDO o documento aparece em tela de computador ENTÃO tabela e código DEVEM caber na largura do documento sem rolagem quando o conteúdo couber, e os componentes do conjunto básico DEVEM continuar exatamente como antes. (RN-11, RN-16)
-- CA-28: QUANDO o sistema pede alto contraste ENTÃO a tabela e o bloco de código DEVEM ganhar borda de 1 px na cor de texto do sistema, como já acontece nos componentes do kit. (RN-12, RN-20)
+- CA-28: QUANDO o sistema pede alto contraste ENTÃO as células da tabela e o bloco de código DEVEM ganhar borda na cor de texto do sistema (sem borda no contêiner da tabela, por pedido da designer), como já acontece nos componentes do kit. (RN-12, RN-20)
 
 Dependências e documentação:
 
@@ -162,7 +162,7 @@ Peças e contratos entre elas:
    - **Âncora:** link do título com `text-strong`, sublinhado só em `:hover` e `:focus-visible`, `outline` com `focus-ring` e `outline-offset: 2px`.
    - **Tabela:** contêiner `.uk-markdown__table` com `overflow-x: auto`. Cabeçalho `bg-raised` e peso 600, linhas `border-subtle`, `padding` de `space-2` por `space-3`, texto `body-sm` e `min-width` nas colunas.
    - **Código:** `pre` com fundo `code-bg`, borda `border-subtle`, `overflow-x: auto` e `white-space: pre`. No celular, `font-size-caption`.
-   - **Alto contraste:** `border: 1px solid CanvasText` no contêiner da tabela e no `pre`.
+   - **Alto contraste:** `border: var(--border-width) solid CanvasText` nas células da tabela e no `pre`, sem borda no contêiner da tabela (pedido da designer, commit 1c68f4b).
 5. **Build (T5).**
    - `scripts/build.ts` passa a gerar as duas entradas, cada uma em um build do Vite separado (`emptyOutDir: false` já permite isso). O build separado garante que nenhum arquivo compartilhado apareça, coisa que a lista exata do pacote recusaria.
    - O build do módulo marca como externas as cinco bibliotecas e os subcaminhos delas (por exemplo, por expressão), além de React.
@@ -212,7 +212,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Teste:** integração (`node:test`). Deve falhar primeiro: "exporta a entrada do módulo de Markdown" (hoje não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** feita (commit 479f5a6; resultado do gate e contagem de testes não vieram no relato)
+- **Status:** feita (commit 479f5a6; gate verde ao fim da entrega, com 456 testes de unidade (node) e 309 de componente no commit 92dedd2, antes 5db80b0 e reescrito; a contagem é do conjunto, não por tarefa)
 
 ### T2 [P] Filtro de endereços permitidos
 
@@ -236,7 +236,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Teste:** unitário. Deve falhar primeiro: "descarta link com javascript:" (a função ainda não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** feita (commit caf6b9d; resultado do gate e contagem de testes não vieram no relato)
+- **Status:** feita (commit caf6b9d; gate verde ao fim da entrega, com 456 testes de unidade (node) e 309 de componente no commit 92dedd2, antes 5db80b0 e reescrito; a contagem é do conjunto, não por tarefa)
 
 ### T3 Componente Markdown com tabelas, âncoras, realce e filtro
 
@@ -264,7 +264,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Teste:** unitário de componente (Vitest + Testing Library). Deve falhar primeiro: "dá uma âncora a cada título" (o componente ainda não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** feita (commit 7c23f90; resultado do gate e contagem de testes não vieram no relato)
+- **Status:** feita (commit 7c23f90; gate verde ao fim da entrega, com 456 testes de unidade (node) e 309 de componente no commit 92dedd2, antes 5db80b0 e reescrito; a contagem é do conjunto, não por tarefa)
 
 ### T4 [P] Estilos de documento, tabela e bloco de código
 
@@ -287,7 +287,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Teste:** unitário de estilo. Deve falhar primeiro: "só usa classes com o prefixo uk- no estilo do Markdown" (o arquivo ainda não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** feita (commit f8a53fe; resultado do gate e contagem de testes não vieram no relato)
+- **Status:** feita (commit f8a53fe; gate verde ao fim da entrega, com 456 testes de unidade (node) e 309 de componente no commit 92dedd2, antes 5db80b0 e reescrito; a contagem é do conjunto, não por tarefa)
 
 ### T5 Build da entrada separada e provas do conjunto básico
 
@@ -316,7 +316,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Teste:** integração. Deve falhar primeiro: "gera a entrada do módulo de Markdown" (hoje o build só gera `index.js`).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** feita (commit 8f7ba0f; resultado do gate e contagem de testes não vieram no relato)
+- **Status:** feita (commit 8f7ba0f; gate verde ao fim da entrega, com 456 testes de unidade (node) e 309 de componente no commit 92dedd2, antes 5db80b0 e reescrito; a contagem é do conjunto, não por tarefa)
 
 ### T6a Contêiner da tabela, foco e rótulos no componente
 
@@ -337,7 +337,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Teste:** unitário de componente (Vitest + Testing Library). Deve falhar primeiro: "põe cada tabela em um contêiner focável" (hoje a tabela sai solta).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit 884d32d)
 
 ### T6 Estilos de realce, âncora, tabela e alto contraste
 
@@ -352,7 +352,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
   - Bloco de código: fundo `code-bg`, borda `border-subtle`, `overflow-x: auto` e `white-space: pre`. No bloco de celular, `font-size-caption`.
   - Âncora: link do título com cor `text-strong`, sem sublinhado em repouso, com sublinhado em `:hover` e `:focus-visible`, e `outline` com `focus-ring` e `outline-offset: 2px`.
   - Tabela: a rolagem lateral sai da `table` e passa para `.uk-markdown__table`. Cabeçalho com `bg-raised` e peso 600, linhas com `border-subtle`, `padding` de `space-2` por `space-3`, `font-size-body-sm` e `min-width` nas colunas.
-  - Alto contraste: `border: 1px solid CanvasText` em `.uk-markdown__table` e no `pre`.
+  - Alto contraste: `border: var(--border-width) solid CanvasText` nas células e no `pre`. O contêiner `.uk-markdown__table` não tem borda, por pedido posterior da designer; o teste da T4 foi trocado no commit 1c68f4b.
   - Nenhum token novo. Se faltar token, o dev para e avisa. O contraste de 4,5:1 sobre `code-bg` é garantia dos tokens: se o projeto tiver checagem de contraste (`tokenContrast.ts`), ela cobre os pares `code-*` sobre `code-bg` nos dois temas.
   - `components.css` e `base.css` continuam sem mudança.
   - Os testes da T4 continuam passando, ajustados só onde a orientação da designer muda a regra: a rolagem que sai da `table` para o contêiner. O ajuste vai explicado no commit.
@@ -360,7 +360,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Teste:** unitário de estilo. Deve falhar primeiro: "a palavra-chave do código usa code-keyword em negrito".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commits 50478f9 e 1c68f4b; e31c25e deu o prefixo às classes de realce que ficavam sem prefixo). Divergência registrada na RN-20.
 
 ### T7 Wiki do módulo
 
@@ -400,6 +400,21 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Modelo:** economico
 - **Status:** pendente
 
+## Provas e resultado da revisão
+
+Teste que falhou antes do código (vermelho):
+
+- 5b8ac4c (barra invertida): o link `<a href="%5Cevil.example">` ainda existia; falharam 5 testes de componente e 8 unitários.
+- 2b70ee4 (script e estilo): falharam 10 testes, por exemplo "Antes window.__xss=1 meio depois" no lugar de "Antes meio depois".
+- e31c25e (prefixo do realce): o teste "dá o prefixo do kit também às classes de realce que o realce deixa sem prefixo" falhou, porque `class_` e `function_` saíam sem o prefixo `uk-code-`.
+- 11ab711 (parâmetros, campos e tipos primitivos): 3 testes falharam antes; campos e parâmetros de classe ainda saíam em `uk-code-attr`, e `string` e `number` ainda em `uk-code-built_in`.
+
+Caracterização: 6a7f5b4 traz testes que passaram de primeira, provados por mutação (endereço `\/host` e script sem fechar).
+
+Largura mínima das colunas da tabela: `space-16`, e ponto de quebra do celular em `40rem`, valores aprovados pela designer.
+
+S6 (cobertura dos testes novos de 554fe98): cobrem fechamento com espaço, nome parecido (`<scriptx>`), fechamento de outra marcação no meio, marcação autofechada e `title`, `xmp`, `noembed` e `noframes`. Quatro mutações foram pegas.
+
 ## Dúvidas
 
 Respondidas (product-owner e usuário):
@@ -420,6 +435,12 @@ Respondidas (designer, Helena):
 Respondida (product-owner, Rika):
 
 - Endereço `\/host`: o Markdown o entrega como `/host`, que é relativo e fica com `href="/host"`. Só `//` e barra invertida no começo do endereço, como chega ao filtro, são descartados. Testes no commit 6a7f5b4.
+
+Em aberto (achados do revisor Fábio, dependem de decisão):
+
+- B1: HTML escrito no texto alternativo da imagem.
+- B2: título que contém um link vira link dentro de link, por causa do link da âncora.
+- B3: o sinal `>` entre aspas em atributo de marcação faz o conteúdo do script aparecer.
 
 Usuário:
 
