@@ -35,7 +35,7 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
         }
 
         function handlePointerDown(event: PointerEvent): void {
-            if (!rootRef.current?.contains(event.target as Node)) {
+            if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
                 setOpen(false)
             }
         }
@@ -54,7 +54,7 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
     }
 
     function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-        const current = getMenuItems().indexOf(document.activeElement as HTMLElement)
+        const current = getMenuItems().findIndex((menuItem) => menuItem === document.activeElement)
 
         if (event.key === "ArrowDown") {
             focusItemAt(current + 1)
