@@ -1,6 +1,6 @@
 # Módulo opcional de Markdown
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/17-modulo-opcional-de-markdown
@@ -381,7 +381,7 @@ A orientação da designer chegou depois da T3 e mudou o componente (contêiner 
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura da página contra o CA-30 e `git show --stat HEAD` no clone. Sem typecheck, porque não muda código.
 - **Modelo:** economico
-- **Status:** feita, em commits locais no clone da wiki, sem push: e77853f, 6e1c960, d4b96e9, 7ab8917, f22126b e ec016da (o mais recente)
+- **Status:** feita, em commits locais no clone da wiki, sem push: e77853f, 6e1c960, d4b96e9, 7ab8917, f22126b, ec016da e 6f953fa (o mais recente, S13: título com link descartado perde a âncora e fica só com o `id`)
 
 ### T8 Gate de fase final
 
@@ -447,7 +447,7 @@ Aceitas como limitação (product-owner), sem teste de correção e documentadas
 - S2: dentro de `style` e `iframe`, o que vem depois de uma linha em branco pode aparecer como parágrafo.
 - S3: `<b>` ou `<div>` em bloco próprio podem esconder o texto de dentro, e `</script foo>` pode esconder o texto seguinte.
 
-Respondidas (product-owner, Rika, depois da revisão; a wiki foi atualizada em cada ponto, commits locais da wiki e77853f, 6e1c960, d4b96e9, 7ab8917, f22126b e ec016da, o mais recente):
+Respondidas (product-owner, Rika, depois da revisão; a wiki foi atualizada em cada ponto, commits locais da wiki e77853f, 6e1c960, d4b96e9, 7ab8917, f22126b, ec016da e 6f953fa (S13: título com link descartado perde a âncora e fica só com o `id`), o mais recente):
 
 - N1 (product-owner, Rika): as notas de rodapé do GFM ficam desligadas. `# Título[^1]` e `[^1]: nota` saem como texto comum, sem seção de notas, sem "Footnotes", "Back to reference", `sr-only`, `footnotes` nem `data-footnote-backref`. Tabela, tachado e lista de tarefas continuam. Commit 88f1328 (`src/markdown/disableFootnotes.ts`); vermelho: o teste falhou com "Título1 Footnotes nota ↩". A wiki diz que o kit não suporta notas de rodapé.
 - S10 (decisão: corrigir): `![a <!-- c --> b](./x.png)` sai com texto alternativo "a b". Commit 56284eb; vermelho: "a <!-- c --> b".
