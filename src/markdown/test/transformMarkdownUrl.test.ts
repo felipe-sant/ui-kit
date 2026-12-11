@@ -6,8 +6,10 @@ import transformMarkdownUrl from "../transformMarkdownUrl.ts"
 
 type MarkdownElement = Parameters<UrlTransform>[2]
 
-const link = { tagName: "a" } as MarkdownElement
-const image = { tagName: "img" } as MarkdownElement
+const createElement = (tagName: string): MarkdownElement => ({ type: "element", tagName, properties: {}, children: [] })
+
+const link = createElement("a")
+const image = createElement("img")
 
 const transformLink = (address: string): string | null | undefined => transformMarkdownUrl(address, "href", link)
 const transformImage = (address: string): string | null | undefined => transformMarkdownUrl(address, "src", image)

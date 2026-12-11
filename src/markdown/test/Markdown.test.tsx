@@ -26,12 +26,12 @@ describe("Markdown", () => {
     it("mostra a tabela do GitHub com cabeçalho, linhas e alinhamento de colunas", () => {
         const { container } = renderMarkdown(TABLE)
 
-        const headers = [...container.querySelectorAll("thead th")]
+        const headers = [...container.querySelectorAll<HTMLElement>("thead th")]
         const rows = [...container.querySelectorAll("tbody tr")]
         expect(headers.map((header) => header.textContent)).toEqual(["Nome", "Idade", "Cidade"])
         expect(rows).toHaveLength(2)
-        expect(headers.map((header) => (header as HTMLElement).style.textAlign)).toEqual(["left", "center", "right"])
-        expect([...rows[0]!.querySelectorAll("td")].map((cell) => cell.textContent)).toEqual(["Ana", "30", "Recife"])
+        expect(headers.map((header) => header.style.textAlign)).toEqual(["left", "center", "right"])
+        expect([...(rows[0]?.querySelectorAll("td") ?? [])].map((cell) => cell.textContent)).toEqual(["Ana", "30", "Recife"])
     })
 
     it("dá uma âncora a cada título, criada a partir do texto, e mantém os acentos", () => {
@@ -156,12 +156,14 @@ describe("Markdown", () => {
         expect(container.querySelector("p")?.textContent).toBe("x y")
     })
 
-    for (const [description, source] of [
+    const backslashAddresses: [string, string][] = [
         ["começa com uma barra invertida", "[x](\\\\evil.example)"],
         ["começa com duas barras invertidas", "[x](\\\\\\\\host)"],
         ["começa com barra e barra invertida", "[x](/\\\\host)"],
         ["começa com barra invertida e barra", "[x](\\\\/host)"]
-    ] as const) {
+    ]
+
+    for (const [description, source] of backslashAddresses) {
         it(`mostra como texto comum o link cujo endereço ${description}`, () => {
             const { container } = renderMarkdown(source)
 
@@ -176,7 +178,7 @@ describe("Markdown", () => {
         expect(container.querySelector("a")?.getAttribute("href")).toBe("/host")
     })
 
-    for (const tag of ["script", "style", "iframe", "object", "embed", "noscript", "template", "textarea"]) {
+    for (const tag of ["script", "style", "iframe", "object", "embed", "noscript", "template", "textarea", "title", "xmp", "noembed", "noframes"]) {
         it(`esconde tudo dali até o fim quando ${tag} não fecha`, () => {
             const { container } = renderMarkdown(`antes <${tag}>alert(1) depois`)
 
@@ -218,7 +220,7 @@ describe("Markdown", () => {
         expect(container.textContent).not.toContain("javascript")
     })
 
-    for (const tag of ["script", "style", "iframe", "object", "embed", "noscript", "template", "textarea"]) {
+    for (const tag of ["script", "style", "iframe", "object", "embed", "noscript", "template", "textarea", "title", "xmp", "noembed", "noframes"]) {
         it(`some por inteiro o conteúdo de ${tag} no meio do texto`, () => {
             const { container } = renderMarkdown(`Antes <${tag}>window.__xss=1</${tag}> meio depois`)
 
@@ -241,6 +243,32 @@ describe("Markdown", () => {
 
         expect(container.innerHTML).not.toContain("__xss")
         expect(container.querySelector("script")).toBeNull()
+    })
+
+    const visibleText = (container: HTMLElement): string | undefined => container.querySelector("p")?.textContent?.replace(/\s+/g, " ").trim()
+
+    it("some o conteúdo quando a marcação de fechamento tem espaço antes do sinal de maior", () => {
+        const { container } = renderMarkdown("Antes <script>window.__xss=1</script > depois")
+
+        expect(visibleText(container)).toBe("Antes depois")
+    })
+
+    it("mantém o texto de uma marcação cujo nome só começa igual ao de script", () => {
+        const { container } = renderMarkdown("Antes <scriptx>visível</scriptx> depois")
+
+        expect(visibleText(container)).toBe("Antes visível depois")
+    })
+
+    it("só termina o conteúdo escondido na marcação de fechamento do mesmo nome", () => {
+        const { container } = renderMarkdown("Antes <script>um</style>dois</script> depois")
+
+        expect(visibleText(container)).toBe("Antes depois")
+    })
+
+    it("não esconde o que vem depois de uma marcação autofechada", () => {
+        const { container } = renderMarkdown("Antes <script/> meio <style /> depois")
+
+        expect(visibleText(container)).toBe("Antes meio depois")
     })
 
     it("mantém o texto interno das demais marcações", () => {
