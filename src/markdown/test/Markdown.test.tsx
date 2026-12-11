@@ -155,6 +155,38 @@ describe("Markdown", () => {
         expect(container.textContent).not.toContain("javascript")
     })
 
+    for (const tag of ["script", "style", "iframe", "object", "embed", "noscript", "template", "textarea"]) {
+        it(`some por inteiro o conteúdo de ${tag} no meio do texto`, () => {
+            const { container } = renderMarkdown(`Antes <${tag}>window.__xss=1</${tag}> meio depois`)
+
+            expect(container.querySelector("p")?.textContent?.replace(/\s+/g, " ")).toBe("Antes meio depois")
+            expect(container.innerHTML).not.toContain("__xss")
+            expect(container.querySelector(tag)).toBeNull()
+        })
+    }
+
+    it("some por inteiro o script em bloco próprio", () => {
+        const { container } = renderMarkdown("Antes\n\n<script>\nwindow.__xss=1\n</script>\n\nDepois")
+
+        expect(container.textContent).not.toContain("__xss")
+        expect(container.textContent?.replace(/\s+/g, " ")).toBe("Antes Depois")
+        expect(container.querySelector("script")).toBeNull()
+    })
+
+    it("some o conteúdo de script em maiúsculas e com atributos", () => {
+        const { container } = renderMarkdown('Antes <SCRIPT src="x" type="a">window.__xss=1</SCRIPT> depois')
+
+        expect(container.innerHTML).not.toContain("__xss")
+        expect(container.querySelector("script")).toBeNull()
+    })
+
+    it("mantém o texto interno das demais marcações", () => {
+        const { container } = renderMarkdown("Antes <b>negrito</b> depois")
+
+        expect(container.querySelector("p")?.textContent).toBe("Antes negrito depois")
+        expect(container.querySelector("b")).toBeNull()
+    })
+
     it("não mostra HTML escrito no meio do texto", () => {
         const { container } = renderMarkdown("Antes <script>alert(1)</script> <img src=x onerror=alert(1)> <b>negrito</b> depois")
 
