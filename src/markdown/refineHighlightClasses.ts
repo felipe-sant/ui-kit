@@ -1,8 +1,4 @@
-type HighlightNode = {
-    tagName?: string
-    properties?: { className?: unknown }
-    children?: HighlightNode[]
-}
+import type { HighlightNode, HighlightTreeTransformer } from "./HighlightNode.ts"
 
 const CLASS_PREFIX = "uk-code-"
 const CODE_TAG_NAME = "code"
@@ -43,6 +39,6 @@ const refineNode = (node: HighlightNode, insideScript: boolean): void => {
     node.children?.forEach((child) => refineNode(child, scriptHere))
 }
 
-const refineHighlightClasses = () => (tree: HighlightNode): void => refineNode(tree, false)
+const refineHighlightClasses = (): HighlightTreeTransformer => (tree) => refineNode(tree, false)
 
 export default refineHighlightClasses

@@ -51,6 +51,6 @@ const dropInNode = (node: MdastNode): void => {
     node.children.forEach(dropInNode)
 }
 
-const dropRawHtmlContent = () => (tree: MdastNode): void => dropInNode(tree)
+const dropRawHtmlContent = (): ((tree: MdastNode) => void) => (tree) => dropInNode(tree)
 
 export default dropRawHtmlContent

@@ -1,8 +1,4 @@
-type HighlightNode = {
-    tagName?: string
-    properties?: { className?: unknown }
-    children?: HighlightNode[]
-}
+import type { HighlightNode, HighlightTreeTransformer } from "./HighlightNode.ts"
 
 const SPAN_TAG_NAME = "span"
 
@@ -19,6 +15,6 @@ const prefixNode = (node: HighlightNode, prefix: string): void => {
     node.children?.forEach((child) => prefixNode(child, prefix))
 }
 
-const prefixHighlightClasses = (options: { prefix: string }) => (tree: HighlightNode): void => prefixNode(tree, options.prefix)
+const prefixHighlightClasses = (options: { prefix: string }): HighlightTreeTransformer => (tree) => prefixNode(tree, options.prefix)
 
 export default prefixHighlightClasses
