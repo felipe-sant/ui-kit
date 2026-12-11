@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactElement } from "react"
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactElement } from "react"
 import Button from "./Button.tsx"
 import IconButton from "./IconButton.tsx"
 import type IconName from "./icon/IconName.ts"
@@ -81,8 +81,14 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
     function handleRootBlur(event: FocusEvent<HTMLDivElement>): void {
         const nextFocused = event.relatedTarget
 
-        if (nextFocused instanceof Node && !event.currentTarget.contains(nextFocused)) {
+        if (!(nextFocused instanceof Node) || !event.currentTarget.contains(nextFocused)) {
             setOpen(false)
+        }
+    }
+
+    function keepFocusInsideOnPanelPress(event: MouseEvent<HTMLDivElement>): void {
+        if (event.target === event.currentTarget) {
+            event.preventDefault()
         }
     }
 
@@ -113,6 +119,7 @@ function DropdownMenu({ label, icon, items, onSelect }: DropdownMenuProps): Reac
             <div ref={listRef} id={listId} role="menu" aria-labelledby={triggerId} className="uk-dropdown-menu__list"
                 hidden={!open}
                 onKeyDown={handleKeyDown}
+                onMouseDown={keepFocusInsideOnPanelPress}
             >
                 {items.map((item) => (
                     <button

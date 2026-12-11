@@ -402,6 +402,35 @@ describe("DropdownMenu: Esc, perda de foco e limpeza", () => {
         expect(screen.getByRole("menu")).toBeTruthy()
     })
 
+    it("o foco saindo da página, sem nenhum elemento para receber, fecha o menu sem escolher opção", () => {
+        const { props } = renderMenuWithOutside()
+        openMenu()
+
+        fireEvent.blur(screen.getByRole("menuitem", { name: "Editar" }), { relatedTarget: null })
+
+        expect(screen.queryByRole("menu")).toBeNull()
+        expect(getTrigger().getAttribute("aria-expanded")).toBe("false")
+        expect(props.onSelect).not.toHaveBeenCalled()
+    })
+
+    it("o foco voltando da primeira opção para o botão não fecha o menu", () => {
+        renderMenuWithOutside()
+        openMenu()
+
+        fireEvent.blur(screen.getByRole("menuitem", { name: "Editar" }), { relatedTarget: getTrigger() })
+
+        expect(screen.getByRole("menu")).toBeTruthy()
+    })
+
+    it("apertar o botão do mouse numa parte do painel sem opção não tira o foco do menu", () => {
+        renderMenuWithOutside()
+        openMenu()
+
+        const notPrevented = fireEvent.mouseDown(screen.getByRole("menu"))
+
+        expect(notPrevented).toBe(false)
+    })
+
     it("clicar fora fecha o menu sem escolher opção", () => {
         const { props, outside } = renderMenuWithOutside()
         openMenu()
