@@ -74,6 +74,46 @@ describe("Markdown", () => {
         expect(names.filter((name) => !name.startsWith("uk-code-"))).toEqual([])
     })
 
+    const classesOf = (container: HTMLElement, text: string): string[] =>
+        [...container.querySelectorAll("pre code span")].filter((part) => part.textContent === text).flatMap((part) => [...part.classList])
+
+    it("mostra em cor de texto os parâmetros e os campos de método de classe", () => {
+        const { container } = renderMarkdown("```ts\nclass Pessoa {\n  nome: string = 'a'\n  falar(texto: string, vezes: number) {}\n}\n```")
+
+        for (const name of ["nome", "texto", "vezes"]) {
+            expect(classesOf(container, name)).not.toContain("uk-code-attr")
+            expect(classesOf(container, name)).toContain("uk-code-variable")
+        }
+    })
+
+    it("mantém o parâmetro de função comum como estava", () => {
+        const { container } = renderMarkdown("```ts\nfunction somar(a: number, b) {}\n```")
+
+        expect(classesOf(container, "a: number, b")).toContain("uk-code-params")
+    })
+
+    it("mantém o atributo de verdade em cor de tipo", () => {
+        const { container } = renderMarkdown('```html\n<a href="x">y</a>\n```')
+
+        expect(classesOf(container, "href")).toContain("uk-code-attr")
+    })
+
+    it("mostra os tipos primitivos em cor de tipo", () => {
+        const { container } = renderMarkdown("```ts\nconst a: string = 'x'\nconst b: number = 1\n```")
+
+        for (const name of ["string", "number"]) {
+            expect(classesOf(container, name)).toContain("uk-code-type")
+            expect(classesOf(container, name)).not.toContain("uk-code-built_in")
+        }
+    })
+
+    it("mantém função e objeto global em cor de palavra-chave", () => {
+        const { container } = renderMarkdown("```js\nconst a = parseInt('1')\n```\n\n```python\nprint(len(x))\n```")
+
+        expect(classesOf(container, "parseInt")).toContain("uk-code-built_in")
+        expect(classesOf(container, "print")).toContain("uk-code-built_in")
+    })
+
     it("mostra o código sem linguagem como texto simples dentro do bloco", () => {
         const { container } = renderMarkdown("```\nconst total = 1\n```")
 
