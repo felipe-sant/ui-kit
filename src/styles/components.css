@@ -474,6 +474,7 @@ textarea.uk-text-field__control {
     color: var(--brand-ink);
     font-family: var(--font-body);
     font-weight: 600;
+    text-decoration: none;
 }
 
 .uk-skip-link:focus-visible {
@@ -511,6 +512,7 @@ textarea.uk-text-field__control {
 
 .uk-copy-button__labels {
     display: inline-grid;
+    justify-items: start;
 }
 
 .uk-copy-button__label {

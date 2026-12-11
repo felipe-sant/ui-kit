@@ -58,6 +58,10 @@ describe("uk-skip-link", () => {
         assert.match(declarations, /outline-offset:\s*var\(--focus-offset\)/)
     })
 
+    it("não tem sublinhado", () => {
+        assert.match(declarationsIn(css, ".uk-skip-link:focus"), /text-decoration:\s*none/)
+    })
+
     it("no alto contraste ganha borda de 1px na cor de botão do sistema", () => {
         assert.match(declarationsIn(forcedColorsCss, ".uk-skip-link:focus"), /border:\s*var\(--border-width\) solid ButtonText/)
     })

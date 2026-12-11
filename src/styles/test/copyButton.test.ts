@@ -39,6 +39,7 @@ describe("uk-copy-button--failure", () => {
 describe("uk-copy-button__labels", () => {
     it("empilha os três textos no mesmo lugar e esconde os que não estão ativos sem tirar o espaço", () => {
         assert.match(declarationsOf(".uk-copy-button__labels"), /display:\s*inline-grid/)
+        assert.match(declarationsOf(".uk-copy-button__labels"), /justify-items:\s*start/)
         assert.match(declarationsOf(".uk-copy-button__label"), /grid-area:\s*1\s*\/\s*1/)
         assert.match(declarationsOf('.uk-copy-button__label[aria-hidden="true"]'), /visibility:\s*hidden/)
     })
