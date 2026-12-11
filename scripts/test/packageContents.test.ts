@@ -99,6 +99,14 @@ describe("conteúdo do pacote", () => {
         }
     })
 
+    it("o pacote não leva o código que dá vida ao catálogo", () => {
+        const packed = buildAndListPackedFiles()
+        const library = readFileSync(join(repositoryRoot, "dist", "index.js"), "utf8")
+
+        assert.deepEqual(packed.filter((file) => file.endsWith("components.js")), [])
+        assert.doesNotMatch(library, /data-component-sample|hydrateRoot/)
+    })
+
     const manifest = JSON.parse(readFileSync(join(repositoryRoot, "package.json"), "utf8"))
 
     it("exporta o arquivo de base", () => {

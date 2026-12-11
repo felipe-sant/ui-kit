@@ -14,7 +14,7 @@ const projectRoot = dirname(dirname(import.meta.dirname))
 const scriptPath = join(projectRoot, "scripts", "build.ts")
 const workFolder = mkdtempSync(join(tmpdir(), "ui-kit-build-"))
 const outputFolder = join(workFolder, "dist")
-const componentNames = ["Badge", "Button", "Chip", "DropdownMenu", "Icon", "IconButton", "Lightbox", "Modal", "Skeleton", "Spinner", "TextField"]
+const componentNames = ["Badge", "Button", "ButtonLink", "Chip", "CopyButton", "DropdownMenu", "FallbackImage", "Icon", "IconButton", "Lightbox", "Modal", "Skeleton", "SkipLink", "Spinner", "TextField", "VisuallyHidden"]
 
 describe("comando build", () => {
     before(() => {
@@ -119,13 +119,13 @@ describe("pacote visto por um consumidor", () => {
         assert.equal(existsSync(join(installedPackage, "dist", "catalog")), false)
     })
 
-    it("exporta exatamente os componentes e nada do apoio a testes", async () => {
+    it("exporta exatamente os componentes do kit e nada do apoio a testes", async () => {
         const kit = await import(pathToFileURL(join(installedPackage, "dist", "index.js")).href)
 
         assert.deepEqual(Object.keys(kit).sort(), [...componentNames].sort())
     })
 
-    it("passa na checagem de tipos usando os componentes e os tipos de ícone", () => {
+    it("passa na checagem de tipos usando os componentes do kit e os tipos de ícone", () => {
         writeFileSync(
             join(consumerFolder, "index.ts"),
             [

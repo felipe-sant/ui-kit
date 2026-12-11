@@ -380,4 +380,38 @@ describe("acessibilidade da página do catálogo com a seção de ícones", () =
             }
         }
     })
+
+    it("mostra a seção de componentes com as amostras recebidas", () => {
+        const html = buildCatalogHtml(createTokens(), [], [
+            { name: "alfa", title: "Alfa", legend: "Primeira amostra", markup: "<button>Alfa</button>" },
+            { name: "beta", title: "Beta", legend: "Segunda amostra", markup: "<a href=\"#\">Beta</a>" }
+        ])
+
+        assert.match(html, /<section id="componentes"><h2 class="catalog-section-title">Componentes<\/h2>/)
+        assert.match(html, /Primeira amostra/)
+        assert.match(html, /<div class="catalog-component-sample" data-component-sample="alfa"><button>Alfa<\/button><\/div>/)
+        assert.match(html, /<div class="catalog-component-sample" data-component-sample="beta"><a href="#">Beta<\/a><\/div>/)
+    })
+
+    it("não mostra a seção de componentes sem amostras", () => {
+        assert.doesNotMatch(buildCatalogHtml(createTokens()), /id="componentes"/)
+        assert.doesNotMatch(buildCatalogHtml(createTokens(), [], []), /id="componentes"/)
+    })
+
+    it("escapa o título, a legenda e o nome da amostra", () => {
+        const html = buildCatalogHtml(createTokens(), [], [
+            { name: "a\"b", title: "<b>t</b>", legend: "<i>l</i>", markup: "<span></span>" }
+        ])
+
+        assert.doesNotMatch(html, /<b>t<\/b>|<i>l<\/i>/)
+        assert.match(html, /data-component-sample="a&quot;b"/)
+    })
+
+    it("liga o estilo e o script dos componentes", () => {
+        const html = buildCatalogHtml(createTokens())
+
+        assert.match(html, /<link rel="stylesheet" href="components\.css">/)
+        assert.match(html, /<script src="components\.js"><\/script>/)
+        assert.doesNotMatch(html, /type="module"/)
+    })
 })
