@@ -267,6 +267,14 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
 - **Modelo:** economico
 - **Status:** feita. Gate verde: typecheck, `npm test` (935 testes, 0 falhas), build e catálogo. A amostra de servidor não mudou. Falta a conferência no navegador da QA e da Helena, incluindo o ponto de 568x320 registrado na T2.
 
+## Achados da revisão e da QA
+
+Revisão da designer (Helena):
+
+- A-01 (ajuste obrigatório, corrigido): em cores forçadas, o contorno da moldura era desenhado por fora; com a moldura na largura toda da figura, o corte da rolagem lateral da figura escondia as laterais do contorno. Corrigido desenhando o contorno por dentro (`outline-offset: calc(var(--border-width) * -1)` na regra de cores forçadas, sem valor novo no kit), no commit 44710fa, com teste de estilo vermelho antes e verde depois. Gate verde: typecheck, `npm test`, build e catálogo. (RN-06; CA-16b)
+- A-02 (aceito pela designer): no celular deitado com legenda longa, caso extremo, as setas ficam sobre a legenda, como já ficam hoje, e a barra de rolagem fica sob o botão de fechar. Aceito como está nesta entrega. Sugestão de issue à parte para afastar as setas do texto; a orchestrator avisa a PO. (RN-03a; CA-07a)
+- A-03 (observação para a QA): num celular em pé com imagem larga, pode sobrar um vão entre a imagem e a legenda. Conferir na verificação no navegador. (RN-02, RN-04; CA-12a, CA-16a)
+
 ## Dúvidas
 
 ### Decididas
