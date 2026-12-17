@@ -64,6 +64,7 @@ describe("reserva do espaço da imagem na ampliação, no components.css", () =>
         const declarations = declarationsIn(cssOutsideMedia, ".uk-lightbox__stage")
 
         assert.match(declarations, /container-type:\s*size/)
+        assert.match(declarations, /align-self:\s*stretch/)
         assert.match(declarations, /display:\s*flex/)
         assert.match(declarations, /align-items:\s*center/)
         assert.match(declarations, /justify-content:\s*center/)

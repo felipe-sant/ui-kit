@@ -724,6 +724,7 @@ textarea.uk-text-field__control {
 
 .uk-lightbox__stage {
     display: flex;
+    align-self: stretch;
     align-items: center;
     justify-content: center;
     min-width: 0;
