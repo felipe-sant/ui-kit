@@ -761,3 +761,58 @@ textarea.uk-text-field__control {
 :root[data-motion="reduced"] .uk-dropdown-menu__list {
     animation: none;
 }
+
+.uk-reveal:not(.uk-reveal--hidden) {
+    transition: opacity var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
+}
+
+.uk-reveal--hidden {
+    opacity: 0;
+    transform: translateY(var(--space-6));
+}
+
+.uk-reveal--step-0 {
+    transition-delay: calc(var(--stagger) * 0);
+}
+
+.uk-reveal--step-1 {
+    transition-delay: calc(var(--stagger) * 1);
+}
+
+.uk-reveal--step-2 {
+    transition-delay: calc(var(--stagger) * 2);
+}
+
+.uk-reveal--step-3 {
+    transition-delay: calc(var(--stagger) * 3);
+}
+
+.uk-reveal--step-4 {
+    transition-delay: calc(var(--stagger) * 4);
+}
+
+.uk-reveal--step-5 {
+    transition-delay: calc(var(--stagger) * 5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) .uk-reveal {
+        transition: none;
+        transition-delay: 0s;
+    }
+
+    :root:not([data-motion]) .uk-reveal--hidden {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+:root[data-motion="reduced"] .uk-reveal {
+    transition: none;
+    transition-delay: 0s;
+}
+
+:root[data-motion="reduced"] .uk-reveal--hidden {
+    opacity: 1;
+    transform: none;
+}
