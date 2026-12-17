@@ -71,6 +71,14 @@ describe("visual da Section", () => {
         assert.match(declarations, /overflow-wrap:\s*anywhere/)
     })
 
+    it("o título focado por código mostra o anel de foco do kit, só por teclado", () => {
+        const declarations = declarationsOf(".uk-section__title:focus-visible")
+
+        assert.match(declarations, /outline:\s*var\(--border-width-active\)\s+solid\s+var\(--focus-ring\)/)
+        assert.match(declarations, /outline-offset:\s*var\(--focus-offset\)/)
+        assert.equal(findRules(css).some((rule) => rule.selectors.some((selector) => selector === ".uk-section__title:focus")), false)
+    })
+
     it("não usa cor solta", () => {
         const sectionCss = [...css.matchAll(/[^{}]*\.uk-section[^{}]*\{[^}]*\}/g)].map((match) => match[0]).join("\n")
 

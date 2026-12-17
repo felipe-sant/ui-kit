@@ -1291,3 +1291,8 @@ h6.uk-section__title {
     width: 100%;
     margin-bottom: var(--space-6);
 }
+
+.uk-section__title:focus-visible {
+    outline: var(--border-width-active) solid var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}
