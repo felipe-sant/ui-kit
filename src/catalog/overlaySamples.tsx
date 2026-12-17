@@ -1,14 +1,39 @@
-import { useState, type ReactElement } from "react"
+import { useState, type ComponentProps, type ReactElement } from "react"
 import Button from "../components/Button.tsx"
 import DropdownMenu from "../components/DropdownMenu.tsx"
 import Lightbox from "../components/Lightbox.tsx"
 import Modal from "../components/Modal.tsx"
 import type ComponentSample from "./ComponentSample.ts"
 
-const buildSwatch = (color: string): string =>
+const buildSwatch = (color: string, width = 640, height = 360): string =>
     `data:image/svg+xml,${encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="${color}"/></svg>`
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${color}"/></svg>`
     )}`
+
+const BROKEN_IMAGE_SOURCE = "data:image/png;base64,invalido"
+
+const reservedLightboxImages = [
+    {
+        src: buildSwatch("#7a5af8", 640, 360),
+        alt: "Retângulo largo roxo de exemplo",
+        caption: "Imagem larga com legenda curta",
+        aspectRatio: 16 / 9
+    },
+    {
+        src: buildSwatch("#2e90fa", 480, 640),
+        alt: "Retângulo em pé azul de exemplo",
+        caption:
+            "Imagem em pé com uma legenda bem mais longa que as outras, que ocupa várias linhas e leva uma palavra comprida como Pneumoultramicroscopicossilicovulcanoconiose no meio do texto",
+        aspectRatio: 3 / 4
+    },
+    { src: buildSwatch("#12b76a", 400, 400), alt: "Quadrado verde de exemplo sem proporção informada" },
+    {
+        src: BROKEN_IMAGE_SOURCE,
+        alt: "Imagem que não carrega",
+        caption: "Imagem que não carrega, com a área reservada mantida",
+        aspectRatio: 16 / 9
+    }
+]
 
 const lightboxImages = [
     { src: buildSwatch("#7a5af8"), alt: "Retângulo roxo de exemplo", caption: "Primeira imagem" },
@@ -41,7 +66,13 @@ const ModalExample = (): ReactElement => {
     )
 }
 
-const LightboxExample = (): ReactElement => {
+type LightboxExampleProps = {
+    images: ComponentProps<typeof Lightbox>["images"]
+    openLabel: string
+    dialogLabel: string
+}
+
+const LightboxExample = ({ images, openLabel, dialogLabel }: LightboxExampleProps): ReactElement => {
     const [open, setOpen] = useState(false)
     const [index, setIndex] = useState(0)
 
@@ -53,15 +84,15 @@ const LightboxExample = (): ReactElement => {
                     setOpen(true)
                 }}
             >
-                Abrir ampliação
+                {openLabel}
             </Button>
             <Lightbox
                 open={open}
                 onClose={() => setOpen(false)}
-                images={lightboxImages}
+                images={images}
                 index={index}
                 onIndexChange={setIndex}
-                label="Galeria de exemplo"
+                label={dialogLabel}
                 closeLabel="Fechar"
                 previousLabel="Imagem anterior"
                 nextLabel="Próxima imagem"
@@ -97,7 +128,21 @@ const overlaySamples: ComponentSample[] = [
         name: "lightbox",
         title: "Lightbox",
         legend: "Amplia imagens, uma por vez. Troque com os botões ou com as setas do teclado, em ciclo. Feche com Esc ou clicando no fundo.",
-        render: () => <LightboxExample />
+        render: () => (
+            <LightboxExample images={lightboxImages} openLabel="Abrir ampliação" dialogLabel="Galeria de exemplo" />
+        )
+    },
+    {
+        name: "lightbox-reserve",
+        title: "Lightbox com espaço reservado",
+        legend: "Cada imagem informa a proporção e a caixa não pula ao trocar de imagem: a legenda longa, a imagem em pé, a imagem sem proporção, a sem legenda e a que não carrega ocupam sempre a mesma área. Passe pelas quatro imagens para ver.",
+        render: () => (
+            <LightboxExample
+                images={reservedLightboxImages}
+                openLabel="Abrir ampliação com reserva de espaço"
+                dialogLabel="Galeria com reserva de espaço"
+            />
+        )
     },
     {
         name: "dropdown-menu",

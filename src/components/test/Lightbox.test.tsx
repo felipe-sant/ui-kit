@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react"
-import { assert, describe, it, expect, expectTypeOf, vi } from "vitest"
+import { assert, afterEach, beforeEach, describe, it, expect, expectTypeOf, vi } from "vitest"
 import { act } from "react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
@@ -561,5 +561,388 @@ describe("Lightbox: comportamento de camada", () => {
         expect(screen.getByRole("dialog", { name: "Galeria ampliada" })).toBeTruthy()
         expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fechar galeria" }))
         expect(document.body.classList.contains(lockClass)).toBe(true)
+    })
+})
+
+describe("Lightbox: proporção opcional da imagem", () => {
+    beforeEach(() => {
+        document.body.replaceChildren()
+        document.body.className = ""
+    })
+
+    it("aceita a proporção opcional como número e recusa texto pela checagem de tipos", () => {
+        type Image = LightboxProps["images"][number]
+
+        expectTypeOf<{ src: string; alt: string; aspectRatio: number }>().toExtend<Image>()
+        expectTypeOf<{ src: string; alt: string; caption: string; aspectRatio: number }>().toExtend<Image>()
+        expectTypeOf<{ src: string; alt: string }>().toExtend<Image>()
+        expectTypeOf<{ src: string; alt: string; aspectRatio: string }>().not.toExtend<Image>()
+    })
+
+    it("sem proporção em nenhuma imagem, mantém a estrutura de hoje, sem moldura nem legendas empilhadas", () => {
+        renderLightbox()
+        const overlay = getOverlay()
+
+        expect(overlay.querySelector("[style*='--uk-lightbox-ratio']")).toBeNull()
+        expect(overlay.querySelectorAll(".uk-lightbox__caption").length).toBe(1)
+        expect(overlay.querySelectorAll(".uk-lightbox__frame").length).toBe(0)
+        expect(overlay.querySelector(".uk-lightbox__figure")?.getAttribute("tabindex")).toBeNull()
+        expect(overlay.querySelector(".uk-lightbox__image")?.parentElement?.className).toBe("uk-lightbox__figure")
+    })
+})
+
+const wideRatio = 16 / 9
+const tallRatio = 3 / 4
+
+const ratioImages = [
+    { src: "/larga.jpg", alt: "Imagem larga", caption: "Curta", aspectRatio: wideRatio },
+    { src: "/em-pe.jpg", alt: "Imagem em pé", caption: "Outra", aspectRatio: tallRatio },
+    { src: "/sem-proporcao.jpg", alt: "Imagem sem proporção" }
+]
+
+function getFigure(): HTMLElement {
+    const figure = getOverlay().querySelector<HTMLElement>(".uk-lightbox__figure")
+    assert.isNotNull(figure)
+    return figure
+}
+
+function readRatio(): number {
+    return Number(getFigure().style.getPropertyValue("--uk-lightbox-ratio"))
+}
+
+type ObserverRecord = { callback: () => void; observed: Element[]; disconnected: boolean }
+
+const observers: ObserverRecord[] = []
+
+class ResizeObserverDouble {
+    private readonly record: ObserverRecord
+
+    constructor(callback: () => void) {
+        this.record = { callback, observed: [], disconnected: false }
+        observers.push(this.record)
+    }
+
+    observe(target: Element): void {
+        this.record.observed.push(target)
+    }
+
+    unobserve(): void {}
+
+    disconnect(): void {
+        this.record.disconnected = true
+    }
+}
+
+function simulateMeasures(element: HTMLElement, scrollHeight: number, clientHeight: number): void {
+    Object.defineProperty(element, "scrollHeight", { configurable: true, value: scrollHeight })
+    Object.defineProperty(element, "clientHeight", { configurable: true, value: clientHeight })
+}
+
+function notifyResizeOf(target: Element): void {
+    act(() => {
+        observers
+            .filter((record) => !record.disconnected && record.observed.includes(target))
+            .forEach((record) => record.callback())
+    })
+}
+
+function notifyResize(): void {
+    act(() => {
+        observers.filter((record) => !record.disconnected).forEach((record) => record.callback())
+    })
+}
+
+describe("Lightbox: reserva do espaço da imagem", () => {
+    beforeEach(() => {
+        document.body.replaceChildren()
+        document.body.className = ""
+        observers.length = 0
+        vi.stubGlobal("ResizeObserver", ResizeObserverDouble)
+    })
+
+    afterEach(() => {
+        vi.unstubAllGlobals()
+    })
+
+    it("com proporção, a moldura da imagem já existe antes de a imagem carregar, com a maior proporção do conjunto", () => {
+        renderLightbox({ images: ratioImages })
+
+        const frame = getOverlay().querySelector(".uk-lightbox__frame")
+
+        assert.isNotNull(frame)
+        expect(frame.querySelector("img")?.getAttribute("alt")).toBe("Imagem larga")
+        expect(readRatio()).toBe(wideRatio)
+    })
+
+    it("conjunto misto: a imagem sem proporção aparece dentro da mesma moldura, com a mesma variável", () => {
+        renderLightbox({ images: ratioImages, index: 2 })
+
+        const frame = getOverlay().querySelector(".uk-lightbox__frame")
+
+        expect(frame?.querySelector("img")?.getAttribute("alt")).toBe("Imagem sem proporção")
+        expect(readRatio()).toBe(wideRatio)
+    })
+
+    it("a variável de proporção é a mesma na primeira, numa do meio e na última imagem", () => {
+        const readAt = (index: number): number => {
+            const { unmount } = renderLightbox({ images: ratioImages, index })
+            const ratio = readRatio()
+            unmount()
+            return ratio
+        }
+
+        expect([readAt(0), readAt(1), readAt(2)]).toEqual([wideRatio, wideRatio, wideRatio])
+    })
+
+    it("proporção inválida conta como não informada e só a válida define a moldura", () => {
+        renderLightbox({
+            images: [
+                { src: "/a.jpg", alt: "A", aspectRatio: 0 },
+                { src: "/b.jpg", alt: "B", aspectRatio: -2 },
+                { src: "/c.jpg", alt: "C", aspectRatio: Number.NaN },
+                { src: "/d.jpg", alt: "D", aspectRatio: Number.POSITIVE_INFINITY },
+                { src: "/e.jpg", alt: "E", aspectRatio: tallRatio }
+            ]
+        })
+
+        expect(readRatio()).toBe(tallRatio)
+    })
+
+    it("com todas as proporções inválidas, mantém a estrutura de hoje, sem moldura", () => {
+        renderLightbox({
+            images: [
+                { src: "/a.jpg", alt: "A", aspectRatio: 0 },
+                { src: "/b.jpg", alt: "B", aspectRatio: -1 }
+            ]
+        })
+
+        expect(getOverlay().querySelector(".uk-lightbox__frame")).toBeNull()
+        expect(getFigure().style.getPropertyValue("--uk-lightbox-ratio")).toBe("")
+    })
+
+    it("depois de um evento de falha, a moldura continua e a imagem continua encontrada pelo texto alternativo", () => {
+        renderLightbox({ images: ratioImages })
+
+        fireEvent.error(screen.getByRole("img", { name: "Imagem larga" }))
+
+        expect(getOverlay().querySelector(".uk-lightbox__frame")).not.toBeNull()
+        expect(screen.getByRole("img", { name: "Imagem larga" })).toBeTruthy()
+        expect(getOverlay().querySelectorAll("img").length).toBe(1)
+    })
+
+    it("o botão de fechar, as setas e o contador ficam fora da figura", () => {
+        renderLightbox({ images: ratioImages })
+        const figure = getFigure()
+
+        expect(figure.contains(screen.getByRole("button", { name: "Fechar galeria" }))).toBe(false)
+        expect(figure.contains(screen.getByRole("button", { name: "Imagem anterior" }))).toBe(false)
+        expect(figure.contains(screen.getByRole("button", { name: "Próxima imagem" }))).toBe(false)
+        expect(figure.contains(getOverlay().querySelector(".uk-lightbox__counter"))).toBe(false)
+    })
+
+    it("sem transbordo, a figura não recebe foco", () => {
+        renderLightbox({ images: ratioImages })
+
+        expect(getFigure().getAttribute("tabindex")).toBeNull()
+    })
+
+    it("com transbordo nas medidas, a figura passa a ser alcançada pelo Tab, sem nome nem texto novo", () => {
+        renderLightbox({ images: ratioImages })
+        simulateMeasures(getFigure(), 600, 300)
+
+        notifyResize()
+
+        expect(getFigure().getAttribute("tabindex")).toBe("0")
+        expect(getFigure().getAttribute("aria-label")).toBeNull()
+        expect(getFigure().getAttribute("aria-labelledby")).toBeNull()
+    })
+
+    it("quando o transbordo some depois de mudar o tamanho, a figura volta a não receber foco", () => {
+        renderLightbox({ images: ratioImages })
+        simulateMeasures(getFigure(), 600, 300)
+        notifyResize()
+        expect(getFigure().getAttribute("tabindex")).toBe("0")
+
+        simulateMeasures(getFigure(), 300, 300)
+        notifyResize()
+
+        expect(getFigure().getAttribute("tabindex")).toBeNull()
+    })
+
+    it("o transbordo é medido de novo quando a imagem troca", () => {
+        const { rerender, props } = renderLightbox({ images: ratioImages })
+        simulateMeasures(getFigure(), 600, 300)
+        notifyResize()
+
+        rerender(<Lightbox {...props} index={1} />)
+        simulateMeasures(getFigure(), 300, 300)
+        notifyResize()
+
+        expect(getFigure().getAttribute("tabindex")).toBeNull()
+    })
+
+    it("a mudança de tamanho de um filho da figura também refaz a medida do transbordo", () => {
+        renderLightbox({ images: ratioImages })
+        const child = getFigure().firstElementChild
+        assert.isNotNull(child)
+        simulateMeasures(getFigure(), 600, 300)
+
+        notifyResizeOf(child)
+
+        expect(getFigure().getAttribute("tabindex")).toBe("0")
+    })
+
+    it("ao fechar a ampliação, o observador de tamanho é desfeito", () => {
+        const { unmount } = renderLightbox({ images: ratioImages })
+        expect(observers.length).toBeGreaterThan(0)
+
+        unmount()
+
+        expect(observers.every((record) => record.disconnected)).toBe(true)
+    })
+
+    it("sem proporção, não observa o tamanho e a figura não recebe foco", () => {
+        renderLightbox()
+
+        expect(observers.length).toBe(0)
+        expect(getFigure().getAttribute("tabindex")).toBeNull()
+    })
+
+    it("com a figura focável, o Tab chega nela entre os controles", () => {
+        renderLightbox({ images: ratioImages })
+        simulateMeasures(getFigure(), 600, 300)
+        notifyResize()
+        const focusable = Array.from(getOverlay().querySelectorAll<HTMLElement>("button, [tabindex='0']"))
+
+        expect(focusable.includes(getFigure())).toBe(true)
+        expect(focusable.filter((element) => element !== getFigure()).every((element) => element.tagName === "BUTTON")).toBe(true)
+    })
+
+    it.each([0, 1, 2])("não tem violação de acessibilidade com a reserva ligada na imagem %i", async (index) => {
+        renderLightbox({ images: ratioImages, index })
+
+        expect(await runAxe(getOverlay())).toEqual([])
+    })
+
+    it("não tem violação de acessibilidade com a figura focável", async () => {
+        renderLightbox({ images: ratioImages })
+        simulateMeasures(getFigure(), 600, 300)
+        notifyResize()
+
+        expect(await runAxe(getOverlay())).toEqual([])
+    })
+})
+
+const longCaption = "Uma legenda bem mais longa que as outras, com uma palavra comprida como Pneumoultramicroscopicossilicovulcanoconiose no meio"
+
+const captionImages = [
+    { src: "/a.jpg", alt: "Primeira", caption: "Curta", aspectRatio: wideRatio },
+    { src: "/b.jpg", alt: "Segunda", aspectRatio: wideRatio },
+    { src: "/c.jpg", alt: "Terceira", caption: longCaption, aspectRatio: wideRatio }
+]
+
+function getCaptions(): HTMLElement[] {
+    return Array.from(getOverlay().querySelectorAll<HTMLElement>(".uk-lightbox__caption"))
+}
+
+function visibleCaptions(): HTMLElement[] {
+    return getCaptions().filter((caption) => !caption.classList.contains("uk-lightbox__caption--hidden"))
+}
+
+describe("Lightbox: reserva do espaço da legenda", () => {
+    beforeEach(() => {
+        document.body.replaceChildren()
+        document.body.className = ""
+        observers.length = 0
+        vi.stubGlobal("ResizeObserver", ResizeObserverDouble)
+    })
+
+    afterEach(() => {
+        vi.unstubAllGlobals()
+    })
+
+    it("com proporção, todas as legendas ocupam a mesma área e só a da imagem atual é lida", () => {
+        renderLightbox({ images: captionImages, index: 2 })
+
+        expect(getCaptions().map((caption) => caption.textContent)).toEqual(["Curta", longCaption])
+        expect(visibleCaptions().map((caption) => caption.textContent)).toEqual([longCaption])
+        expect(screen.getByText(longCaption).getAttribute("aria-hidden")).toBeNull()
+    })
+
+    it("há um único figcaption, último filho da figura, com todas as legendas", () => {
+        renderLightbox({ images: captionImages })
+        const figure = getFigure()
+
+        expect(figure.querySelectorAll("figcaption").length).toBe(1)
+        expect(figure.lastElementChild?.tagName).toBe("FIGCAPTION")
+        expect(figure.lastElementChild?.querySelectorAll(".uk-lightbox__caption").length).toBe(2)
+    })
+
+    it("as legendas que não são a atual ficam invisíveis e fora da leitura", () => {
+        renderLightbox({ images: captionImages, index: 0 })
+
+        const hidden = getCaptions().filter((caption) => caption.classList.contains("uk-lightbox__caption--hidden"))
+
+        expect(hidden.map((caption) => caption.textContent)).toEqual([longCaption])
+        expect(hidden.every((caption) => caption.getAttribute("aria-hidden") === "true")).toBe(true)
+    })
+
+    it("nenhum elemento alcançável pelo Tab dentro das legendas escondidas", () => {
+        renderLightbox({ images: captionImages })
+        const figcaption = getFigure().querySelector("figcaption")
+
+        assert.isNotNull(figcaption)
+        expect(figcaption.querySelectorAll("a[href], button, input, select, textarea, [tabindex]").length).toBe(0)
+    })
+
+    it("os únicos elementos alcançáveis pelo Tab na ampliação são os botões, sem parar em nenhuma legenda", () => {
+        renderLightbox({ images: captionImages })
+
+        const tabbables = Array.from(getOverlay().querySelectorAll("button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])"))
+
+        expect(tabbables.map((element) => element.getAttribute("aria-label"))).toEqual([
+            "Fechar galeria",
+            "Imagem anterior",
+            "Próxima imagem"
+        ])
+    })
+
+    it("o aviso ao leitor de tela traz só o contador e a legenda atual", () => {
+        renderLightbox({ images: captionImages, index: 2 })
+
+        const announcement = getOverlay().querySelector("[aria-live]")
+
+        expect(announcement?.textContent).toBe(`3 de 3 ${longCaption}`)
+    })
+
+    it("imagem atual sem legenda num conjunto com legendas: espaço presente e nenhuma legenda visível", () => {
+        renderLightbox({ images: captionImages, index: 1 })
+
+        expect(getFigure().querySelector("figcaption")).not.toBeNull()
+        expect(visibleCaptions()).toEqual([])
+        expect(getFigure().querySelector("figcaption")?.textContent).toBe(`Curta${longCaption}`)
+    })
+
+    it("conjunto sem nenhuma legenda: nenhum figcaption", () => {
+        renderLightbox({
+            images: [
+                { src: "/a.jpg", alt: "A", aspectRatio: wideRatio },
+                { src: "/b.jpg", alt: "B", aspectRatio: tallRatio }
+            ]
+        })
+
+        expect(getFigure().querySelector("figcaption")).toBeNull()
+    })
+
+    it("legenda longa com palavra comprida é mantida inteira no texto", () => {
+        renderLightbox({ images: captionImages, index: 2 })
+
+        expect(screen.getByText(longCaption).textContent).toBe(longCaption)
+    })
+
+    it.each([0, 1, 2])("não tem violação de acessibilidade com as legendas reservadas na imagem %i", async (index) => {
+        renderLightbox({ images: captionImages, index })
+
+        expect(await runAxe(getOverlay())).toEqual([])
     })
 })
