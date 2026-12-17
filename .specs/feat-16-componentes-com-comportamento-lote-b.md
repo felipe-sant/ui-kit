@@ -1,6 +1,6 @@
 # Componentes com comportamento, lote B: entrada ao rolar, seção com título, troca entre esqueleto, erro e dados, e cartão de estado
 
-> Status: em-revisao
+> Status: aprovada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/16-componentes-com-comportamento-lote-b
