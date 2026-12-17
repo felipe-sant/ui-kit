@@ -38,7 +38,7 @@ Hoje nada confere sozinho se uma mudança quebra o projeto: a checagem de tipos,
 - CA-07: QUANDO se lê o registro de uma execução ENTÃO ele DEVE mostrar uma versão do Node da linha 22 igual ou maior que 22.22.2. (RN-06)
 - CA-08: QUANDO se confere a configuração da verificação ENTÃO ela NÃO DEVE usar nenhum segredo, DEVE ter só permissão de leitura do repositório e NÃO DEVE usar o modo que roda código de pull request com permissões do repositório. (RN-05)
 - CA-09: QUANDO um pull request recebe dois envios seguidos e a verificação do primeiro ainda está rodando ENTÃO a do primeiro DEVE ser cancelada e só a do segundo DEVE seguir. (RN-08)
-- CA-10: QUANDO dois envios seguidos chegam à branch principal ENTÃO as duas verificações DEVEM rodar até o fim. (RN-08)
+- CA-10: QUANDO dois envios seguidos chegam à branch principal ENTÃO as duas verificações DEVEM rodar até o fim. (RN-08) Conferência pendente até o primeiro envio à branch principal depois da mesclagem.
 - CA-11: QUANDO a verificação roda num pull request comum ENTÃO ela DEVE terminar em até 5 minutos e nunca passar do limite de tempo configurado (15 minutos), sendo interrompida como reprovada se passar. (RN-08)
 - CA-12: QUANDO se confere a configuração da verificação ENTÃO cada peça de terceiros DEVE estar presa a uma versão exata, e a especificação DEVE registrar a versão, a identificação exata e o resultado do roteiro de dependência nova de cada uma. (RN-09)
 - CA-13: ANTES de o dono marcar a verificação como obrigatória, QUANDO ela falha num pull request ENTÃO o sistema DEVE mostrar o resultado reprovado no pull request, ainda sem impedir a mesclagem. (RN-07)
@@ -180,6 +180,7 @@ Commits: o fluxo usa `Build :rocket: [#46] ...`, porque a tabela de tipos não t
 - Gate: a verificação aprovada no pull request.
 - Modelo: economico
 - Status: feita (PR #48: check verificacao aprovado em 27 s, Node v22.23.5, cache do npm salvo; CA-09 conferido com dois envios vazios seguidos, o primeiro cancelado e o segundo aprovado)
+- Desvio: o Pronto quando mandava relatar o cancelamento como não conferido em vez de criar commit vazio. A orchestrator pediu a conferência, e foram feitos dois commits vazios (f0c85ed e fc33a4e): a execução do primeiro foi cancelada e a do segundo aprovada, o que confere o CA-09. O CA-10 (envios seguidos na principal) fica pendente até o primeiro envio à principal depois da mesclagem.
 
 ### T5 - Provar que a verificação detecta falha
 
