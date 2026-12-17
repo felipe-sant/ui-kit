@@ -4,6 +4,7 @@ import CopyButton from "../components/CopyButton.tsx"
 import FallbackImage from "../components/FallbackImage.tsx"
 import SkipLink from "../components/SkipLink.tsx"
 import VisuallyHidden from "../components/VisuallyHidden.tsx"
+import formSamples from "./formSamples.tsx"
 import overlaySamples from "./overlaySamples.tsx"
 
 const LOADED_IMAGE_SOURCE = `data:image/svg+xml,${encodeURIComponent(
@@ -84,7 +85,8 @@ const componentSamples: ComponentSample[] = [
         legend: "O endereço não existe, então aparece o bloco liso de reserva no lugar da imagem.",
         render: () => <FallbackImage src="imagem-que-nao-existe.png" alt="Imagem que não existe" />
     },
-    ...overlaySamples
+    ...overlaySamples,
+    ...formSamples
 ]
 
 export default componentSamples
