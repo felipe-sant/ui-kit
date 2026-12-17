@@ -29,12 +29,12 @@ Gerais (valem para os dois):
 - RN-04: Os dois controles mostram o estado atual certo, inclusive quando o valor vem do sistema e a pessoa ainda não escolheu nada, e acompanham a mudança de preferência do sistema enquanto a página está aberta. (issue #47)
 - RN-05: Ao carregar, o controle não briga com o pequeno script que a página de quem usa o kit roda antes de pintar: o que o script já aplicou na raiz não é desfeito nem refeito pelo controle. (issue #47; forma: usuário, D-02)
 - RN-06: Importar o kit não acessa a janela nem o documento do navegador, os dois controles são desenhados no servidor sem erro, e a primeira renderização no navegador é igual à do servidor, sem aviso de diferença. (usuário; issue #47)
-- RN-07: Os dois controles existem em dois formatos, só ícone e ícone com texto, com a mesma regra de funcionamento. No formato só ícone, os nomes continuam chegando por propriedade e viram o nome lido pelo leitor de tela. (issue #47; forma do controle de tema só ícone: proposta, D-05 com a Helena)
+- RN-07: Os dois controles existem em dois formatos, só ícone e ícone com texto, com a mesma regra de funcionamento. No formato só ícone, os nomes continuam chegando por propriedade e viram o nome lido pelo leitor de tela. (issue #47; forma do controle de tema só ícone: Helena, D-05)
 - RN-08: Os dois funcionam só com o teclado: dá para chegar com Tab, ativar com Enter e Espaço e ver o foco, nos dois temas e no modo de alto contraste. (issue #47)
 - RN-09: Para o leitor de tela, o nome diz o que o controle faz e o estado é anunciado (opção selecionada no tema, pressionado no movimento), sem depender só de cor ou de ícone. (issue #47)
 - RN-10: Cada controle passa na verificação automática de acessibilidade do kit no uso correto, nos dois formatos. (usuário)
 - RN-11: Todo alvo que se toca tem pelo menos o alvo mínimo de toque do kit, o mesmo já usado no botão e no botão de ícone. (usuário)
-- RN-12: O visual (cores, espaços, cantos, indicação do selecionado e do pressionado, aparência no celular e no alto contraste) é orientado pela designer, Helena, e escrito pelo dev seguindo essa orientação. Usa só tokens que já existem, por variável, classes com o prefixo `uk-`, nenhum valor solto que já tenha token e nenhuma cor nova. As transições usam a duração curta do kit e somem com movimento reduzido. A Helena revisa a aparência no catálogo antes do merge. (usuário; orientação: Helena, D-05 e D-06)
+- RN-12: O visual (cores, espaços, cantos, indicação do selecionado e do pressionado, aparência no celular e no alto contraste) é orientado pela designer, Helena, e escrito pelo dev seguindo essa orientação. Usa só tokens que já existem, por variável, classes com o prefixo `uk-`, nenhum valor solto que já tenha token e nenhuma cor nova. As transições usam a duração curta do kit e somem com movimento reduzido. A Helena revisa a aparência no catálogo antes do merge. (usuário; orientação: Helena, D-05 e D-06, registrada em "Orientação visual" no Desenho)
 - RN-13: Cada controle aparece no catálogo com interação de verdade, seguindo o formato de amostra que o catálogo já usa. (usuário)
 - RN-14: Cada controle tem página na wiki, no mesmo roteiro das páginas existentes, com exemplo de uso e exemplo de persistência fora do kit, e entra nas listas da wiki. A wiki documenta também, como exemplo, o pequeno script que aplica o tema e o movimento antes de pintar; esse script não faz parte do kit. A wiki deixa de dizer que a decisão sobre quem controla a troca está aberta. (usuário; issue #47)
 - RN-15: Os componentes existentes continuam iguais, na aparência e no comportamento. (usuário)
@@ -44,7 +44,7 @@ Controle de tema:
 
 - RN-20: O controle de tema é uma escolha única entre três opções: claro, escuro e sistema. Exatamente uma está selecionada, a que corresponde ao valor recebido. (usuário)
 - RN-21: O grupo das três opções segue o padrão de grupo de opções de escolha única (rádio): o grupo é uma única parada do Tab, as setas andam entre as opções e já escolhem a opção para onde foram, com volta nas pontas, e Enter e Espaço escolhem a opção com foco. (usuário pediu setas e a definição do padrão; escolha do padrão: proposta desta especificação, justificada no Desenho)
-- RN-22: Quando a opção sistema está selecionada e a preferência do sistema muda, a opção sistema continua selecionada e o controle não escreve nada na raiz: quem passa a valer é a preferência do sistema. (issue #47; forma: proposta desta especificação, D-04)
+- RN-22: Quando a opção sistema está selecionada e a preferência do sistema muda, a opção sistema continua selecionada e o controle não escreve nada na raiz: quem passa a valer é a preferência do sistema. (issue #47; forma: Helena, D-04)
 
 Controle de movimento:
 
@@ -83,7 +83,7 @@ Controle de tema:
 - CA-26: QUANDO a pessoa clica numa opção ou aperta Enter ou Espaço com o foco nela ENTÃO essa opção DEVE ser escolhida. (RN-08, RN-21)
 - CA-27: QUANDO a opção sistema está selecionada e a preferência do sistema muda de claro para escuro, ou o contrário ENTÃO a opção sistema DEVE continuar selecionada e a raiz DEVE continuar sem atributo de tema. (RN-04, RN-22)
 - CA-28: QUANDO quem usa o kit muda o valor depois de o controle aparecer (por exemplo, a escolha mudou em outra aba) ENTÃO a opção selecionada DEVE acompanhar e a raiz DEVE receber o atributo correspondente. (RN-03, RN-05; D-02)
-- CA-29: QUANDO o controle de tema aparece no formato com texto ENTÃO cada opção DEVE mostrar o ícone e o nome passado; QUANDO aparece no formato só ícone ENTÃO cada opção DEVE mostrar só o ícone, com o nome passado como nome para o leitor de tela. (RN-07; forma do formato só ícone: D-05)
+- CA-29: QUANDO o controle de tema aparece no formato com texto ENTÃO cada opção DEVE mostrar o ícone e o nome passado; QUANDO aparece no formato só ícone ENTÃO cada opção DEVE mostrar só o ícone, com o nome passado como nome para o leitor de tela. (RN-07; forma do formato só ícone: Helena, D-05)
 
 Controle de movimento:
 
@@ -124,7 +124,7 @@ Controle de movimento:
 - **Preferência do sistema**: um leitor interno que usa a leitura de estado externo do React com um retrato fixo para o servidor (sistema claro e sem movimento reduzido). A consulta de preferência do navegador só é criada dentro da inscrição, nunca na importação, e é desfeita ao sair da tela. Sem a consulta no navegador, vale o retrato do servidor (CA-09). Na ativação, o React usa o retrato do servidor e troca pelo real logo depois, sem aviso de diferença (CA-06). É o mesmo modelo dos ganchos do portfólio, sem a parte de armazenamento.
 - **Valor controlado por quem usa o kit**: os controles não guardam a escolha em estado próprio; mostram o valor recebido (e, no movimento, a preferência do sistema quando ela vale). Ao escolher, o controle aplica na raiz e então avisa. Quando o valor recebido muda depois de o controle aparecer, o controle aplica na raiz o novo valor. Ao aparecer, o controle não escreve nada (D-02).
 - **Por que rádio e não botões pressionados no tema (RN-21)**: as três opções são mutuamente exclusivas, e é isso que o padrão de rádio anuncia ("opção 2 de 3, selecionada"); botões pressionados anunciam estados independentes e deixam a pessoa ouvir três "não pressionado" ao trocar. O rádio é uma única parada do Tab, as setas são o caminho esperado para trocar, e a escolha que segue o foco é barata e reversível para o tema. Os botões do cabeçalho do catálogo usam pressionado, mas sem setas, e não servem de modelo para o pedido de setas. A forma técnica proposta é o grupo com papel de grupo de rádio e cada opção um botão com papel de rádio e marcação de selecionado, com o índice de Tab só na selecionada, e as setas, Home, End, Enter e Espaço tratados pelo kit. Rádio nativo foi descartado: o Enter não escolhe no rádio nativo (a issue pede Enter e Espaço) e as setas do rádio nativo não podem ser conferidas no ambiente de teste.
-- **Formatos**: o formato só ícone reaproveita o botão de ícone do kit (alvo de toque e transições já testados); o formato com texto reaproveita o botão do kit com ícone. A forma final do grupo de três opções no formato só ícone é da Helena (D-05).
+- **Formatos**: o formato só ícone reaproveita o botão de ícone do kit (alvo de toque e transições já testados); o formato com texto reaproveita o botão do kit com ícone. O formato só ícone do tema são três botões de ícone lado a lado (Helena, D-05), com o estilo da "Orientação visual".
 - **Ícones**: claro usa `sun`, escuro usa `moon` e movimento usa `motion`, que já existem. Sistema usa `settings`, reaproveitado, sem ícone novo e sem mexer no contrato de ícones (D-07).
 - **Visual**: classes `uk-theme-toggle...` e `uk-motion-toggle...` (nomes finais na implementação) no CSS único do kit, só com tokens existentes.
 
@@ -153,15 +153,33 @@ Controle de movimento (`MotionToggle`):
 
 Comportamento do botão de movimento (D-01): pressionado quando o valor é reduzido, ou quando é sistema e o sistema pede movimento reduzido. Acionar quando não pressionado escolhe reduzido. Acionar quando pressionado escolhe sistema (tira o atributo) se o sistema não pede movimento reduzido, e escolhe normal que vence o sistema (o valor de movimento normal na raiz, que o kit já trata como "a página manda") se o sistema pede.
 
-### Orientação visual (pendente com a Helena)
+### Orientação visual (Helena, 2026-12-17)
 
-A Helena orienta antes de T5, e a orientação é registrada aqui pela especificação. Proposta de partida, a confirmar:
+Tokens citados, todos existentes no kit: `hit-min`, `space-2`, `space-4`, `border-width`, `border-width-active`, `border-control`, `text-strong`, `text-body`, `bg-highlight`, `bg-raised`, `focus-ring`, `focus-offset`, `radius`, `font-size-body-sm`, `dur-fast`. Nenhuma cor nova.
 
-- Formato só ícone: o botão de ícone do kit, sem regra nova de tamanho (alvo `hit-min`, transição `dur-fast`, anel `focus-ring`).
-- Formato com texto: o botão do kit na variante discreta, com o ícone no início.
-- Selecionado e pressionado: indicação que não depende só de cor (por exemplo, borda com `border-width-active` ou fundo `bg-highlight` mais borda), com contraste de pelo menos 3:1 contra o fundo nos dois temas. A página "Pontos a revisar" já registra um indicador de pressionado do catálogo com 2,27:1; não repetir.
-- Alto contraste: o selecionado e o pressionado usam cor do sistema, com teste de estilo no mesmo formato do teste de alto contraste existente.
-- Grupo de três opções: lado a lado, com espaço entre as opções da escala de espaço; no celular cabe em 360 pixels.
+Sistema (D-04): o controle não indica o tema do sistema; com "sistema" selecionado, nada muda no controle.
+
+Formato só ícone (D-05): três botões de 44 px (`hit-min`) lado a lado, separados, com `gap: var(--space-2)`, em flex com `flex-wrap` (148 px no total, cabe em 360). Tamanho fixo `hit-min`, com `box-sizing: border-box`, sem compensação de espaço interno pela borda.
+
+Estados (D-06), iguais no tema e no movimento:
+
+- Selecionado (tema) e pressionado (movimento), mesma aparência: borda `var(--border-width-active)` em `var(--text-strong)`, fundo `var(--bg-highlight)`, texto e ícone em `var(--text-strong)`. Contraste da borda: 15:1 no claro e 11,5:1 no escuro; a espessura (2 px contra 1 px) é o segundo sinal, sem depender só de cor. Sem ícone de marca de seleção. NÃO usar `--brand-variant` (2,27:1).
+- Não selecionado: borda `var(--border-width)` em `var(--border-control)`, fundo `transparent`, cor `var(--text-body)`.
+- Formato com texto: o espaço interno do selecionado é compensado pela borda mais grossa, `calc(<espaço interno> - (var(--border-width-active) - var(--border-width)))`, para o tamanho não mudar ao selecionar.
+- Hover, só em `@media (hover: hover)` e só quando não desabilitado: fundo `var(--bg-raised)` e cor `var(--text-strong)`. Sobrescreve o hover do botão de ícone do kit (`bg-highlight`) nos dois controles. O selecionado mantém o próprio fundo no hover.
+- Foco: em `:focus-visible`, `outline: var(--border-width-active) solid var(--focus-ring)` e `outline-offset: var(--focus-offset)`.
+- Desabilitado: `opacity: 0.5`, `cursor: not-allowed` e borda tracejada.
+- Transição: `color`, `background-color` e `border-color` em `var(--dur-fast) ease`; `transition: none` com movimento reduzido, pelas duas vias do kit (`@media (prefers-reduced-motion: reduce)` com `:root:not([data-motion])`, e `:root[data-motion="reduced"]`).
+
+Formato com texto (tema): ícone e nome, com `gap: var(--space-2)`, `min-height: var(--hit-min)`, `font-size: var(--font-size-body-sm)`, peso 500, `border-radius: var(--radius)`, `padding: var(--space-2) var(--space-4)` e `overflow-wrap: anywhere`. Ordem das opções: claro, escuro, sistema.
+
+Celular (até 40rem): o formato só ícone não muda. No formato com texto, o grupo é flex com `flex-wrap` e ocupa 100% da largura, e os botões usam `flex: 1 1 auto` e `min-width: 0`, quebrando linha se não couberem.
+
+Movimento: o mesmo molde, com uma opção só. Ícone `motion` e nome fixos; só o estado pressionado muda. O nome descreve a ação (por exemplo, "Reduzir movimento"). Só ícone: 44 por 44 px.
+
+Alto contraste (`forced-colors: active`): não selecionado com borda `ButtonText`; selecionado e pressionado com borda `Highlight` na espessura `var(--border-width-active)` e cor `ButtonText`; desabilitado com borda tracejada `GrayText` e cor `GrayText`; os ícones herdam `currentColor`; o foco não é sobrescrito.
+
+Valores que não são token: 0.5 de opacidade (o mesmo do desabilitado existente), peso 500, 40rem do celular e 100% de largura vêm da própria orientação; os testes de estilo do kit só recusam valor fixo que já tem token.
 
 ### Verificação
 
@@ -186,7 +204,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
   - Gate de fase: `npx tsc`, `npm test` e `npm run build`.
 - Fase 2 (paralelo, comportamento): T2 [P] e T3 [P].
   - Gate de fase: o mesmo.
-- Fase 3 (sequencial, arquivos compartilhados e visual): T4 → T5 (T5 só começa com a orientação da Helena registrada no Desenho).
+- Fase 3 (sequencial, arquivos compartilhados e visual): T4 → T5 (orientação da Helena registrada no Desenho).
   - Gate de fase: o mesmo.
 - Fase 4 (sequencial, catálogo): T6 → T6b.
   - Gate de fase: o mesmo, mais `npm run catalog` e abrir o catálogo gerado em tela de computador e de celular (360 pixels), usando os dois controles pelo mouse e pelo teclado, nos dois temas.
@@ -295,13 +313,13 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 
 ### T5 Visual dos dois controles
 
-- **O quê:** escrever o visual dos dois controles conforme a orientação da Helena registrada no Desenho: formatos, selecionado e pressionado, foco, alto contraste, celular e transição.
+- **O quê:** escrever o visual dos dois controles conforme a orientação da Helena registrada em "Orientação visual" no Desenho (D-04, D-05 e D-06): formatos, selecionado e pressionado, foco, alto contraste, celular e transição.
 - **Onde:** fim de `src/styles/components.css` (só regras novas, no fim) e testes de estilo novos em `src/styles/test/`; os componentes só se precisarem de classe nova.
 - **Dev:** Tiago
-- **Depende de:** T4; orientação da Helena (D-05 e D-06)
+- **Depende de:** T4
 - **Reaproveita:** o `IconButton` e o `Button` sem regra nova de tamanho, e os auxiliares de teste de estilo de `src/styles/test/` (`findRules`, `availableHover`, `extractMediaBlocks`, o formato de `forcedColors.test.ts` e de `iconButtonMotion.test.ts`).
 - **Atende:** RN-08, RN-11, RN-12, RN-15; CA-11, CA-12, CA-14, CA-15
-- **Pronto quando:** selecionado e pressionado visíveis sem depender só de cor, com contraste de pelo menos 3:1 nos dois temas; regra de alto contraste com cor do sistema para o selecionado e o pressionado; alvo mínimo `var(--hit-min)` em cada opção e no botão; transições com `var(--dur-fast)` e sem animação com movimento reduzido; só variáveis de tokens, classes `uk-`, nenhuma cor nova; as checagens de estilo existentes passam sem alteração; gate verde.
+- **Pronto quando:** cada item da "Orientação visual" conferido por teste de estilo; selecionado e pressionado com borda `var(--border-width-active)` em `var(--text-strong)` e fundo `var(--bg-highlight)`, sem `--brand-variant`; hover sobrescrevendo o do botão de ícone só onde há ponteiro; regra de alto contraste com cor do sistema para o selecionado e o pressionado; alvo mínimo `var(--hit-min)` em cada opção e no botão; transições com `var(--dur-fast)` e sem animação com movimento reduzido; só variáveis de tokens, classes `uk-`, nenhuma cor nova; as checagens de estilo existentes passam sem alteração; gate verde.
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "no alto contraste, a opção selecionada do tema usa cor do sistema".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
@@ -401,17 +419,15 @@ Usuário, ao aprovar a especificação (2026-12-17):
 - **D-08:** sincronizar entre abas e atualizar a cor da barra do navegador ficam fora do kit, com quem usa (Fora do escopo).
 - Propostas aprovadas: nomes `ThemeToggle` e `MotionToggle`, formato padrão `"icon"`, escolher a opção já selecionada não avisa de novo (CA-22), e sem a consulta de preferência no navegador vale tema claro e movimento normal (CA-09). As demais propostas (padrão de rádio, escolha que segue o foco, Home e End, escolha mantida na raiz ao sair da tela) seguem aprovadas com a especificação.
 
+Designer (Helena), em 2026-12-17 (detalhe completo em "Orientação visual" no Desenho):
+
+- **D-04:** o controle de tema não indica o tema do sistema; com "sistema" selecionado, nada muda no controle (RN-22, CA-27).
+- **D-05:** formato só ícone do tema: três botões de 44 px lado a lado, separados por `space-2`, quebrando linha se precisar (RN-07, CA-29).
+- **D-06:** orientação visual completa: selecionado e pressionado com borda grossa em `text-strong` e fundo `bg-highlight`, sem `brand-variant`; hover, foco, desabilitado, transição, formato com texto, celular e alto contraste (RN-12, T5).
+
 ### Dúvidas em aberto
 
-Designer (Helena), com ciência do usuário na D-04:
-
-- **D-04: o controle de tema mostra o tema que o sistema está usando?** Com a opção sistema selecionada, o controle pode só mostrar "sistema" ou também indicar se o resultado é claro ou escuro (por exemplo, trocando o ícone da opção). **Recomendação:** não indicar; a opção sistema fica selecionada e a página já mostra o tema (CA-27). Atenção, usuário: com essa recomendação, o critério da issue "acompanha a mudança de preferência do sistema" vale no controle de tema só porque nada nele muda (a seleção continua "sistema" e a raiz continua sem atributo); no controle de movimento ele muda o estado visível (CA-32).
-- **D-05: formato só ícone do controle de tema.** **Recomendação:** três botões de ícone lado a lado (sol, lua e engrenagem, D-07), com o selecionado destacado, mantendo o padrão de rádio. A alternativa, um único botão que gira entre as três opções, esconde quais opções existem e qual está escolhida, e foi descartada. A forma final é da Helena.
-- **D-06: orientação visual completa** (selecionado e pressionado, formato com texto, celular e alto contraste), a registrar em "Orientação visual" no Desenho antes de T5. **Recomendação:** a proposta de partida do Desenho, com indicação do selecionado que não dependa só de cor e contraste de 3:1, sem repetir o 2,27:1 do botão do catálogo registrado em "Pontos a revisar".
-
-Product-owner:
-
-- Nenhuma: as regras de negócio vieram do usuário e da issue.
+Nenhuma.
 
 ### Propostas desta especificação (aprovadas com ela, ver Decididas)
 
