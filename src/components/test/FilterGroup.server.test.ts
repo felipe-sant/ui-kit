@@ -44,4 +44,16 @@ describe("FilterGroup no servidor", () => {
         assert.match(html, /<button[^>]*aria-pressed="true"[^>]*><span class="uk-filter-group__check"><svg[^>]*>.*<\/svg><\/span>API<\/button>/)
         assert.equal(html.match(/aria-pressed="true"/g)?.length, 1)
     })
+
+    it("renderiza o formato que rola com a classe modificadora e sem acessar a janela", async () => {
+        const html = await renderOnServer(componentPath, "default", {
+            label: "Filtrar por área",
+            options: [{ value: "web", label: "Web" }],
+            value: [],
+            layout: "scroll",
+            onChange: () => {}
+        })
+
+        assert.match(html, /<div[^>]*class="uk-filter-group uk-filter-group--scroll"/)
+    })
 })

@@ -1,13 +1,15 @@
-import type { ReactElement } from "react"
+import type { FocusEvent, ReactElement } from "react"
 import Icon from "./Icon.tsx"
 import type IconSize from "./icon/IconSize.ts"
 import type Option from "./option/Option.ts"
 
 const CHECK_ICON_SIZE: IconSize = 14
+const SCROLL_INTO_VIEW_OPTIONS: ScrollIntoViewOptions = { block: "nearest", inline: "nearest" }
 
 type FilterGroupBaseProps<Value extends string> = {
     label: string
     options: readonly Option<Value>[]
+    layout?: "wrap" | "scroll"
 }
 
 type MultipleSelectionProps<Value extends string> = FilterGroupBaseProps<Value> & {
@@ -40,7 +42,7 @@ function FilterGroup<Value extends string>(props: SingleSelectionProps<Value>): 
 function FilterGroup<Value extends string>(props: SingleSelectionOrNoneProps<Value>): ReactElement | null
 function FilterGroup<Value extends string>(props: MultipleSelectionProps<Value>): ReactElement | null
 function FilterGroup<Value extends string>(props: FilterGroupProps<Value>): ReactElement | null {
-    const { label, options } = props
+    const { label, options, layout = "wrap" } = props
 
     if (options.length === 0) {
         return null
@@ -68,8 +70,16 @@ function FilterGroup<Value extends string>(props: FilterGroupProps<Value>): Reac
         }
     }
 
+    const groupClassName = layout === "scroll" ? "uk-filter-group uk-filter-group--scroll" : "uk-filter-group"
+
+    function bringIntoView(event: FocusEvent<HTMLButtonElement>): void {
+        if (layout === "scroll") {
+            event.currentTarget.scrollIntoView(SCROLL_INTO_VIEW_OPTIONS)
+        }
+    }
+
     return (
-        <div role="group" aria-label={label} className="uk-filter-group">
+        <div role="group" aria-label={label} className={groupClassName}>
             {options.map((option) => {
                 const active = isActive(option.value)
                 return (
@@ -79,6 +89,7 @@ function FilterGroup<Value extends string>(props: FilterGroupProps<Value>): Reac
                         className="uk-filter-group__button"
                         aria-pressed={active}
                         onClick={() => activate(option.value)}
+                        onFocus={bringIntoView}
                     >
                         <span className="uk-filter-group__check">
                             <Icon name="check" size={CHECK_ICON_SIZE} />

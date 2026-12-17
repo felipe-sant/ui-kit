@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react"
-import { describe, it, expect, expectTypeOf, vi } from "vitest"
+import { afterEach, describe, it, expect, expectTypeOf, vi } from "vitest"
 import { fireEvent, render, screen } from "@testing-library/react"
 import FilterGroup from "../FilterGroup.tsx"
 import runAxe from "../../testing/runAxe.ts"
@@ -344,5 +344,123 @@ describe("FilterGroup no modo de escolha única", () => {
         expectTypeOf({ ...multiple, value: "web", onChange: onChangeValue }).not.toExtend<AnyProps>()
         expectTypeOf({ ...singleWithNone, onChange: onChangeValue }).not.toExtend<AnyProps>()
         expectTypeOf({ ...single, selection: undefined }).not.toExtend<AnyProps>()
+    })
+})
+
+describe("FilterGroup no formato que rola", () => {
+    const originalScrollIntoView = HTMLElement.prototype.scrollIntoView
+    const SCROLL_OPTIONS = { block: "nearest", inline: "nearest" }
+
+    afterEach(() => {
+        HTMLElement.prototype.scrollIntoView = originalScrollIntoView
+    })
+
+    const mockScrollIntoView = () => {
+        const scrollIntoView = vi.fn()
+        HTMLElement.prototype.scrollIntoView = scrollIntoView
+        return scrollIntoView
+    }
+
+    it("com layout scroll, o contêiner tem a classe base e a modificadora", () => {
+        renderGroup({ layout: "scroll" })
+
+        const group = screen.getByRole("group")
+
+        expect(group.classList.contains("uk-filter-group")).toBe(true)
+        expect(group.classList.contains("uk-filter-group--scroll")).toBe(true)
+    })
+
+    it("sem layout e com layout wrap, o contêiner só tem a classe base", () => {
+        const { rerender } = renderGroup()
+        expect(screen.getByRole("group").className).toBe("uk-filter-group")
+
+        rerender(<FilterGroup label="Filtrar por área" options={options} value={[]} onChange={vi.fn()} layout="wrap" />)
+        expect(screen.getByRole("group").className).toBe("uk-filter-group")
+    })
+
+    it("no formato que rola, focar um filtro o traz para a parte visível uma vez, sem animação", () => {
+        const scrollIntoView = mockScrollIntoView()
+        renderGroup({ layout: "scroll" })
+        const mobile = screen.getByRole("button", { name: "Mobile" })
+
+        fireEvent.focus(mobile)
+
+        expect(scrollIntoView).toHaveBeenCalledOnce()
+        expect(scrollIntoView).toHaveBeenCalledWith(SCROLL_OPTIONS)
+        expect(scrollIntoView.mock.contexts[0]).toBe(mobile)
+    })
+
+    it("no formato que rola, focar pelo teclado também chama uma vez", () => {
+        const scrollIntoView = mockScrollIntoView()
+        renderGroup({ layout: "scroll" })
+
+        screen.getByRole("button", { name: "API" }).focus()
+
+        expect(scrollIntoView).toHaveBeenCalledOnce()
+    })
+
+    it("sem layout e com layout wrap, focar não chama scrollIntoView", () => {
+        const scrollIntoView = mockScrollIntoView()
+        const { rerender } = renderGroup()
+        fireEvent.focus(screen.getByRole("button", { name: "Web" }))
+
+        rerender(<FilterGroup label="Filtrar por área" options={options} value={[]} onChange={vi.fn()} layout="wrap" />)
+        fireEvent.focus(screen.getByRole("button", { name: "Web" }))
+
+        expect(scrollIntoView).not.toHaveBeenCalled()
+    })
+
+    it("no formato que rola, clicar não chama scrollIntoView sozinho", () => {
+        const scrollIntoView = mockScrollIntoView()
+        renderGroup({ layout: "scroll" })
+
+        fireEvent.click(screen.getByRole("button", { name: "Web" }))
+
+        expect(scrollIntoView).not.toHaveBeenCalled()
+    })
+
+    it("com um único filtro e layout scroll, renderiza e traz o filtro para a parte visível", () => {
+        const scrollIntoView = mockScrollIntoView()
+        renderGroup({ layout: "scroll", options: [{ value: "web", label: "Web" }] })
+
+        fireEvent.focus(screen.getByRole("button", { name: "Web" }))
+
+        expect(scrollIntoView).toHaveBeenCalledOnce()
+    })
+
+    it("com opções vazias e layout scroll não renderiza nada", () => {
+        const { container } = renderGroup({ layout: "scroll", options: [] })
+
+        expect(container.innerHTML).toBe("")
+    })
+
+    it("o modo único com layout scroll mantém a escolha única e traz o foco para a parte visível", () => {
+        const scrollIntoView = mockScrollIntoView()
+        const onChange = vi.fn()
+        render(<FilterGroup label="Filtrar" options={options} selection="single" layout="scroll" value="web" onChange={onChange} />)
+
+        fireEvent.focus(screen.getByRole("button", { name: "API" }))
+        fireEvent.click(screen.getByRole("button", { name: "API" }))
+
+        expect(scrollIntoView).toHaveBeenCalledOnce()
+        expect(onChange).toHaveBeenCalledExactlyOnceWith("api")
+    })
+
+    it("o modo de vários com layout scroll mantém a lista e traz o foco para a parte visível", () => {
+        const scrollIntoView = mockScrollIntoView()
+        const onChange = vi.fn()
+        renderGroup({ layout: "scroll", value: ["web"], onChange })
+
+        fireEvent.focus(screen.getByRole("button", { name: "API" }))
+        fireEvent.click(screen.getByRole("button", { name: "API" }))
+
+        expect(scrollIntoView).toHaveBeenCalledOnce()
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(["web", "api"])
+    })
+
+    it("o formato que rola não tem violação de acessibilidade", async () => {
+        const { container } = renderGroup({ layout: "scroll", value: ["web"] })
+
+        expect(await runAxe(container)).toEqual([])
     })
 })
