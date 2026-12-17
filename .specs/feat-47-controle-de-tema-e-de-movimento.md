@@ -1,6 +1,6 @@
 # Controle de tema e controle de movimento
 
-> Status: em-revisao
+> Status: aprovada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/47-controle-de-tema-e-de-movimento
@@ -25,9 +25,9 @@ Gerais (valem para os dois):
 
 - RN-01: Nenhum controle traz texto padrão, em nenhum idioma. Todo texto visível e todo texto lido pelo leitor de tela (nome do grupo de tema, nome de cada uma das três opções, nome do botão de movimento) chega por propriedade, e a falta de qualquer um deles é recusada pela checagem de tipos. (usuário; issue #47)
 - RN-02: O kit não grava nem lê a escolha em armazenamento nenhum. Quem usa o kit passa o valor atual por propriedade e recebe um aviso com o novo valor quando a pessoa muda. Não há ajuda de persistência embutida, nem desligada. (usuário)
-- RN-03: O contrato da raiz da página é o que o kit já tem: escolher claro põe o tema claro na raiz, escolher escuro põe o tema escuro, escolher sistema tira o atributo de tema (e vale a preferência do sistema); escolher movimento reduzido põe o movimento reduzido na raiz, e escolher normal tira o atributo de movimento (e vale a preferência do sistema). (usuário; issue #47; ver D-01 sobre o caso do sistema que pede movimento reduzido)
+- RN-03: O contrato da raiz da página é o que o kit já tem: escolher claro põe o tema claro na raiz, escolher escuro põe o tema escuro, escolher sistema tira o atributo de tema (e vale a preferência do sistema); escolher movimento reduzido põe o movimento reduzido na raiz, e escolher normal tira o atributo de movimento (e vale a preferência do sistema), salvo no caso da RN-32. (usuário; issue #47; D-01)
 - RN-04: Os dois controles mostram o estado atual certo, inclusive quando o valor vem do sistema e a pessoa ainda não escolheu nada, e acompanham a mudança de preferência do sistema enquanto a página está aberta. (issue #47)
-- RN-05: Ao carregar, o controle não briga com o pequeno script que a página de quem usa o kit roda antes de pintar: o que o script já aplicou na raiz não é desfeito nem refeito pelo controle. (issue #47; forma: proposta desta especificação, D-02)
+- RN-05: Ao carregar, o controle não briga com o pequeno script que a página de quem usa o kit roda antes de pintar: o que o script já aplicou na raiz não é desfeito nem refeito pelo controle. (issue #47; forma: usuário, D-02)
 - RN-06: Importar o kit não acessa a janela nem o documento do navegador, os dois controles são desenhados no servidor sem erro, e a primeira renderização no navegador é igual à do servidor, sem aviso de diferença. (usuário; issue #47)
 - RN-07: Os dois controles existem em dois formatos, só ícone e ícone com texto, com a mesma regra de funcionamento. No formato só ícone, os nomes continuam chegando por propriedade e viram o nome lido pelo leitor de tela. (issue #47; forma do controle de tema só ícone: proposta, D-05 com a Helena)
 - RN-08: Os dois funcionam só com o teclado: dá para chegar com Tab, ativar com Enter e Espaço e ver o foco, nos dois temas e no modo de alto contraste. (issue #47)
@@ -50,7 +50,7 @@ Controle de movimento:
 
 - RN-30: O controle de movimento é um botão de dois estados, anunciado como pressionado quando o movimento está reduzido e como não pressionado quando não está. (usuário)
 - RN-31: O botão mostra pressionado quando a pessoa escolheu movimento reduzido e também quando ela não escolheu nada e o sistema pede movimento reduzido. Quando a preferência do sistema muda, o estado mostrado acompanha. (issue #47)
-- RN-32: O que o botão faz quando o sistema pede movimento reduzido e a pessoa quer movimento normal depende da decisão D-01. (dúvida do usuário)
+- RN-32: Quando o sistema pede movimento reduzido e a pessoa escolhe movimento normal, o controle escreve na raiz o valor de movimento normal, que vence a preferência do sistema. Por dentro, a escolha tem três valores (reduzido, normal e sem escolha); o botão continua de dois estados. (usuário, D-01)
 
 ## Critérios de aceite
 
@@ -68,9 +68,9 @@ Gerais:
 - CA-10: QUANDO cada controle é usado do jeito certo, em cada formato e em cada estado ENTÃO a verificação automática de acessibilidade NÃO DEVE acusar violação. (RN-10)
 - CA-11: QUANDO a pessoa navega só pelo teclado, nos dois temas e no modo de alto contraste ENTÃO o foco DEVE aparecer visível em cada opção e no botão, e o estado selecionado ou pressionado DEVE ser visível sem depender só de cor, inclusive no alto contraste. (RN-08, RN-09, RN-12)
 - CA-12: QUANDO os controles são mostrados num celular (tela estreita, toque) ENTÃO cada opção do tema e o botão de movimento DEVEM ter pelo menos o alvo mínimo de toque do kit (2,75rem) de altura, e também de largura no formato só ícone, e o controle DEVE caber na largura da tela sem rolagem lateral (conferido no catálogo a 360 pixels). (RN-11, RN-12)
-- CA-13: QUANDO o catálogo é aberto num computador ENTÃO o que já existia (tokens, ícones, componentes e a troca de tema do catálogo, salvo o que a decisão D-03 mudar) DEVE aparecer e funcionar como antes. (RN-15)
+- CA-13: QUANDO o catálogo é aberto num computador ENTÃO o que já existia (tokens, ícones, componentes e a troca de tema do catálogo, agora feita pelo próprio controle de tema do kit, D-03) DEVE aparecer e funcionar como antes, inclusive a escolha guardada pelo catálogo e o tema aplicado antes de pintar. (RN-15; D-03)
 - CA-14: QUANDO as opções e o botão mudam de aparência (foco, passar o mouse, selecionar) ENTÃO a transição DEVE usar a duração curta do kit e NÃO DEVE haver animação com movimento reduzido. (RN-12)
-- CA-15: QUANDO a suíte completa roda depois da entrega ENTÃO os testes dos componentes existentes DEVEM passar sem alteração, salvo o que a decisão D-07 (ícone novo) exigir, com a justificativa registrada. (RN-15)
+- CA-15: QUANDO a suíte completa roda depois da entrega ENTÃO os testes dos componentes existentes DEVEM passar sem alteração, salvo os testes da troca de tema própria do catálogo que a D-03 substitui, com a justificativa registrada. (RN-15; D-03)
 
 Controle de tema:
 
@@ -92,7 +92,8 @@ Controle de movimento:
 - CA-32: QUANDO o botão aparece e a preferência do sistema muda ENTÃO o estado mostrado DEVE acompanhar, sem a pessoa fazer nada e sem escrever na raiz. (RN-04, RN-31)
 - CA-33: QUANDO a pessoa aciona o botão não pressionado, por clique, Enter ou Espaço ENTÃO a raiz DEVE ficar com o movimento reduzido aplicado, o botão DEVE ficar pressionado e quem usa o kit DEVE ser avisado da escolha de movimento reduzido. (RN-03, RN-30)
 - CA-34: QUANDO a pessoa aciona o botão pressionado e o sistema não pede movimento reduzido ENTÃO a raiz DEVE ficar sem atributo de movimento, o botão DEVE ficar não pressionado e quem usa o kit DEVE ser avisado da escolha de movimento normal. (RN-03, RN-30)
-- CA-35: QUANDO a pessoa aciona o botão pressionado e o sistema pede movimento reduzido ENTÃO o sistema DEVE fazer o que a decisão D-01 definir. Recomendação: a raiz recebe o valor de movimento normal que vence a preferência do sistema, o botão fica não pressionado e quem usa o kit é avisado da escolha de movimento normal. (RN-32; D-01)
+- CA-35: QUANDO a pessoa aciona o botão pressionado e o sistema pede movimento reduzido ENTÃO a raiz DEVE receber o valor de movimento normal que vence a preferência do sistema, o botão DEVE ficar não pressionado e quem usa o kit DEVE ser avisado da escolha de movimento normal. (RN-32; D-01)
+- CA-35b: QUANDO a escolha é movimento normal e o sistema deixa de pedir movimento reduzido ENTÃO o botão DEVE continuar não pressionado, e o controle NÃO DEVE mexer na raiz por causa da mudança do sistema. (RN-31, RN-32; D-01)
 - CA-36: QUANDO o controle de movimento aparece no formato com texto ENTÃO DEVE mostrar o ícone de movimento e o nome passado; QUANDO aparece no formato só ícone ENTÃO DEVE mostrar só o ícone, com o nome passado como nome para o leitor de tela. (RN-07)
 
 ## Critérios de sucesso
@@ -100,14 +101,14 @@ Controle de movimento:
 - Os dois controles estão exportados pelo kit, com os tipos dos valores, e o portfólio consegue trocar os seus por eles, guardando a escolha do jeito que já guarda, sem perder comportamento descrito nos critérios.
 - Cada controle tem testes escritos antes, vistos falhando, cobrindo caminho feliz, estado vindo do sistema, troca de preferência do sistema, teclado, acessibilidade, servidor e a ativação no navegador sem diferença.
 - Os dois aparecem no catálogo com interação de verdade e na wiki (só no clone local, sem envio antes do merge), com o exemplo de persistência fora do kit e o exemplo do script que aplica o tema antes de pintar.
-- Checagem de tipos, suíte completa, build e catálogo passam ao fim de cada fase, sem teste existente alterado (salvo D-07, com justificativa).
+- Checagem de tipos, suíte completa, build e catálogo passam ao fim de cada fase, sem teste existente alterado (salvo os da troca de tema própria do catálogo, substituída pela D-03, com justificativa).
 
 ## Fora do escopo
 
 - Ajuda de persistência dentro do kit, ligada ou desligada: a escolha é guardada por quem usa o kit (usuário).
 - O efeito de transição animada ao trocar de tema do portfólio (usuário, RN-16).
 - O script que aplica o tema antes de pintar como código do kit: ele entra só como exemplo na wiki (usuário).
-- Atualizar a cor da barra do navegador (a etiqueta de cor do tema da página) e sincronizar a escolha entre abas pelo aviso de mudança do armazenamento, que o portfólio faz hoje: quem usa o kit faz isso na própria ação de mudança, e a wiki mostra como. (proposta desta especificação; confirmar com o usuário, D-08)
+- Atualizar a cor da barra do navegador (a etiqueta de cor do tema da página) e sincronizar a escolha entre abas pelo aviso de mudança do armazenamento, que o portfólio faz hoje: quem usa o kit faz isso na própria ação de mudança, e a wiki mostra como. (usuário, D-08)
 - Terceira variante de tema (contraste aumentado), citada no Roadmap: é outra decisão.
 - Trocar o portfólio para usar os controles do kit: é trabalho do portfólio.
 - Componentes das issues #15 e #16 (lote B) e a verificação geral de servidor da #18.
@@ -118,16 +119,16 @@ Controle de movimento:
 
 ### Como as partes se encaixam
 
-- **Tipos dos valores**: o tema tem três valores (claro, escuro, sistema) e o movimento tem os valores da decisão D-01. Cada um nasce de uma lista tipada única, de onde sai o tipo, sem conversões de tipo (`as`, `!`, `as const` onde a lista tipada resolve). Os tipos são exportados pelo kit, como já acontece com o nome de ícone.
+- **Tipos dos valores**: o tema tem três valores (claro, escuro, sistema) e o movimento tem três (reduzido, normal e sem escolha, D-01). Cada um nasce de uma lista tipada única, de onde sai o tipo, sem conversões de tipo (`as`, `!`, `as const` onde a lista tipada resolve). Os tipos são exportados pelo kit, como já acontece com o nome de ícone.
 - **Aplicar na raiz**: duas funções pequenas e puras que recebem a raiz e o valor e põem ou tiram o atributo conforme o contrato. Só são chamadas dentro de ações da pessoa e de efeitos, nunca na importação nem durante o desenho.
 - **Preferência do sistema**: um leitor interno que usa a leitura de estado externo do React com um retrato fixo para o servidor (sistema claro e sem movimento reduzido). A consulta de preferência do navegador só é criada dentro da inscrição, nunca na importação, e é desfeita ao sair da tela. Sem a consulta no navegador, vale o retrato do servidor (CA-09). Na ativação, o React usa o retrato do servidor e troca pelo real logo depois, sem aviso de diferença (CA-06). É o mesmo modelo dos ganchos do portfólio, sem a parte de armazenamento.
 - **Valor controlado por quem usa o kit**: os controles não guardam a escolha em estado próprio; mostram o valor recebido (e, no movimento, a preferência do sistema quando ela vale). Ao escolher, o controle aplica na raiz e então avisa. Quando o valor recebido muda depois de o controle aparecer, o controle aplica na raiz o novo valor. Ao aparecer, o controle não escreve nada (D-02).
 - **Por que rádio e não botões pressionados no tema (RN-21)**: as três opções são mutuamente exclusivas, e é isso que o padrão de rádio anuncia ("opção 2 de 3, selecionada"); botões pressionados anunciam estados independentes e deixam a pessoa ouvir três "não pressionado" ao trocar. O rádio é uma única parada do Tab, as setas são o caminho esperado para trocar, e a escolha que segue o foco é barata e reversível para o tema. Os botões do cabeçalho do catálogo usam pressionado, mas sem setas, e não servem de modelo para o pedido de setas. A forma técnica proposta é o grupo com papel de grupo de rádio e cada opção um botão com papel de rádio e marcação de selecionado, com o índice de Tab só na selecionada, e as setas, Home, End, Enter e Espaço tratados pelo kit. Rádio nativo foi descartado: o Enter não escolhe no rádio nativo (a issue pede Enter e Espaço) e as setas do rádio nativo não podem ser conferidas no ambiente de teste.
 - **Formatos**: o formato só ícone reaproveita o botão de ícone do kit (alvo de toque e transições já testados); o formato com texto reaproveita o botão do kit com ícone. A forma final do grupo de três opções no formato só ícone é da Helena (D-05).
-- **Ícones**: claro usa `sun`, escuro usa `moon` e movimento usa `motion`, que já existem. Para sistema não há ícone adequado no kit (D-07); a proposta é reaproveitar `settings`, sem mexer no contrato de ícones.
+- **Ícones**: claro usa `sun`, escuro usa `moon` e movimento usa `motion`, que já existem. Sistema usa `settings`, reaproveitado, sem ícone novo e sem mexer no contrato de ícones (D-07).
 - **Visual**: classes `uk-theme-toggle...` e `uk-motion-toggle...` (nomes finais na implementação) no CSS único do kit, só com tokens existentes.
 
-### Contratos (proposta, nomes finais na implementação)
+### Contratos (aprovados com a especificação; detalhe de nome interno na implementação)
 
 Controle de tema (`ThemeToggle`, nome da lista "Componentes que faltam" da wiki e do portfólio):
 
@@ -145,12 +146,12 @@ Controle de movimento (`MotionToggle`):
 
 | Propriedade | Obrigatória | O que é |
 | --- | --- | --- |
-| `value` | sim | Escolha atual. Recomendação (D-01): `"reduced"`, `"full"` ou `"system"` (sem escolha) |
+| `value` | sim | Escolha atual: `"reduced"`, `"full"` ou `"system"` (sem escolha) (D-01) |
 | `onChange` | sim | Chamada com a nova escolha, depois de aplicada na raiz |
 | `label` | sim | Nome do botão (texto visível no formato com texto); não muda com o estado |
 | `variant` | não | `"icon"` (padrão) ou `"labeled"` |
 
-Comportamento do botão de movimento, pela recomendação de D-01: pressionado quando o valor é reduzido, ou quando é sistema e o sistema pede movimento reduzido. Acionar quando não pressionado escolhe reduzido. Acionar quando pressionado escolhe sistema (tira o atributo) se o sistema não pede movimento reduzido, e escolhe normal que vence o sistema (o valor de movimento normal na raiz, que o kit já trata como "a página manda") se o sistema pede.
+Comportamento do botão de movimento (D-01): pressionado quando o valor é reduzido, ou quando é sistema e o sistema pede movimento reduzido. Acionar quando não pressionado escolhe reduzido. Acionar quando pressionado escolhe sistema (tira o atributo) se o sistema não pede movimento reduzido, e escolhe normal que vence o sistema (o valor de movimento normal na raiz, que o kit já trata como "a página manda") se o sistema pede.
 
 ### Orientação visual (pendente com a Helena)
 
@@ -181,13 +182,13 @@ Nenhuma tarefa mexe em conteúdo sincronizado (`agents/`, `rules/`, `skills/`, `
 
 O projeto não tem linter nem formatador; lint e formatação não se aplicam. A checagem de tipos é rápida e fica no gate de cada tarefa de código. T2 e T3 podem ir para dois devs na mesma worktree: cada um commita só os seus caminhos; se a suíte falhar por arquivo do outro ainda não commitado, isolar numa worktree própria, como manda o padrão de git.
 
-- Fase 1 (contrato): T1, e T1b [P] só se D-07 decidir por ícone novo.
+- Fase 1 (contrato): T1. A T1b foi dispensada (D-07).
   - Gate de fase: `npx tsc`, `npm test` e `npm run build`.
 - Fase 2 (paralelo, comportamento): T2 [P] e T3 [P].
   - Gate de fase: o mesmo.
 - Fase 3 (sequencial, arquivos compartilhados e visual): T4 → T5 (T5 só começa com a orientação da Helena registrada no Desenho).
   - Gate de fase: o mesmo.
-- Fase 4 (catálogo): T6 (depende de D-03).
+- Fase 4 (sequencial, catálogo): T6 → T6b.
   - Gate de fase: o mesmo, mais `npm run catalog` e abrir o catálogo gerado em tela de computador e de celular (360 pixels), usando os dois controles pelo mouse e pelo teclado, nos dois temas.
 - Fase 5 (wiki): T7.
   - Gate de fase: releitura das páginas e `git show --stat HEAD` no clone.
@@ -200,11 +201,11 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **O quê:** criar as listas tipadas e os tipos dos valores de tema e de movimento, as funções que aplicam cada valor na raiz conforme o contrato, o leitor interno da preferência do sistema (tema escuro e movimento reduzido) e o dublê da consulta de preferência para os testes.
 - **Onde:** uma pasta nova em `src/components/` para as preferências (nome a critério do dev, por exemplo `src/components/preference/`), seus testes em `src/components/test/` e o dublê em `src/testing/`.
 - **Dev:** Tiago
-- **Depende de:** nada (os valores do movimento dependem de D-01 aprovada)
+- **Depende de:** nada
 - **Reaproveita:** o modelo de `useSyncExternalStore` com retrato fixo de servidor de `useTheme` e `useMotion` do portfólio, sem a parte de armazenamento; o padrão de lista tipada de `src/components/icon/iconNames.ts` e `IconName.ts`.
 - **Atende:** RN-03, RN-04, RN-06; CA-02, CA-08 (escuta), CA-09, CA-21, CA-33, CA-34, CA-35 (aplicação)
 - **Pronto quando:**
-  - Aplicar claro e escuro põe o atributo de tema com o valor certo; sistema tira o atributo; reduzido põe o atributo de movimento; sistema tira; o valor normal da D-01 faz o que ela decidir. Os testes usam uma raiz criada no próprio teste.
+  - Aplicar claro e escuro põe o atributo de tema com o valor certo; sistema tira o atributo; reduzido põe o atributo de movimento; sistema tira; normal põe o valor de movimento normal que vence o sistema (D-01). Os testes usam uma raiz criada no próprio teste.
   - O leitor devolve o retrato do servidor sem janela, o valor real no navegador, acompanha o aviso de mudança da consulta e deixa de escutar ao sair da tela.
   - Sem a consulta no navegador, devolve o retrato do servidor sem erro.
   - Importar os arquivos novos sem janela não dá erro.
@@ -214,7 +215,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Modelo:** padrao
 - **Status:** pendente
 
-### T1b [P] Ícone de sistema (condicional, só se D-07 decidir por ícone novo)
+### T1b Ícone de sistema (dispensada)
 
 - **O quê:** acrescentar ao kit o ícone escolhido para sistema, ajustando o contrato de ícones.
 - **Onde:** `src/components/icon/iconNames.ts`, `src/components/icon/iconDrawings.tsx`, `src/components/test/iconContract.test.tsx`, `src/components/test/iconEquivalence.test.tsx` e `src/components/test/portfolioIconDrawings.ts`.
@@ -226,14 +227,14 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** unitário. Deve falhar primeiro: "a lista de ícones tem o ícone de sistema".
 - **Gate:** `npx tsc` e `npm test`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** dispensada. O usuário decidiu reaproveitar `settings`, sem ícone novo (D-07).
 
 ### T2 [P] Controle de tema: grupo de três opções, teclado, servidor e ativação
 
 - **O quê:** criar o controle de tema nos dois formatos, como grupo de rádio com as três opções, nomes por propriedade, setas com volta, Home, End, Enter e Espaço, aplicação na raiz ao escolher e quando o valor muda depois de aparecer, nada escrito ao aparecer, e os testes de servidor e de ativação.
 - **Onde:** `src/components/ThemeToggle.tsx`, `src/components/test/ThemeToggle.test.tsx` e `src/components/test/ThemeToggle.server.test.ts`. Sem tocar em `src/index.ts` nem no CSS.
 - **Dev:** Tiago (ou um segundo dev de frontend, em paralelo com T3)
-- **Depende de:** T1 (e T1b, se existir)
+- **Depende de:** T1
 - **Reaproveita:** `IconButton` e `Button` com ícone, `runAxe`, `renderOnServer`, o bloco de `expectTypeOf` de `IconButton.test.tsx`, o teste de servidor de `CopyButton.server.test.ts`, o teste de ativação sem diferença de `src/catalog/test/hydrateComponentSamples.test.tsx` e o tratamento de setas com volta do `DropdownMenu`.
 - **Atende:** RN-01 a RN-10, RN-20, RN-21, RN-22; CA-01, CA-02, CA-03, CA-04, CA-05, CA-06, CA-07, CA-08, CA-09, CA-10, CA-20 a CA-29
 - **Pronto quando:**
@@ -242,6 +243,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
   - Escolher aplica na raiz e chama `onChange` uma vez com o valor; escolher a já selecionada não chama nem mexe na raiz.
   - Com a raiz já com atributo diferente do valor, aparecer não muda a raiz; mudar o valor depois aplica.
   - Com sistema selecionado, a troca de preferência do sistema não muda a seleção nem escreve na raiz.
+  - Ícones: `sun` em claro, `moon` em escuro e `settings` em sistema (D-07).
   - Formato com texto mostra ícone e nome; formato só ícone mostra só o ícone, com o nome como nome acessível. Nenhum texto do kit.
   - Checagem de tipos recusa a falta de `value`, `onChange`, `label`, `lightLabel`, `darkLabel` ou `systemLabel`, e valor fora da lista.
   - `runAxe` sem violação nos dois formatos e com cada valor selecionado.
@@ -258,14 +260,15 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **O quê:** criar o controle de movimento nos dois formatos, como botão pressionado ou não, com o nome por propriedade, o estado vindo do valor e da preferência do sistema, a troca pela regra da D-01, aplicação na raiz ao escolher e quando o valor muda depois de aparecer, nada escrito ao aparecer, e os testes de servidor e de ativação.
 - **Onde:** `src/components/MotionToggle.tsx`, `src/components/test/MotionToggle.test.tsx` e `src/components/test/MotionToggle.server.test.ts`. Sem tocar em `src/index.ts` nem no CSS.
 - **Dev:** Tiago (ou um segundo dev de frontend, em paralelo com T2)
-- **Depende de:** T1; D-01 aprovada
+- **Depende de:** T1
 - **Reaproveita:** `IconButton` e `Button` com o ícone `motion`, `runAxe`, `renderOnServer`, os mesmos modelos de teste de T2 e o `MotionToggle` do portfólio como referência de formato.
-- **Atende:** RN-01 a RN-10, RN-30, RN-31, RN-32; CA-01, CA-02, CA-03, CA-04, CA-05, CA-06, CA-07, CA-08, CA-09, CA-10, CA-30 a CA-36
+- **Atende:** RN-01 a RN-10, RN-30, RN-31, RN-32; CA-01, CA-02, CA-03, CA-04, CA-05, CA-06, CA-07, CA-08, CA-09, CA-10, CA-30 a CA-36, incluindo CA-35b
 - **Pronto quando:**
   - Botão com o nome passado, que não muda com o estado, e marcação de pressionado conforme CA-31; acompanha a troca de preferência do sistema sem escrever na raiz.
-  - Clique, Enter e Espaço trocam pela regra de CA-33, CA-34 e CA-35 (D-01), aplicando na raiz e chamando `onChange` uma vez.
+  - Clique, Enter e Espaço trocam pela regra de CA-33, CA-34 e CA-35 (D-01), com o valor normal escrito na raiz só quando o sistema pede movimento reduzido, aplicando na raiz e chamando `onChange` uma vez.
   - Com a raiz já com atributo diferente do valor, aparecer não muda a raiz; mudar o valor depois aplica.
   - Formato com texto mostra o ícone e o nome; formato só ícone mostra só o ícone, com o nome como nome acessível. Nenhum texto do kit.
+  - Com a escolha normal, a mudança do sistema não muda o estado nem escreve na raiz (CA-35b).
   - Checagem de tipos recusa a falta de `value`, `onChange` ou `label`, e valor fora da lista.
   - `runAxe` sem violação nos dois formatos, pressionado e não pressionado.
   - O teste de servidor (node:test) confirma que não há janela e desenha os dois formatos com cada valor.
@@ -306,20 +309,40 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 
 ### T6 Catálogo: amostras interativas dos dois controles
 
-- **O quê:** acrescentar ao catálogo as amostras dos dois controles, nos dois formatos e em todos os estados, com interação de verdade e textos de exemplo escritos só no catálogo, e conciliar com a troca de tema do cabeçalho do catálogo conforme D-03.
-- **Onde:** um arquivo novo de amostras em `src/catalog/` (por exemplo `preferenceSamples.tsx`), espalhado em `src/catalog/componentSamples.tsx` com uma linha, como `overlaySamples`; testes em `src/catalog/test/`; e o que D-03 decidir sobre o cabeçalho (`src/catalog/buildCatalogHtml.ts` e `src/catalog/initThemeSwitcher.ts`).
+- **O quê:** acrescentar ao catálogo as amostras dos dois controles, nos dois formatos e em todos os estados, com interação de verdade e textos de exemplo escritos só no catálogo, 
+- **Onde:** um arquivo novo de amostras em `src/catalog/` (por exemplo `preferenceSamples.tsx`), espalhado em `src/catalog/componentSamples.tsx` com uma linha, como `overlaySamples` e testes em `src/catalog/test/`. Sem mexer no cabeçalho, que é da T6b.
 - **Dev:** Tiago
-- **Depende de:** T5; D-03
+- **Depende de:** T5
 - **Reaproveita:** o contrato `ComponentSample`, `overlaySamples.tsx` como modelo de amostra com estado e o teste de ativação de `hydrateComponentSamples.test.tsx`.
 - **Atende:** RN-13, RN-15; CA-12 e CA-13 (conferência no catálogo)
 - **Pronto quando:**
   - Cada controle tem amostra nos dois formatos; escolher muda de verdade o tema e o movimento da página do catálogo, e a escolha atual aparece numa linha de estado da amostra.
   - A amostra ativa sem aviso de diferença.
-  - A troca de tema do catálogo segue D-03 sem estado desencontrado entre cabeçalho e amostras.
+  - Até a T6b, a amostra de tema pode desencontrar do cabeçalho; a T6b resolve.
   - Em tela de computador o restante do catálogo aparece como antes; em celular (360 pixels) não há rolagem lateral.
   - A Helena revisa a aparência no catálogo; o resultado vai no relato.
   - Gate verde, mais `npm run catalog` sem erro.
 - **Teste:** unitário (Vitest, montando as amostras). Deve falhar primeiro: "a amostra do controle de tema escolhe escuro e a página fica com o tema escuro".
+- **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T6b Catálogo: cabeçalho usa o controle de tema do kit
+
+- **O quê:** trocar a troca de tema própria do cabeçalho do catálogo pelo controle de tema do kit, mantendo a escolha guardada pelo catálogo e o script que aplica o tema antes de pintar, para cabeçalho e amostras nunca mostrarem escolhas diferentes.
+- **Onde:** `src/catalog/buildCatalogHtml.ts`, `src/catalog/initThemeSwitcher.ts` (passa a só aplicar antes de pintar, ou é trocado por um script equivalente), `src/catalog/ThemeSwitcherOptions.ts`, a entrada de interação do catálogo (`src/catalog/catalogComponentsEntry.tsx` e `hydrateComponentSamples.tsx`), `src/catalog/catalog.css` e os testes em `src/catalog/test/` (`buildCatalogHtml.test.ts`, `catalogThemeButton.test.ts`, `initThemeSwitcher.test.ts`).
+- **Dev:** Tiago
+- **Depende de:** T6
+- **Reaproveita:** o controle de tema de T2, a ativação de amostras do catálogo, a chave de armazenamento atual do catálogo (com o valor automático do catálogo mapeado para sistema) e o script de antes de pintar, que vira o exemplo vivo do script documentado na wiki.
+- **Atende:** D-03; RN-05, RN-13, RN-15; CA-07, CA-13, CA-15
+- **Pronto quando:**
+  - O cabeçalho mostra o controle de tema do kit, desenhado na geração do catálogo e ativado no navegador sem aviso de diferença.
+  - A escolha guardada pelo catálogo continua valendo ao recarregar, aplicada antes de pintar, sem piscar; quem tinha "automático" guardado cai em sistema.
+  - Escolher no cabeçalho ou numa amostra de tema deixa os dois mostrando a mesma escolha.
+  - Os testes da troca de tema antiga que deixam de valer são trocados por testes do comportamento novo, escritos antes; a justificativa (D-03) vai no relato e no commit.
+  - Em tela de computador o catálogo aparece como antes; em celular (360 pixels) o cabeçalho cabe sem rolagem lateral.
+  - Gate verde, mais `npm run catalog` sem erro.
+- **Teste:** unitário (Vitest e node:test). Deve falhar primeiro: "o cabeçalho do catálogo mostra o grupo de tema do kit com a escolha guardada selecionada".
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** padrao
 - **Status:** pendente
@@ -329,12 +352,12 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **O quê:** criar uma página para cada controle, com exemplo de uso e de persistência fora do kit, documentar o script de exemplo que aplica tema e movimento antes de pintar, e atualizar as listas e os fundamentos.
 - **Onde:** no clone `/home/felipe/pessoal/ui-kit.wiki-clone` (branch `master`): páginas novas `Componente-ThemeToggle.md` e `Componente-MotionToggle.md`; linhas novas em `Componentes.md` (tabela e contagem), `_Sidebar.md` (bloco Componentes); em `Componentes-que-faltam.md`, o bloco "Tema e movimento" sai inteiro (título, as duas linhas e a frase sobre o Roadmap), e a contagem da página é corrigida; `Roadmap-do-pacote-npm.md` (a pergunta "Quem controla a troca" vira decisão: o kit oferece os controles, a persistência é de quem usa); `Fundamentos-Temas-e-Icones.md` (onde diz que a decisão está aberta) e, se couber, `Fundamentos-Movimento-e-Estados.md` com o link para o controle.
 - **Dev:** Tiago
-- **Depende de:** T6
+- **Depende de:** T6b
 - **Reaproveita:** o roteiro de `Componente-IconButton.md` e de `Componente-DropdownMenu.md` (quando usar, quando não usar, propriedades, exemplo, aparência, acessibilidade).
 - **Atende:** RN-14; critérios de sucesso
 - **Pronto quando:**
   - Cada página descreve o que foi entregue: valores, formatos, teclado (setas, Home, End, Enter, Espaço), estado vindo do sistema, comportamento da D-01, que nada é escrito ao aparecer, e que nenhum texto vem do kit.
-  - O exemplo de persistência guarda a escolha fora do kit (por exemplo, no armazenamento do navegador), inicia o valor a partir dela e mostra onde atualizar a cor da barra do navegador e sincronizar entre abas, se D-08 confirmar.
+  - O exemplo de persistência guarda a escolha fora do kit (por exemplo, no armazenamento do navegador), inicia o valor a partir dela e mostra onde atualizar a cor da barra do navegador e sincronizar entre abas (D-08).
   - O script de exemplo segue o contrato do kit: sistema não põe atributo nenhum (diferente do script do portfólio, que transforma sistema em claro ou escuro fixo); ele lê a mesma chave que o exemplo de persistência usa.
   - A contagem de componentes soma a partir do que estiver no clone (hoje 20).
   - Antes de editar, `git pull --rebase` no clone. Commit local com caminhos explícitos, `git commit -m "Docs :bulb: [#47] ..." -- <arquivos>`, sem push. `git show --stat HEAD` mostra só os arquivos desta tarefa.
@@ -348,10 +371,10 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **O quê:** rodar as checagens completas depois de todas as tarefas e, se #15, #16 (lote B), #18 ou #46 tiverem entrado antes na `main`, depois de atualizar a branch com ela (incluindo as amostras de servidor da #18 para os dois controles).
 - **Onde:** worktree da tarefa.
 - **Dev:** Tiago
-- **Depende de:** T1 a T7
+- **Depende de:** T1 a T7 (sem a T1b, dispensada)
 - **Reaproveita:** os comandos do `package.json`.
 - **Atende:** critérios de sucesso; CA-13, CA-15
-- **Pronto quando:** `npx tsc`, `npm test` e `npm run build` passam, com a contagem de testes registrada; `npm run catalog` sem erro; nenhum teste existente alterado (salvo D-07, justificado).
+- **Pronto quando:** `npx tsc`, `npm test` e `npm run build` passam, com a contagem de testes registrada; `npm run catalog` sem erro; nenhum teste existente alterado, salvo os da troca de tema do catálogo substituída pela D-03, justificados.
 - **Teste:** nenhum novo.
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** economico
@@ -369,27 +392,28 @@ Usuário, antes da especificação:
 - O script que aplica o tema antes de pintar entra só como exemplo na wiki; o efeito de transição de tema do portfólio não entra (RN-14, RN-16).
 - Regras gerais: nenhum texto padrão, servidor sem diferença, acessibilidade, teclado com setas no grupo, alvo de toque, duração curta, só tokens e prefixo `uk-`, catálogo interativo e wiki (RN-01, RN-06 a RN-14).
 
+Usuário, ao aprovar a especificação (2026-12-17):
+
+- **D-01:** com o sistema pedindo movimento reduzido, escolher normal escreve na raiz o valor de movimento normal; nos outros casos, normal tira o atributo. Por dentro, três valores; o botão continua de dois estados (RN-32, CA-35, CA-35b).
+- **D-02:** o controle só escreve na raiz quando a pessoa escolhe ou quando o valor recebido muda; nunca ao aparecer, e não lê a raiz para descobrir o valor inicial (RN-05, CA-07, CA-28).
+- **D-03:** o catálogo troca a troca de tema própria do cabeçalho pelo controle de tema do kit (CA-13, T6b).
+- **D-07:** sistema reaproveita o ícone `settings`, sem ícone novo; a T1b foi dispensada.
+- **D-08:** sincronizar entre abas e atualizar a cor da barra do navegador ficam fora do kit, com quem usa (Fora do escopo).
+- Propostas aprovadas: nomes `ThemeToggle` e `MotionToggle`, formato padrão `"icon"`, escolher a opção já selecionada não avisa de novo (CA-22), e sem a consulta de preferência no navegador vale tema claro e movimento normal (CA-09). As demais propostas (padrão de rádio, escolha que segue o foco, Home e End, escolha mantida na raiz ao sair da tela) seguem aprovadas com a especificação.
+
 ### Dúvidas em aberto
-
-Usuário:
-
-- **D-01: movimento normal quando o sistema pede movimento reduzido.** O contrato do kit diz que, sem o atributo de movimento, vale a preferência do sistema. Pela regra "normal tira o atributo", quem tem o sistema pedindo movimento reduzido vê o botão pressionado (CA-31) e, ao acioná-lo, nada muda: o atributo já não existe, o movimento continua reduzido e o botão continua pressionado. O botão fica preso. O portfólio evita isso gravando sempre "normal" ou "reduzido" na raiz, e a wiki já diz que qualquer outro valor de movimento vence o sistema. **Recomendação:** manter "normal tira o atributo" quando o sistema não pede movimento reduzido e, só quando o sistema pede, escrever o valor de movimento normal que vence o sistema. Isso exige que o valor tenha três estados (reduzido, normal e sem escolha), embora o botão continue de dois estados (CA-35 e Contratos).
-- **D-02: o que o controle escreve ao aparecer.** Se o controle aplicar o valor na raiz assim que aparece, quem ativa a página com um valor provisório (como o portfólio faz hoje, com um valor fixo no servidor) desfaz o que o script da página aplicou e refaz em seguida, e o tema pisca. **Recomendação:** o controle nunca escreve ao aparecer; escreve só quando a pessoa escolhe e quando o valor recebido muda depois (CA-07, CA-28). O kit também não lê a raiz para descobrir o valor inicial: quem usa o kit inicia o valor pela mesma fonte que o script lê, como a wiki vai mostrar.
-- **D-03: dois seletores de tema no catálogo.** O cabeçalho do catálogo já tem a troca de tema própria dele (claro, escuro e automático, guardada no navegador). Uma amostra do controle de tema que mude o tema da página deixa o cabeçalho mostrando a escolha errada e a escolha guardada desencontrada. **Recomendação:** trocar a troca do cabeçalho pelo próprio controle de tema do kit, mantendo o script do catálogo que aplica o tema antes de pintar como exemplo vivo do script documentado; a alternativa é a amostra só mostrar o controle sem aplicar à página, o que não é interação de verdade.
-- **D-07 (com a Helena): ícone da opção sistema.** O kit não tem ícone de tela ou de computador; os que existem são os 23 do portfólio. Acrescentar um ícone novo muda o contrato de ícones (a contagem de 23 nos testes e na wiki) e quebra o teste que exige que o kit tenha exatamente os ícones do portfólio, que teria de ser ajustado para aceitar ícones só do kit. **Recomendação:** reaproveitar `settings` (engrenagem, "automático") nesta entrega, sem mexer no contrato; se a Helena preferir um ícone de tela, ele entra pela T1b, com a mudança dos testes justificada.
-- **D-08: o que o portfólio faz hoje e fica com quem usa o kit.** Atualizar a cor da barra do navegador e sincronizar a escolha entre abas ficam fora do kit, feitos por quem usa na ação de mudança, e a wiki mostra como. **Recomendação:** confirmar como fora do escopo.
 
 Designer (Helena), com ciência do usuário na D-04:
 
 - **D-04: o controle de tema mostra o tema que o sistema está usando?** Com a opção sistema selecionada, o controle pode só mostrar "sistema" ou também indicar se o resultado é claro ou escuro (por exemplo, trocando o ícone da opção). **Recomendação:** não indicar; a opção sistema fica selecionada e a página já mostra o tema (CA-27). Atenção, usuário: com essa recomendação, o critério da issue "acompanha a mudança de preferência do sistema" vale no controle de tema só porque nada nele muda (a seleção continua "sistema" e a raiz continua sem atributo); no controle de movimento ele muda o estado visível (CA-32).
-- **D-05: formato só ícone do controle de tema.** **Recomendação:** três botões de ícone lado a lado (sol, lua e o ícone de D-07), com o selecionado destacado, mantendo o padrão de rádio. A alternativa, um único botão que gira entre as três opções, esconde quais opções existem e qual está escolhida, e foi descartada. A forma final é da Helena.
+- **D-05: formato só ícone do controle de tema.** **Recomendação:** três botões de ícone lado a lado (sol, lua e engrenagem, D-07), com o selecionado destacado, mantendo o padrão de rádio. A alternativa, um único botão que gira entre as três opções, esconde quais opções existem e qual está escolhida, e foi descartada. A forma final é da Helena.
 - **D-06: orientação visual completa** (selecionado e pressionado, formato com texto, celular e alto contraste), a registrar em "Orientação visual" no Desenho antes de T5. **Recomendação:** a proposta de partida do Desenho, com indicação do selecionado que não dependa só de cor e contraste de 3:1, sem repetir o 2,27:1 do botão do catálogo registrado em "Pontos a revisar".
 
 Product-owner:
 
-- Nenhuma além das acima: as regras de negócio vieram do usuário e da issue.
+- Nenhuma: as regras de negócio vieram do usuário e da issue.
 
-### Propostas desta especificação, a aprovar com ela
+### Propostas desta especificação (aprovadas com ela, ver Decididas)
 
 - Nomes `ThemeToggle` e `MotionToggle`, os mesmos da lista "Componentes que faltam" da wiki e do portfólio.
 - Padrão de rádio no controle de tema, com escolha que segue o foco, volta nas pontas e Home e End (RN-21, CA-24, CA-25; justificativa no Desenho).
