@@ -317,11 +317,13 @@ describe("tokens.json do design system", () => {
         }
     })
 
-    it("guarda todos os tamanhos de texto em rem", () => {
+    it("guarda todos os tamanhos de texto em rem, os fluidos com mínimo e máximo em rem", () => {
         const sizes = tokens.type.groups.flatMap((group) => group.styles.map((style) => style.fontSize))
+        const fixedSize = /^\d+(\.\d+)?rem$/
+        const fluidSize = /^clamp\(\d+(\.\d+)?rem, \d+(\.\d+)?vw, \d+(\.\d+)?rem\)$/
 
         for (const size of sizes) {
-            assert.match(size, /rem$/)
+            assert.ok(fixedSize.test(size) || fluidSize.test(size), size)
         }
     })
 

@@ -286,3 +286,102 @@ describe("chip", () => {
         assert.ok(rootBlock.includes(declaration("letter-spacing-chip", "0.08em")))
     })
 })
+
+describe("títulos fluidos", () => {
+    const PIXELS_PER_REM = 16
+    const SIZE_TOLERANCE_PIXELS = 0.05
+    const MAXIMUM_TO_MINIMUM_RATIO = 2.5
+
+    const expectedTitles = {
+        display: {
+            declaration: "clamp(2.5rem, 6vw, 3.5rem)",
+            minimum: 40,
+            maximum: 56,
+            points: [
+                [320, 40],
+                [360, 40],
+                [666.67, 40],
+                [800, 48],
+                [933.33, 56],
+                [1200, 56],
+                [1920, 56]
+            ]
+        },
+        h1: {
+            declaration: "clamp(1.875rem, 4vw, 2.5rem)",
+            minimum: 30,
+            maximum: 40,
+            points: [
+                [320, 30],
+                [360, 30],
+                [750, 30],
+                [875, 35],
+                [1000, 40],
+                [1200, 40],
+                [1920, 40]
+            ]
+        },
+        h2: {
+            declaration: "clamp(1.5rem, 3vw, 1.75rem)",
+            minimum: 24,
+            maximum: 28,
+            points: [
+                [320, 24],
+                [360, 24],
+                [800, 24],
+                [866.67, 26],
+                [933.33, 28],
+                [1200, 28],
+                [1920, 28]
+            ]
+        }
+    }
+
+    const generatedValueOf = (title: string): string => {
+        const match = new RegExp(`--font-size-${title}: ([^;]+);`).exec(rootBlock)
+        assert.ok(match?.[1], `--font-size-${title} não encontrado`)
+        return match[1]
+    }
+
+    const sizeAt = (declarationValue: string, viewportWidth: number): number => {
+        const parts = /^clamp\(([\d.]+)rem, ([\d.]+)vw, ([\d.]+)rem\)$/.exec(declarationValue)
+        assert.ok(parts, declarationValue)
+        const [minimum, slope, maximum] = parts.slice(1).map(Number)
+        assert.ok(minimum !== undefined && slope !== undefined && maximum !== undefined)
+        return Math.min(maximum * PIXELS_PER_REM, Math.max(minimum * PIXELS_PER_REM, (slope / 100) * viewportWidth))
+    }
+
+    for (const [title, expected] of Object.entries(expectedTitles)) {
+        it(`o título ${title} varia de ${expected.minimum}px a ${expected.maximum}px com a largura da tela`, () => {
+            assert.ok(rootBlock.includes(declaration(`font-size-${title}`, expected.declaration)))
+        })
+
+        it(`o título ${title} fica no mínimo, cresce e para no máximo nos pontos certos`, () => {
+            for (const [viewportWidth, size] of expected.points) {
+                assert.ok(viewportWidth !== undefined && size !== undefined)
+                const actual = sizeAt(generatedValueOf(title), viewportWidth)
+                assert.ok(Math.abs(actual - size) <= SIZE_TOLERANCE_PIXELS, `${title} em ${viewportWidth}px: ${actual}px, esperado ${size}px`)
+            }
+        })
+
+        it(`o máximo do título ${title} é no máximo 2,5 vezes o mínimo`, () => {
+            assert.ok(expected.maximum / expected.minimum <= MAXIMUM_TO_MINIMUM_RATIO)
+        })
+    }
+
+    it("o título h3 e o corpo de texto não ficam fluidos", () => {
+        assert.ok(rootBlock.includes(declaration("font-size-h3", "1.25rem")))
+        assert.ok(rootBlock.includes(declaration("font-size-body", "1rem")))
+    })
+
+    it("a altura de linha, o peso e o espaçamento dos três títulos continuam como antes", () => {
+        const expectedStyles = { display: ["1.02", "800", "-0.03em"], h1: ["1.1", "700", "-0.025em"], h2: ["1.2", "700", "-0.02em"] }
+
+        for (const [title, [lineHeight, weight, spacing]] of Object.entries(expectedStyles)) {
+            assert.ok(lineHeight !== undefined && weight !== undefined && spacing !== undefined)
+            assert.ok(rootBlock.includes(declaration(`line-height-${title}`, lineHeight)), title)
+            assert.ok(rootBlock.includes(declaration(`font-weight-${title}`, weight)), title)
+            assert.ok(rootBlock.includes(declaration(`letter-spacing-${title}`, spacing)), title)
+        }
+    })
+})
