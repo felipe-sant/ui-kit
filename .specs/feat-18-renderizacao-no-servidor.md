@@ -137,7 +137,7 @@ Reaproveitam as propriedades dos testes no servidor que já existem e as obrigat
 
 ### Componentes do lote B
 
-As issues #15 (lote B: `ChipsSkeleton`, `FilterGroup`, `LoadError`, `RadioChipGroup`, `SearchInput`) e #16 (lote B: `Reveal`, `Section`, `SkeletonSwap`, `StateCard`) estão em outras worktrees. Quando o código delas encontrar o desta branch, num merge em qualquer direção, o teste geral falha de propósito com `sem amostra: <nome>` para cada um, e o typecheck acusa as chaves faltando. É a regra RN-04 funcionando. A T4 cuida disso nesta branch, se os lotes chegarem antes do PR. Quem cuida no caso contrário está em "Dúvidas".
+As issues #15 (lote B: `ChipsSkeleton`, `FilterGroup`, `LoadError`, `RadioChipGroup`, `SearchInput`) e #16 (lote B: `Reveal`, `Section`, `SkeletonSwap`, `StateCard`) estão em outras worktrees. Quando o código delas encontrar o desta branch, num merge em qualquer direção, o teste geral falha de propósito com `sem amostra: <nome>` para cada um, e o typecheck acusa as chaves faltando. É a regra RN-04 funcionando. A T4 cuida disso nesta branch, se os lotes chegarem antes do PR. Quem cuida no caso contrário está em "Dúvidas". O lote B da #15 chegou antes do PR e foi coberto pela T4. O lote B da #16 segue a D2.
 
 ## Plano de execução
 
@@ -236,7 +236,7 @@ Não há linter, formatador nem CI no projeto. O typecheck é rápido (menos de 
 - **Teste:** integração, o teste geral da T3.
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** economico
-- **Status:** dispensada (nenhum lote B chegou à `main` antes do PR; cada lote dá as suas amostras ao se atualizar com a `main`, como decidido na D2)
+- **Status:** feita (commit 16463c5, depois da mesclagem 6174637, que trouxe da `main` o lote B da #15 (PR #51). Vermelho primeiro: o tsc falhou com TS2739, porque faltavam as chaves, e o teste geral falhou com "sem amostra" para ChipsSkeleton, FilterGroup, LoadError, RadioChipGroup e SearchInput. Com as cinco amostras, ficou verde. Nenhuma precisou da marca de vazio no servidor, e nenhum componente falhou no servidor. Gate verde: tsc ok, npm test com 637 testes node:test e 717 vitest e 0 falhas, build ok, catalog ok. Antes estava marcada como dispensada)
 
 ### T5 Wiki: renderização no servidor
 
@@ -272,7 +272,7 @@ Para o usuário:
 - D1: Se o teste geral achar um componente que falha ao carregar ou ao desenhar no servidor (hoje não se espera nenhum), corrigimos nesta branch ou abrimos uma issue de bug à parte e deixamos o teste esperando a correção?
   - Resposta do usuário: corrige-se nesta branch, com TDD.
 - D2: Lotes B das issues #15 e #16. Se esta branch for para a `main` antes deles, quem dá as amostras dos componentes deles? A proposta é que cada branch de lote B dê as suas ao se atualizar com a `main`, porque o teste dela falha até isso ser feito. Se eles chegarem antes, a T4 cuida disso aqui. Confirma?
-  - Resposta do usuário: confirmado. Cada lote B dá as suas amostras; se os lotes chegarem antes, a T4 cuida disso aqui.
+  - Resposta do usuário: confirmado. Cada lote B dá as suas amostras; se os lotes chegarem antes, a T4 cuida disso aqui. Aplicado: o lote B da #15 chegou antes e foi coberto pela T4.
 - D3: A wiki fica numa seção nova de "Desenvolvimento" ou numa página própria ("Renderização no servidor") com link no menu lateral?
   - Resposta do usuário: seção nova em "Desenvolvimento".
 - D4: Confirma as decisões técnicas marcadas "a confirmar na revisão"? São elas: a falha por amostra sobrando (RN-05), a conferência de saída vazia com a marca de exceção (RN-06) e a conferência das amostras também pelo typecheck.
