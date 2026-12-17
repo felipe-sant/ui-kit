@@ -1,10 +1,11 @@
 # Tamanho do chip, títulos fluidos e tokens de texto do portfólio
 
-> Status: em-revisao
+> Status: aprovada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/59-chip-e-tokens-de-titulo
 > Criada em: 2026-12-17
+> Aprovação: aprovada pela orchestrator, pela instrução do usuário de seguir o recomendado (2026-12-17)
 
 Issue: #59
 
@@ -16,7 +17,7 @@ O portfólio vai migrar para o kit e quer manter o visual de hoje usando só tok
 - os títulos `display`, `h1` e `h2` passam a variar com a largura da tela, com a mesma regra que o portfólio usa hoje, entre um tamanho mínimo e o máximo de hoje;
 - os valores de texto que o portfólio usa e o kit não tem são avaliados: entram no kit a escala de peso (400, 500, 600 e 700), o espaçamento largo de letra e a altura de linha de 1,5, porque mais de um componente os usa; o fundo do rodapé fica no portfólio, porque só o rodapé o usa.
 
-A designer (Rika) decidiu os títulos e os tokens. O tamanho do chip continua como PROPOSTA, com a recomendação registrada em "Dúvidas". A tarefa do chip só começa depois da confirmação, para que a regra confirmada venha antes do teste.
+A designer (Rika) decidiu os títulos e os tokens. O chip, a descrição do catálogo e os nomes dos tokens seguem a recomendação desta especificação, aprovada pela orchestrator pela instrução do usuário de seguir o recomendado (ver "Dúvidas"). Se a designer divergir depois, o ajuste entra em commit novo.
 
 O tamanho passou de media para grande porque entram três grupos novos de tokens, o que muda o formato do arquivo de tokens, o gerador do CSS e o catálogo (ver "Desenho").
 
@@ -53,8 +54,8 @@ A mensagem que trouxe a decisão citava a chamada da página Sobre, a seção e 
 
 Chip:
 
-- RN-01: O texto do chip tem 0,75rem (12px), em todos os tamanhos de tela e nas duas fontes do chip (mono e corpo). (issue #59; PROPOSTA da designer Rika, recomendada, a confirmar)
-- RN-02: A mudança do chip é só o tamanho do texto. Área de toque, altura de linha e quebra de palavra longa ficam como estão, e o `chip` continua um estilo próprio, separado do `label`. (PROPOSTA da designer Rika, recomendada, a confirmar)
+- RN-01: O texto do chip tem 0,75rem (12px), em todos os tamanhos de tela e nas duas fontes do chip (mono e corpo). (issue #59; recomendação desta especificação, aprovada pela orchestrator pela instrução do usuário de seguir o recomendado; dúvida 1)
+- RN-02: A mudança do chip é só o tamanho do texto. Área de toque, altura de linha e quebra de palavra longa ficam como estão, e o `chip` continua um estilo próprio, separado do `label`. (recomendação desta especificação, aprovada pela orchestrator pela instrução do usuário de seguir o recomendado; dúvidas 1 e 2)
 
 Títulos:
 
@@ -139,7 +140,7 @@ Catálogo, wiki, histórico e testes:
 
 ## Fora do escopo
 
-- Área de toque, altura de linha e quebra de palavra longa do chip (PROPOSTA, dúvida 1).
+- Área de toque, altura de linha e quebra de palavra longa do chip (dúvida 1).
 - Deixar fluidos os títulos `h3`, `h4` ou outros estilos de texto: a issue cita só os três maiores.
 - Trocar o peso 600 escrito direto no botão, no link de pular para o conteúdo e na tabela do Markdown pelo token novo: decisão da designer, fica para outra tarefa.
 - Trocar os pesos, os espaçamentos e as alturas de linha dos papéis de texto por referência aos tokens novos: os papéis mantêm o valor de hoje (RN-14).
@@ -167,7 +168,7 @@ Contrato do arquivo de tokens (fixado na T2, antes das outras tarefas de código
   | `letter-spacing-wide` | 0.1em | Espaçamento largo de rótulos em caixa alta. |
   | `line-height-tight` | 1.5 | Altura de linha de textos compactos. |
 
-  O kit não tem hoje nenhum token solto de altura de linha (os de 1,5 são os dos papéis `body-sm`, `caption`, `label` e `chip`), por isso `line-height-tight` é novo. O texto de uso é proposta e pode ser ajustado pela designer (dúvida 4).
+  O kit não tem hoje nenhum token solto de altura de linha (os de 1,5 são os dos papéis `body-sm`, `caption`, `label` e `chip`), por isso `line-height-tight` é novo. Os nomes e os textos de uso estão aprovados (dúvida 4).
 - Catálogo: uma seção nova, "Escala de texto", depois de "Tipografia", lista os três grupos. Cada linha traz o nome com `--`, o valor, um exemplo de texto com a propriedade aplicada por `var(--<nome>)` e o uso, com os textos escapados como nas outras seções. A seção some quando os três grupos estão vazios, como as outras.
 - Títulos: só o `fontSize` de `display`, `h1` e `h2` muda no grupo "Titulos", para `clamp(2.5rem, 6vw, 3.5rem)`, `clamp(1.875rem, 4vw, 2.5rem)` e `clamp(1.5rem, 3vw, 1.75rem)`. Não há mudança no gerador nem nos estilos que usam `var(--font-size-…)`.
 - Legibilidade com zoom: o mínimo e o máximo estão em `rem` e crescem com o zoom; o termo do meio depende da largura em pixels de CSS, que diminui com o zoom. Com zoom de 200%, o título nunca fica abaixo do mínimo e sempre fica maior que com 100%, mas, numa tela de 1200px, fica com 143% (`display`), 150% (`h1`) e 171% (`h2`) do tamanho de 100%. O dobro do tamanho é alcançado com zoom do navegador de cerca de 280% (`display`), 267% (`h1`) e 233% (`h2`), dentro do limite de zoom dos navegadores (500%). A condição testável é o máximo ser no máximo 2,5 vezes o mínimo (hoje 1,4, 1,33 e 1,17), e a verificação com zoom de 200% é manual.
@@ -176,13 +177,13 @@ Contrato do arquivo de tokens (fixado na T2, antes das outras tarefas de código
 
 T1 só lê o portfólio e roda ao mesmo tempo que tudo. T2 fixa o contrato dos grupos novos (formato do arquivo, gerador e tipo). Depois dela, o catálogo (T3) e os valores no arquivo de tokens (T4) mexem em arquivos diferentes e rodam em paralelo. T4, T5 e T6 mexem no mesmo arquivo de tokens e no mesmo arquivo de teste, e o stage do git é compartilhado: rodam em sequência, e cada uma só começa depois do commit da anterior. T7 (histórico de mudanças) e T8 (wiki, em outro repositório) descrevem o que foi entregue. Nenhuma tarefa toca em conteúdo sincronizado (`agents/`, `rules/`, `skills/`, `templates/`, `catalog.json`, `profiles/`).
 
-A regra confirmada vem antes do teste: T5 espera a confirmação da dúvida 1 (chip). Os títulos e os tokens já foram decididos pela designer.
+A regra confirmada vem antes do teste: os títulos e os tokens foram decididos pela designer, e o chip, a descrição do catálogo e os nomes dos tokens seguem a recomendação aprovada (dúvidas 1 a 4). Nenhuma tarefa espera resposta.
 
 Cada tarefa de código vira um único commit com teste e mudança juntos (`Feat :sparkles: [#59] ...`): o teste é escrito primeiro e visto falhando antes da mudança. Nunca escrever comentários no código (regra do usuário), nem no CSS, nem no JSON, nem nos testes.
 
 - Fase 1 (paralelo): T1 [P] e T2 [P]
   - Gate de fase: `npm run typecheck`, `npm run build`, `npm run test:node`, `npm run test:components` e `npm run catalog`.
-- Fase 2 (paralelo, após T2): T3 [P] ao lado da sequência T4 [P] → T5 (após a dúvida 1) → T6
+- Fase 2 (paralelo, após T2): T3 [P] ao lado da sequência T4 [P] → T5 → T6
   - Gate de fase: o mesmo da fase 1.
 - Fase 3 (paralelo, após a fase 2): T7 [P] e T8 [P]
   - Gate de fase: o mesmo da fase 1, mais a releitura da wiki no clone.
@@ -258,7 +259,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Reaproveita:** os auxiliares `rootBlock`, `blockOf` e `declaration` de `tokensValues.test.ts`; a tabela de nomes, valores e usos do "Desenho".
 - **Atende:** RN-08, RN-10 a RN-15, RN-18; CA-13 a CA-17, CA-19, CA-25
 - **Pronto quando:**
-  - Os seis tokens entram com os nomes, valores e usos da tabela do "Desenho" (ou com o uso ajustado pela designer na dúvida 4).
+  - Os seis tokens entram com os nomes, valores e usos da tabela do "Desenho" (aprovados na dúvida 4).
   - Testes novos, vistos falhando antes: um por token, conferindo a declaração no `:root` (por exemplo, `--font-weight-semibold: 600;`, `--letter-spacing-wide: 0.1em;`, `--line-height-tight: 1.5;`); "não entra token para o peso 800 solto nem para o fundo do rodapé" (nenhuma declaração `--font-weight-black` e nenhuma com `footer`); "os tokens soltos não mudam no tema escuro".
   - Teste de proteção "cada papel de texto mantém o peso de hoje", com a tabela do CA-17, e "o espaçamento do label continua 0,08em". Estes passam desde o início, porque protegem o que já existe, e não contam como o teste que falha primeiro.
   - O botão, o link de pular para o conteúdo e a tabela do Markdown continuam com `font-weight: 600` escrito direto; nenhum arquivo de estilo muda.
@@ -275,7 +276,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **O quê:** trocar o tamanho do estilo `chip` no arquivo de tokens de 0,6875rem para 0,75rem, com teste.
 - **Onde:** `tokens/tokens.json` (estilo `chip` do grupo "Rotulos") e `src/tokens/test/tokensValues.test.ts` (o bloco de tipografia criado em T4).
 - **Dev:** dev-frontend
-- **Depende de:** T4 (mesmos arquivos; começa só depois do commit de T4) e confirmação da dúvida 1
+- **Depende de:** T4 (mesmos arquivos; começa só depois do commit de T4)
 - **Reaproveita:** o bloco de tipografia de T4; o gerador sem mudança.
 - **Atende:** RN-01, RN-02, RN-18; CA-01 a CA-04, CA-25
 - **Pronto quando:**
@@ -324,7 +325,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Reaproveita:** o formato da entrada `1.1.0-rc.1` (lista com frases curtas, sem caminhos de arquivo nem código).
 - **Atende:** RN-17; CA-24
 - **Pronto quando:**
-  - Uma seção nova no topo, antes da `1.1.0-rc.1`, com o título "Não publicado" (ver dúvida 6), traz uma lista curta: os títulos `display`, `h1` e `h2` variam com a largura da tela; o chip passa a ter o texto em 12px; entram os tokens de peso (400 a 700), de espaçamento largo de letra e de altura de linha de 1,5.
+  - A seção "Não publicado", no topo, antes da `1.1.0-rc.1` (criada aqui se ainda não existir na branch, ou a mesma que a #55 e outras issues também usam), recebe uma lista curta (dúvida 6): os títulos `display`, `h1` e `h2` variam com a largura da tela; o chip passa a ter o texto em 12px; entram os tokens de peso (400 a 700), de espaçamento largo de letra e de altura de linha de 1,5.
   - A entrada `1.1.0-rc.1` não muda, e o teste "tem a entrada da versão do pacote" de `scripts/test/packageDocs.test.ts` continua passando sem alteração. A versão do pacote não muda.
   - Gate verde.
 - **Teste:** nenhum novo (só documentação; o teste existente do histórico protege a entrada da versão).
@@ -367,17 +368,16 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 
 ## Dúvidas
 
-Product-owner e designer (Rika):
+Em aberto, para o usuário:
 
-1. **Chip (PROPOSTA, recomendada):** confirmar que a mudança é só o tamanho do texto, de 0,6875rem para 0,75rem, sem mexer em área de toque, altura de linha nem quebra de palavra longa. O Chip não é clicável e não tem altura mínima de toque; "área de toque suficiente" foi lido como "os chips clicáveis continuam com a altura mínima de toque de hoje e nada muda neles". Bloqueia T5.
-2. **Chip igual ao rótulo (PROPOSTA, recomendada):** com 0,75rem, o estilo `chip` fica idêntico ao `label`. A recomendação é o `chip` continuar um estilo próprio. Os textos do catálogo que usam o tamanho do chip também crescem para 12px.
-3. **Descrição no catálogo (PROPOSTA, recomendada):** a linha de descrição de cada exemplo de tipografia mostra o tamanho como está nos tokens, e passa a mostrar o `clamp()` dos títulos. A recomendação é deixar assim, sem mudar o catálogo.
-4. **Nomes e usos dos tokens novos:** a especificação fixa `font-weight-regular`, `font-weight-medium`, `font-weight-semibold`, `font-weight-bold`, `letter-spacing-wide` e `line-height-tight`, seguindo o padrão dos tokens de papel de texto, e propõe os textos de uso da tabela do "Desenho". Se a designer quiser outros nomes ou usos, a mudança precisa chegar antes da T4. Não bloqueia.
+5. **Fórmula em linha reta (PROPOSTA para o usuário, não aplicada):** a primeira versão desta especificação propunha a variação em linha reta entre 360px e 1200px (`display`: `clamp(2.5rem, 2.071rem + 1.905vw, 3.5rem)`, `h1`: `clamp(1.875rem, 1.607rem + 1.19vw, 2.5rem)`, `h2`: `clamp(1.5rem, 1.393rem + 0.476vw, 1.75rem)`). Ela não é aplicada: a regra é o visual igual ao do portfólio. Muda o visual e só entra se o usuário pedir, em outra tarefa. Não bloqueia.
 
-Usuário:
+Resolvidas pela recomendação (aprovadas pela orchestrator, pela instrução do usuário de seguir o recomendado; a designer Rika ainda não respondeu e, se divergir depois, o ajuste entra em commit novo):
 
-5. **Fórmula em linha reta (PROPOSTA para o usuário):** a primeira versão desta especificação propunha a variação em linha reta entre 360px e 1200px (`display`: `clamp(2.5rem, 2.071rem + 1.905vw, 3.5rem)`, `h1`: `clamp(1.875rem, 1.607rem + 1.19vw, 2.5rem)`, `h2`: `clamp(1.5rem, 1.393rem + 0.476vw, 1.75rem)`). Ela não é aplicada: a regra é o visual igual ao do portfólio. Muda o visual e só entra se o usuário pedir, em outra tarefa.
-6. **Título da seção no histórico:** como a versão do pacote não muda nesta tarefa, a linha entra numa seção "Não publicado" no topo, a ser renomeada para a próxima pré-versão quando ela for publicada. Se o usuário preferir outro título, a mudança precisa chegar antes da T7. Não bloqueia.
+1. **Chip:** a mudança é só o tamanho do texto, de 0,6875rem para 0,75rem, sem mexer em área de toque, altura de linha nem quebra de palavra longa. O Chip não é clicável e não tem altura mínima de toque; "área de toque suficiente" vale como "os chips clicáveis continuam com a altura mínima de toque de hoje e nada muda neles" (RN-01, RN-02).
+2. **Chip igual ao rótulo:** o `chip` continua um estilo próprio, mesmo ficando idêntico ao `label`. Os textos do catálogo que usam o tamanho do chip também crescem para 12px (RN-02).
+3. **Descrição no catálogo:** a linha de descrição de cada exemplo de tipografia mostra o tamanho como está nos tokens, inclusive o `clamp()` dos títulos, sem mudar o catálogo.
+4. **Nomes e usos dos tokens novos:** ficam `font-weight-regular`, `font-weight-medium`, `font-weight-semibold`, `font-weight-bold`, `letter-spacing-wide` e `line-height-tight`, com os textos de uso da tabela do "Desenho".
 
 Respondidas (registradas):
 
@@ -386,3 +386,4 @@ Respondidas (registradas):
 - **Tokens:** entram a escala de peso de 400 a 700, o espaçamento largo e a altura de linha de 1,5; o peso 800 solto não entra; o fundo do rodapé fica local; os papéis de texto mantêm os pesos; os componentes do kit que escrevem o valor direto não mudam nesta tarefa (designer Rika, Q-RI-11; RN-08 a RN-15).
 - **Espaçamento e fundo que o kit já tem:** o espaçamento largo do portfólio é 0,1em, diferente dos 0,08em do `label`, por isso entra como token novo; o fundo do rodapé fica local, sem token novo (designer Rika).
 - **Histórico de mudanças:** entra uma linha descrevendo o que o kit ganha (usuário, pela instrução de seguir o recomendado; RN-17).
+- **Título da seção no histórico (dúvida 6):** a linha entra na seção "Não publicado", no topo, que também vai receber as linhas da #55 e de outras issues da próxima pré-versão. Os conflitos entre as branches nessa seção são só de soma de linhas: ao atualizar a branch, manter as linhas das outras issues e acrescentar a desta (orchestrator, confirmado).
