@@ -343,6 +343,12 @@ describe("títulos fluidos", () => {
         return match[1]
     }
 
+    const maximumToMinimumRatio = (declarationValue: string): number => {
+        const parts = /^clamp\(([\d.]+)rem, ([\d.]+)vw, ([\d.]+)rem\)$/.exec(declarationValue)
+        assert.ok(parts, declarationValue)
+        return Number(parts[3]) / Number(parts[1])
+    }
+
     const sizeAt = (declarationValue: string, viewportWidth: number): number => {
         const parts = /^clamp\(([\d.]+)rem, ([\d.]+)vw, ([\d.]+)rem\)$/.exec(declarationValue)
         assert.ok(parts, declarationValue)
@@ -365,9 +371,14 @@ describe("títulos fluidos", () => {
         })
 
         it(`o máximo do título ${title} é no máximo 2,5 vezes o mínimo`, () => {
-            assert.ok(expected.maximum / expected.minimum <= MAXIMUM_TO_MINIMUM_RATIO)
+            assert.ok(maximumToMinimumRatio(generatedValueOf(title)) <= MAXIMUM_TO_MINIMUM_RATIO)
         })
     }
+
+    it("a razão entre máximo e mínimo é lida do valor gerado e recusa razão maior que 2,5", () => {
+        assert.ok(maximumToMinimumRatio("clamp(1rem, 5vw, 2.5rem)") <= MAXIMUM_TO_MINIMUM_RATIO)
+        assert.ok(maximumToMinimumRatio("clamp(1rem, 5vw, 2.6rem)") > MAXIMUM_TO_MINIMUM_RATIO)
+    })
 
     it("o título h3 e o corpo de texto não ficam fluidos", () => {
         assert.ok(rootBlock.includes(declaration("font-size-h3", "1.25rem")))
