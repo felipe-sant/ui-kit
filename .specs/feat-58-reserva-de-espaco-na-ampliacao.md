@@ -275,6 +275,11 @@ Revisão da designer (Helena):
 - A-02 (aceito pela designer): no celular deitado com legenda longa, caso extremo, as setas ficam sobre a legenda, como já ficam hoje, e a barra de rolagem fica sob o botão de fechar. Aceito como está nesta entrega. Sugestão de issue à parte para afastar as setas do texto; a orchestrator avisa a PO. (RN-03a; CA-07a)
 - A-03 (observação para a QA): num celular em pé com imagem larga, pode sobrar um vão entre a imagem e a legenda. Conferir na verificação no navegador. (RN-02, RN-04; CA-12a, CA-16a)
 
+Revisão de código (reviewer), PR #63 em rascunho:
+
+- S1 (sugestão, atendida): a medida do transbordo quando um filho da figura muda de tamanho não tinha teste. Novo teste no commit 8eb2490: dispara o observador de tamanho de um filho com transbordo simulado e espera que a figura fique focável. O vermelho foi provado por mutação, tirando a linha que observa os filhos. Gate verde: typecheck, `npm test` (936 testes), build e catálogo. (RN-03a; CA-07c)
+- S2 (sugestão, não feita de propósito): a primeira declaração de largura da moldura fica, porque é a alternativa para navegador sem medida por contêiner. (RN-03; CA-07b)
+
 ## Dúvidas
 
 ### Decididas
