@@ -1,6 +1,6 @@
 # Levar para o kit cinco componentes simples e genéricos do portfólio (lote B)
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/15-componentes-simples-e-genericos-lote-b
@@ -261,7 +261,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** unitário (Vitest) e `node:test`. Deve falhar primeiro: "acionar o botão chama a ação de nova tentativa".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 8d16236).
 
 ### T2 [P] Adicionar o ChipsSkeleton
 
@@ -278,7 +278,8 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** unitário (Vitest) e `node:test`. Devem falhar primeiro: "mostra o número de chips recebido" e "mostra no máximo 12 chips".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 17d64f7).
+- **Desvio:** além do que a especificação dizia, só um valor que não é número vira 3; um número infinito positivo vira 12 e um infinito negativo vira 0.
 
 ### T3 [P] Adicionar o FilterGroup
 
@@ -294,7 +295,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** unitário (Vitest) e `node:test`. Deve falhar primeiro: "acionar um filtro inativo o acrescenta e mantém os outros ativos".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 0e7854c).
 
 ### T4 [P] Adicionar o RadioChipGroup
 
@@ -310,7 +311,8 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** unitário (Vitest) e `node:test`. Devem falhar primeiro: "clicar numa opção não marcada avisa o novo valor" e "com nenhuma permitida, Espaço na opção marcada avisa sem valor".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit ad47cd5).
+- **Desvio:** o Espaço na opção marcada é tratado pelo clique que o navegador gera, e o teste usa o clique; o teste do grupo desligado confere só que ele fica desligado e sem foco.
 
 ### T5 [P] Adicionar o SearchInput
 
@@ -326,7 +328,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** unitário (Vitest) e `node:test`. Devem falhar primeiro: "não mostra o botão de limpar quando o texto só tem espaços" e "limpar devolve o foco ao campo".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit f7194e1).
 
 ### T6 [P] Estilo do LoadError
 
@@ -340,7 +342,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "regra .uk-load-error não encontrada".
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 5ff1a78).
 
 ### T7 [P] Estilo do ChipsSkeleton
 
@@ -354,7 +356,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "regra .uk-chips-skeleton não encontrada".
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit cff647b).
 
 ### T8 [P] Estilo do FilterGroup
 
@@ -368,7 +370,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "o botão de filtro tem a altura mínima de toque".
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit e8aa5ac).
 
 ### T9 [P] Estilo do RadioChipGroup
 
@@ -382,7 +384,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "o chip mostra o contorno de foco quando a opção recebe foco".
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 8436f14).
 
 ### T10 [P] Estilo do SearchInput
 
@@ -396,7 +398,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "o campo reserva o espaço do botão de limpar".
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit 9542cba).
 
 ### T11 [P] Amostras interativas no catálogo
 
@@ -414,7 +416,8 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** integração (Vitest). Deve falhar primeiro: "a amostra do campo de busca limpa o texto e devolve o foco".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`, `npm run catalog`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
-- **Status:** pendente.
+- **Status:** feita (commit 4ab0ecc).
+- **Desvio:** as amostras usam nome e identificador fixos e o aviso aparece com o anúncio desligado; como o ícone de alerta de 24 pixels entrou no catálogo, o teste `scripts/test/buildCatalog.test.ts` passou a contar só os cartões de ícone do kit (commit cc82882).
 
 ### T12 Fechar o lote com a validação da aparência
 
@@ -428,7 +431,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** integração (`node:test`), já coberto nas T1 a T5.
 - **Gate:** `npx tsc`, `npm test`, `npm run build`, `npm run catalog`, `npm pack --dry-run`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** em-andamento (em validação: sem commit próprio, porque a lista do consumidor de teste foi atualizada junto de cada componente nas T1 a T5; a validação da designer e do QA ainda está em andamento).
 
 ### T13 Documentar os cinco componentes na wiki
 
