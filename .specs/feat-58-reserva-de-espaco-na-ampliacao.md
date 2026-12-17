@@ -162,7 +162,7 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
 - **Teste:** unitário. Deve falhar primeiro: "aceita a proporção opcional como número e recusa texto pela checagem de tipos".
 - **Gate:** `npm run typecheck`, `npm run test:components` e `npm run build`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit b2a9330). Vermelho antes: o typecheck aceitava `aspectRatio` de texto. Gate verde. Desvio: o import do vitest no teste antigo ganhou `beforeEach` e `afterEach`, sem nenhum teste antigo alterado.
 
 ### T2 Moldura reservada da imagem
 
@@ -188,7 +188,7 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
 - **Teste:** unitário e de estilo. Deve falhar primeiro: "com proporção, a moldura da imagem já existe antes de a imagem carregar, com a maior proporção do conjunto".
 - **Gate:** `npm run typecheck`, `npm run test:node`, `npm run test:components` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit e3a6dee, com a correção 3ecb0b4). Vermelho antes: 9 testes de componente (moldura, variável e observador de tamanho inexistentes) e 13 testes de estilo com "regra não encontrada". Gate verde. Desvios: os testes de estilo novos ficaram num arquivo novo, `src/styles/test/lightboxReserve.test.ts`, para não tocar em `lightboxStyle.test.ts`; a conferência no Chrome sem janela (320x568, 568x320 e 1200x800) achou a linha da imagem com altura zero, porque a figura em grade herdava `align-items: center`, corrigido com `align-self: stretch` na linha da imagem (3ecb0b4, com teste de estilo vermelho antes). Apontar à Helena e à QA: em 568x320 com legenda longa, a figura rola na vertical (piso de 128 pixels), a barra de rolagem fica sob o botão de fechar e as setas sobrepõem a legenda, como já sobrepõem hoje.
 
 ### T3 Legendas empilhadas com o espaço da maior
 
@@ -211,7 +211,7 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
 - **Teste:** unitário e de estilo. Deve falhar primeiro: "com proporção, todas as legendas ocupam a mesma área e só a da imagem atual é lida".
 - **Gate:** `npm run typecheck`, `npm run test:node`, `npm run test:components` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit da4da23). Vermelho antes: 5 testes de componente e 5 de estilo falhando antes da mudança no componente. Gate verde.
 
 ### T4 [P] Catálogo: exemplo com reserva de espaço
 
@@ -231,7 +231,7 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
 - **Teste:** nenhum automático novo (é exemplo de catálogo); conferência no gate de fase.
 - **Gate:** `npm run typecheck` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit 287b686). Gate verde. Desvio: o exemplo do catálogo ganhou um teste novo, `src/catalog/test/lightboxReserveSample.test.tsx`, além da conferência prevista. A amostra de servidor não mudou.
 
 ### T5 [P] Wiki: página da ampliação
 
@@ -248,7 +248,7 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
 - **Teste:** nenhum; releitura da página.
 - **Gate:** releitura e `git show --stat HEAD` no clone.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit local 4035b45 no clone da wiki, sem envio; o envio é do Bruno depois do merge).
 
 ### T6 Gate final e conferência no navegador
 
@@ -265,7 +265,7 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
 - **Teste:** suíte completa.
 - **Gate:** `npm run typecheck`, `npm run build`, `npm run test:node`, `npm run test:components` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita. Gate verde: typecheck, `npm test` (935 testes, 0 falhas), build e catálogo. A amostra de servidor não mudou. Falta a conferência no navegador da QA e da Helena, incluindo o ponto de 568x320 registrado na T2.
 
 ## Dúvidas
 
