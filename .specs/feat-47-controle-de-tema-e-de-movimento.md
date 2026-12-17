@@ -1,6 +1,6 @@
 # Controle de tema e controle de movimento
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/47-controle-de-tema-e-de-movimento
