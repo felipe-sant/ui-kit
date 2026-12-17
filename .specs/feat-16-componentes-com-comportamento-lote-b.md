@@ -42,7 +42,7 @@ Entrada ao rolar (Reveal):
 - RN-13: O conteúdo anima só na primeira vez que entra na tela. Sair e voltar à tela não anima de novo. (usuário e product-owner)
 - RN-14: Com movimento reduzido, o conteúdo aparece direto, sem animação e sem ficar escondido antes. Movimento reduzido vale do mesmo jeito que no resto do kit: pedido pelo sistema (quando a página não escolheu outro modo) ou pela página. (usuário e product-owner; as duas fontes vêm da regra de movimento que o kit já segue, ver a página "Movimento e estados" da wiki)
 - RN-15: Quando o navegador não consegue observar a rolagem, o conteúdo aparece direto, nunca escondido. (usuário e product-owner)
-- RN-16: Antes de a página carregar no navegador (renderização no servidor ou sem JavaScript), o conteúdo sai visível, nunca escondido. (decorre da RN-15 e da RN-05)
+- RN-16: Antes de a página carregar no navegador (renderização no servidor ou sem JavaScript), o conteúdo sai visível, nunca escondido. (proposta desta especificação, a aprovar, decorrente da RN-15 e da RN-05; igual ao portfólio)
 
 Seção com título (Section):
 
@@ -99,7 +99,7 @@ Troca entre esqueleto, erro e dados (SkeletonSwap):
 - CA-25: QUANDO o estado é carregando ENTÃO o sistema DEVE mostrar só o esqueleto recebido, sem os dados nem o erro. (RN-19)
 - CA-26: QUANDO o estado é erro ENTÃO o sistema DEVE mostrar só o conteúdo de erro recebido, sem o esqueleto. (RN-19; o que acontece com os dados ao mesmo tempo está em Dúvidas)
 - CA-27: QUANDO o estado é dados ENTÃO o sistema DEVE mostrar os dados, sem o esqueleto nem o erro. (RN-19)
-- CA-28: QUANDO o estado passa de carregando para dados ou erro ENTÃO a troca DEVE ter a animação curta, e com movimento reduzido DEVE ser imediata; o esqueleto que sai NÃO DEVE receber foco nem ser lido pelo leitor de tela durante a troca. (RN-07, RN-19)
+- CA-28: QUANDO o estado passa de carregando para dados ou erro ENTÃO, se a troca tiver animação (forma da Helena), ela DEVE usar a duração curta, e com movimento reduzido DEVE ser imediata; o esqueleto que sai NÃO DEVE receber foco nem ser lido pelo leitor de tela durante a troca. (RN-07, RN-19)
 - CA-29: QUANDO o estado volta de dados ou erro para carregando ENTÃO o sistema DEVE mostrar o esqueleto de novo. (RN-19; proposta desta especificação, igual ao portfólio, a aprovar)
 
 Seção assíncrona (AsyncSection):
@@ -240,7 +240,7 @@ Cada tarefa de código é um commit, com o teste escrito primeiro e visto falhan
   - Gate de fase: o mesmo da fase 4, mais a releitura da página da wiki.
 - Fase 7: T16 (gate final, antes do reviewer).
 
-O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e formatação não se aplicam. A checagem de tipos é rápida (cerca de 0,4 segundo, medido em 2026-12-17) e fica no gate de cada tarefa de código.
+O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e formatação não se aplicam. A checagem de tipos é rápida (cerca de 0,4 segundo, medido em 2026-12-17) e fica no gate de cada tarefa de código. O gate de cada tarefa roda só a checagem de tipos e os testes dela, para que as tarefas `[P]` da fase 1 não esbarrem no teste vermelho de outra; a suíte completa (`npm test`) e o build ficam no gate de fase.
 
 ## Tarefas
 
@@ -262,7 +262,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - `runAxe` sem violação antes e depois da entrada.
   - Gate verde.
 - **Teste:** unitário (Vitest + Testing Library, com dublês da observação de rolagem e da preferência do sistema). Deve falhar primeiro: "com movimento normal, o conteúdo fica escondido até entrar na tela".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Gate:** `npx tsc` e `npx vitest run src/components/test/Reveal.test.tsx`.
 - **Modelo:** padrao
 - **Status:** pendente
 
@@ -281,7 +281,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - `runAxe` sem violação.
   - Gate verde.
 - **Teste:** unitário. Deve falhar primeiro: "com nível 3, mostra o título como título de nível 3".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Gate:** `npx tsc` e `npx vitest run src/components/test/Section.test.tsx`.
 - **Modelo:** economico
 - **Status:** pendente
 
@@ -301,7 +301,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - `runAxe` sem violação nos três estados.
   - Gate verde.
 - **Teste:** unitário. Deve falhar primeiro: "carregando, mostra só o esqueleto".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Gate:** `npx tsc` e `npx vitest run src/components/test/SkeletonSwap.test.tsx`.
 - **Modelo:** padrao
 - **Status:** pendente
 
@@ -321,7 +321,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - `runAxe` sem violação nos três estados.
   - Gate verde.
 - **Teste:** unitário. Deve falhar primeiro: "no estado vazio, mostra o texto e o ícone recebidos".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Gate:** `npx tsc` e `npx vitest run` com o arquivo de teste do cartão.
 - **Modelo:** padrao
 - **Status:** pendente
 
@@ -339,7 +339,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - O SkeletonSwap é renderizado nos três estados e o cartão nos três estados, sem erro.
   - Gate verde.
 - **Teste:** de servidor (node:test). Deve falhar primeiro: "a Reveal sai do servidor com o conteúdo visível" (hoje a exportação não existe).
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Gate:** `npx tsc` e `node --test` com os quatro arquivos `*.server.test.ts` novos.
 - **Modelo:** economico
 - **Status:** pendente
 
@@ -353,7 +353,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Atende:** RN-07, RN-11, RN-12; CA-07 (Reveal), CA-11, CA-13
 - **Pronto quando:** a entrada usa `var(--dur-fast)` e `var(--ease)`; com movimento reduzido do sistema (raiz sem `data-motion`) e da página (`data-motion="reduced"`) não há animação nem deslocamento; só variáveis de tokens e classes `uk-`; as checagens de estilo existentes passam sem alteração; gate verde.
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "a entrada da Reveal dura o token dur-fast com a curva padrão".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Gate:** `npx tsc` e `node --test` com o teste de estilo novo e os de `src/styles/test/` que conferem prefixo, tokens e movimento.
 - **Modelo:** padrao
 - **Status:** pendente
 
@@ -367,7 +367,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Atende:** RN-11, RN-12; CA-09 (seção), CA-11, CA-13
 - **Pronto quando:** visual pela orientação, só tokens e classes `uk-`, sem rolagem lateral em 360 pixels; checagens de estilo existentes passam; gate verde.
 - **Teste:** de estilo (node:test). Deve falhar primeiro: um teste da primeira regra da orientação da Helena para a seção.
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Gate:** `npx tsc` e `node --test "src/styles/test/*.test.ts"`.
 - **Modelo:** economico
 - **Status:** pendente
 
@@ -380,8 +380,8 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Reaproveita:** o formato de `skeletonMotion.test.ts`.
 - **Atende:** RN-07, RN-11, RN-12; CA-07 (SkeletonSwap), CA-28 (parte visual), CA-11, CA-13
 - **Pronto quando:** troca com `var(--dur-fast)` e `var(--ease)`; sem animação com movimento reduzido do sistema e da página; só tokens e classes `uk-`; gate verde.
-- **Teste:** de estilo (node:test). Deve falhar primeiro: "a troca do SkeletonSwap dura o token dur-fast".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Teste:** de estilo (node:test). Deve falhar primeiro: "a troca do SkeletonSwap dura o token dur-fast" (se a Helena pedir animação na troca).
+- **Gate:** `npx tsc` e `node --test "src/styles/test/*.test.ts"`.
 - **Modelo:** padrao
 - **Status:** pendente
 
@@ -395,7 +395,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Atende:** RN-06 (se houver ação), RN-11, RN-12; CA-06 (se houver ação), CA-09 (cartão), CA-11, CA-13, CA-35
 - **Pronto quando:** os três estados seguem a orientação, só com cores do kit; texto longo quebra linha sem rolagem lateral em 360 pixels; ação, se houver, com altura mínima `var(--hit-min)`; gate verde.
 - **Teste:** de estilo (node:test). Deve falhar primeiro: um teste da cor do estado de erro conforme a orientação.
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Gate:** `npx tsc` e `node --test "src/styles/test/*.test.ts"`.
 - **Modelo:** padrao
 - **Status:** pendente
 
@@ -413,7 +413,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - Em computador, o restante do catálogo aparece como antes; em 360 pixels não há rolagem lateral.
   - Gate verde, mais `npm run catalog` sem erro.
 - **Teste:** unitário (Vitest, montando os exemplos). Deve falhar primeiro: "o exemplo do SkeletonSwap mostra os dados ao escolher o estado de dados".
-- **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
+- **Gate:** `npx tsc`, `npx vitest run src/catalog/test/` e `npm run catalog`.
 - **Modelo:** padrao
 - **Status:** pendente
 
@@ -454,7 +454,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - `runAxe` sem violação nos três estados.
   - Gate verde.
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "com erro, mostra o aviso de falha com o texto recebido".
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Gate:** `npx tsc`, `npx vitest run src/components/test/AsyncSection.test.tsx` e `node --test src/components/test/AsyncSection.server.test.ts`.
 - **Modelo:** padrao
 - **Status:** pendente
 
@@ -468,7 +468,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Atende:** RN-11, RN-12; CA-09 (AsyncSection), CA-11, CA-13
 - **Pronto quando:** visual pela orientação, só tokens e classes `uk-`; se a Helena não pedir regra própria, a tarefa é dispensada e isso vai no relato; gate verde.
 - **Teste:** de estilo (node:test), se houver regra. Deve falhar primeiro: um teste da primeira regra da orientação para o AsyncSection.
-- **Gate:** `npx tsc`, `npm test` e `npm run build`.
+- **Gate:** `npx tsc` e `node --test "src/styles/test/*.test.ts"`.
 - **Modelo:** economico
 - **Status:** pendente
 
@@ -482,7 +482,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Atende:** RN-09; CA-08 (AsyncSection), CA-09, CA-10
 - **Pronto quando:** o exemplo troca entre os três estados e o "tentar de novo" funciona pelo mouse e pelo teclado; a Helena revisa a aparência; sem rolagem lateral em 360 pixels; gate verde, mais `npm run catalog` sem erro.
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "o exemplo do AsyncSection mostra o aviso de falha ao escolher o estado de erro".
-- **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
+- **Gate:** `npx tsc`, `npx vitest run src/catalog/test/` e `npm run catalog`.
 - **Modelo:** economico
 - **Status:** pendente
 
@@ -562,4 +562,4 @@ Designer (Helena), antes das tarefas de visual:
 - **D-B21 Cor do estado informação:** o kit não tem cor de informação, só sucesso, aviso e perigo, e a regra proíbe cor nova. Qual cor o estado informação usa (neutra, uma das existentes, ou um token novo, que pediria decisão do usuário)? Também não há ícone próprio de informação.
 - Os demais pontos de aparência estão em "O que precisa da designer (Helena)" no Desenho.
 
-Propostas desta especificação, a aprovar com ela: CA-20 (foco revela o conteúdo), CA-29 (volta a carregar mostra o esqueleto), os contratos do Desenho, a divisão em fases com o AsyncSection no fim, e a leitura do movimento reduzido pela mesma regra do CSS do kit.
+Propostas desta especificação, a aprovar com ela: RN-16 e CA-18 (a Reveal sai visível do servidor), CA-20 (foco revela o conteúdo), CA-28 (o esqueleto que sai fica inerte e escondido do leitor de tela; se houver animação, usa `dur-fast`), CA-29 (volta a carregar mostra o esqueleto), os contratos do Desenho, a divisão em fases com o AsyncSection no fim, e a leitura do movimento reduzido pela mesma regra do CSS do kit.
