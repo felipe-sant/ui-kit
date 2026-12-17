@@ -1,6 +1,6 @@
 # Garantir que o kit renderiza no servidor e na geração prévia de páginas
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/18-renderizacao-no-servidor
@@ -253,7 +253,13 @@ Não há linter, formatador nem CI no projeto. O typecheck é rápido (menos de 
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura da seção e `git show --stat HEAD` no clone. Sem typecheck: não muda código.
 - **Modelo:** economico
-- **Status:** feita (commit local 4fe5e33 no clone da wiki, sem push; releitura feita. O envio fica para depois do merge)
+- **Status:** feita (commit local 4fe5e33 no clone da wiki, sem push; releitura feita. Escrita antes da revisão, e não depois como previa o plano. O envio fica para depois do merge)
+
+## Revisão
+
+- Revisão do Fábio: aprovada, sem achado que bloqueia.
+- S1 (aceita): o teste não provava a ordem alfabética da procura de arquivos, porque tirar a ordenação não fazia nenhum teste falhar. Virou um teste novo no commit 31bd74e. O vermelho foi provado tirando a ordenação.
+- A wiki (T5, commit local 4fe5e33 no clone, sem push) foi escrita antes da revisão.
 
 ## Dúvidas
 
