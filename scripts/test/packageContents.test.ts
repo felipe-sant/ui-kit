@@ -6,6 +6,8 @@ import { describe, it } from "node:test"
 
 const repositoryRoot = join(import.meta.dirname, "..", "..")
 const filesIgnoredByNpm = [".DS_Store"]
+const maximumUnpackedSizeInBytes = 400000
+const credentialFileNames = [".npmrc", ".env"]
 const markdownLibraries = ["react-markdown", "remark-gfm", "rehype-slug", "rehype-autolink-headings", "rehype-highlight"]
 
 function listFontFiles(): string[] {
@@ -25,16 +27,24 @@ function buildAndListPackedFiles(): string[] {
     return listPackedFiles()
 }
 
-function listPackedFiles(): string[] {
+function readPackReport(): { files: { path: string }[]; unpackedSize: number } {
     const output = execFileSync("npm", ["pack", "--dry-run", "--json"], {
         cwd: repositoryRoot,
         encoding: "utf8",
         stdio: ["ignore", "pipe", "ignore"],
     })
-    const reports: { files: { path: string }[] }[] = JSON.parse(output)
+    const reports: { files: { path: string }[]; unpackedSize: number }[] = JSON.parse(output)
     const [report] = reports
     assert.ok(report, "o npm não devolveu o relatório do pacote")
-    return report.files.map((file) => file.path).sort()
+    return report
+}
+
+function listPackedFiles(): string[] {
+    return readPackReport().files.map((file) => file.path).sort()
+}
+
+function isCredentialFile(file: string): boolean {
+    return credentialFileNames.some((name) => file === name || file.endsWith(`/${name}`) || file.startsWith(`${name}.`))
 }
 
 describe("conteúdo do pacote", () => {
@@ -42,6 +52,8 @@ describe("conteúdo do pacote", () => {
         const packed = buildAndListPackedFiles()
         const expected = [
             "LICENSE",
+            "README.md",
+            "CHANGELOG.md",
             "package.json",
             "dist/index.js",
             "dist/components.css",
@@ -55,6 +67,32 @@ describe("conteúdo do pacote", () => {
         ].sort()
 
         assert.deepStrictEqual(packed, expected)
+    })
+
+    it("o tamanho do pacote descompactado fica dentro do limite", () => {
+        execFileSync("node", ["scripts/build.ts"], { cwd: repositoryRoot })
+
+        assert.ok(readPackReport().unpackedSize <= maximumUnpackedSizeInBytes)
+    })
+
+    it("leva a licença MIT do projeto e a licença OFL de cada família de fonte", () => {
+        const packed = buildAndListPackedFiles()
+        const license = readFileSync(join(repositoryRoot, "LICENSE"), "utf8")
+
+        assert.match(license, /^MIT License/)
+        for (const family of ["bricolage-grotesque", "ibm-plex-mono", "ibm-plex-sans"]) {
+            const licenseFile = `fonts/licenses/${family}-OFL.txt`
+            assert.ok(packed.includes(licenseFile), licenseFile)
+            assert.match(readFileSync(join(repositoryRoot, licenseFile), "utf8"), /SIL OPEN FONT LICENSE/)
+        }
+    })
+
+    it("não leva arquivo de credencial nem de ambiente, e nenhum deles está no controle de versão", () => {
+        const packed = buildAndListPackedFiles()
+        const tracked = execFileSync("git", ["ls-files"], { cwd: repositoryRoot, encoding: "utf8" }).split("\n")
+
+        assert.deepEqual(packed.filter(isCredentialFile), [])
+        assert.deepEqual(tracked.filter(isCredentialFile), [])
     })
 
     it("cada arquivo de fonte declarado no arquivo de fontes está no pacote publicado", () => {
@@ -148,16 +186,46 @@ describe("conteúdo do pacote", () => {
         })
     }
 
-    it("fica marcado como privado", () => {
-        assert.equal(manifest.private, true)
+    it("não está marcado como privado", () => {
+        assert.equal(manifest.private, undefined)
+    })
+
+    it("publica só com a etiqueta next, como pacote com escopo público e sem outro destino", () => {
+        assert.deepStrictEqual(manifest.publishConfig, { tag: "next", access: "public" })
     })
 
     it("usa o nome do pacote com escopo", () => {
         assert.equal(manifest.name, "@felipe-sant/ui-kit")
     })
 
-    it("mantém a versão atual", () => {
-        assert.equal(manifest.version, "1.0.0")
+    it("está na pré-versão 1.1.0-rc.1", () => {
+        assert.equal(manifest.version, "1.1.0-rc.1")
+    })
+
+    it("tem descrição, palavras-chave e autor", () => {
+        assert.ok(manifest.description.trim().length > 0)
+        assert.ok(manifest.keywords.length > 0)
+        assert.ok(manifest.author.trim().length > 0)
+    })
+
+    it("o autor é só o nome, sem e-mail", () => {
+        assert.doesNotMatch(manifest.author, /[@<>]/)
+    })
+
+    for (const library of ["react", "react-dom"]) {
+        it(`${library} 19 é exigido de quem usa o kit`, () => {
+            assert.equal(manifest.peerDependencies[library], "^19")
+            assert.equal(manifest.peerDependenciesMeta?.[library], undefined)
+        })
+    }
+
+    it("declara que só os estilos têm efeito colateral ao serem importados", () => {
+        assert.deepStrictEqual(manifest.sideEffects, ["*.css"])
+    })
+
+    it("exporta só a importação de módulos modernos, sem require", () => {
+        assert.deepStrictEqual(manifest.exports["."], { types: "./dist/index.d.ts", import: "./dist/index.js" })
+        assert.equal(manifest.exports["./package.json"], undefined)
     })
 
     it("declara a licença MIT", () => {

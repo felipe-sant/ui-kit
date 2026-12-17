@@ -1,8 +1,7 @@
 {
   "name": "@felipe-sant/ui-kit",
-  "version": "1.0.0",
-  "private": true,
-  "description": "",
+  "version": "1.1.0-rc.1",
+  "description": "Kit de interface em React e CSS puro: tokens de design, fontes, componentes acessíveis e módulo opcional de Markdown.",
   "main": "./dist/index.js",
   "files": [
     "dist/index.js",
@@ -13,8 +12,13 @@
     "dist/base.css",
     "dist/markdown.js",
     "dist/markdown.css",
+    "CHANGELOG.md",
     "fonts/"
   ],
+  "publishConfig": {
+    "tag": "next",
+    "access": "public"
+  },
   "engines": {
     "node": "^22.22.2 || >=24.15.0"
   },
@@ -31,8 +35,8 @@
     "type": "git",
     "url": "git+https://github.com/felipe-sant/ui-kit.git"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["ui-kit", "design-system", "react", "css", "componentes", "acessibilidade", "tokens", "markdown"],
+  "author": "Luiz Felipe",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/felipe-sant/ui-kit/issues"
@@ -60,6 +64,9 @@
     "vitest": "^5.1.2"
   },
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "imports": {
     "#tokens/*": "./tokens/*",
     "#src/*": "./src/*"
