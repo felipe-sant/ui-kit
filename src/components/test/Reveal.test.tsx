@@ -116,6 +116,36 @@ describe("Reveal", () => {
         expect(wrapper(container)?.classList.contains(hiddenClass)).toBe(false)
     })
 
+    it("dentro de uma caixa com rolagem, o que está abaixo da parte visível da caixa fica escondido mesmo estando dentro da janela", () => {
+        vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+            return this.classList.contains("uk-reveal") ? new DOMRect(0, 300, 100, 100) : new DOMRect(0, 100, 100, 100)
+        })
+        const { container } = render(
+            <div style={{ overflowY: "auto" }}>
+                <Reveal>Conteúdo</Reveal>
+            </div>
+        )
+
+        expect(wrapper(container)?.classList.contains(hiddenClass)).toBe(true)
+
+        observers[0]?.enter()
+
+        expect(wrapper(container)?.classList.contains(hiddenClass)).toBe(false)
+    })
+
+    it("dentro de uma caixa com rolagem, o que já está na parte visível da caixa nunca fica escondido", () => {
+        vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+            return this.classList.contains("uk-reveal") ? new DOMRect(0, 120, 100, 50) : new DOMRect(0, 100, 100, 400)
+        })
+        const { container } = render(
+            <div style={{ overflowY: "auto" }}>
+                <Reveal>Conteúdo</Reveal>
+            </div>
+        )
+
+        expect(wrapper(container)?.classList.contains(hiddenClass)).toBe(false)
+    })
+
     it("sem passo, usa o passo 0", () => {
         const { container } = render(<Reveal>Conteúdo</Reveal>)
 

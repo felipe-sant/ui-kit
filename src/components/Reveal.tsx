@@ -27,6 +27,18 @@ function prefersReducedMotion(): boolean {
     return typeof window.matchMedia === "function" && window.matchMedia(REDUCED_MOTION_QUERY).matches
 }
 
+const SCROLLING_OVERFLOWS = ["auto", "scroll"]
+
+function visibleLimit(container: HTMLElement): number {
+    let limit = window.innerHeight * BELOW_FOLD_RATIO
+    for (let ancestor = container.parentElement; ancestor; ancestor = ancestor.parentElement) {
+        if (SCROLLING_OVERFLOWS.includes(getComputedStyle(ancestor).overflowY)) {
+            limit = Math.min(limit, ancestor.getBoundingClientRect().bottom)
+        }
+    }
+    return limit
+}
+
 function Reveal({ children, step = MIN_STEP }: RevealProps): ReactElement {
     const containerRef = useRef<HTMLDivElement>(null)
     const [hidden, setHidden] = useState(false)
@@ -36,7 +48,7 @@ function Reveal({ children, step = MIN_STEP }: RevealProps): ReactElement {
         if (!container || typeof IntersectionObserver === "undefined" || prefersReducedMotion()) {
             return
         }
-        if (container.getBoundingClientRect().top < window.innerHeight * BELOW_FOLD_RATIO) {
+        if (container.getBoundingClientRect().top < visibleLimit(container)) {
             return
         }
 
