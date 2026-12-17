@@ -966,7 +966,7 @@ textarea.uk-text-field__control {
 }
 
 @media (hover: hover) {
-    .uk-radio-chip-group__chip:hover:not(:has(.uk-radio-chip-group__input:disabled)) {
+    .uk-radio-chip-group__chip:hover:where(:not(:has(.uk-radio-chip-group__input:disabled))) {
         background-color: var(--bg-raised);
         color: var(--text-strong);
     }

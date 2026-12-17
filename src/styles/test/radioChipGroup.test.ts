@@ -82,7 +82,7 @@ describe("estilo do RadioChipGroup", () => {
     })
 
     it("a passagem do ponteiro só vale onde há ponteiro e nunca no desligado", () => {
-        const declarations = declarationsIn(hoverCss, `${chip}:hover:not(:has(${input}:disabled))`)
+        const declarations = declarationsIn(hoverCss, `${chip}:hover:where(:not(:has(${input}:disabled)))`)
 
         assert.match(declarations, /background-color:\s*var\(--bg-raised\)/)
         assert.match(declarations, /color:\s*var\(--text-strong\)/)
