@@ -32,7 +32,7 @@ Gerais
 - **RN-14** Todo alvo de toque (botão de filtro, chip de opção, botão de nova tentativa, botão de limpar) tem pelo menos a altura mínima de toque do kit (2,75rem). Fonte: usuário.
 - **RN-15** Toda transição de estado usa a duração rápida do kit e some quando a pessoa pede movimento reduzido, pelos dois jeitos que o kit oferece (preferência do sistema e escolha na página). Fonte: usuário e designer.
 - **RN-16** Os componentes não se defendem de texto obrigatório vazio ou só de espaços (nome do grupo de filtros, rótulo de cada opção, legenda dos chips, título do aviso, texto do botão de nova tentativa, rótulo do campo de busca, nome do botão de limpar): o tipo exige a propriedade, e a verificação de acessibilidade acusa a falta de nome quando ela consegue ver. Fonte: product-owner (P-03 das issues #9 e #28 e do lote A) e usuário (resposta P-01 deste lote).
-- **RN-17** O estado ativo de um filtro e a opção marcada dos chips nunca são indicados só por cor: têm borda mais grossa e um ícone de confirmação, inclusive no modo de cores forçadas. Fonte: designer (H-01 e H-02).
+- **RN-17** O estado ativo de um filtro e a opção marcada dos chips nunca são indicados só por cor: têm borda mais grossa e um ícone de confirmação, inclusive no modo de cores forçadas. O espaço do ícone fica reservado o tempo todo: nos inativos ele existe, mas fica invisível, para o botão e o chip terem a mesma largura ativos ou não e o rótulo não se mexer. Fonte: designer (H-01 e H-02; reserva do espaço decidida pela designer depois da primeira entrega).
 - **RN-18** Os nomes são FilterGroup, RadioChipGroup, ChipsSkeleton, LoadError e SearchInput, como no portfólio. Fonte: usuário (resposta U-01).
 
 Grupo de filtros (FilterGroup)
@@ -46,7 +46,7 @@ Chips exclusivos (RadioChipGroup)
 
 - **RN-25** É um grupo de opções em forma de chip, com uma legenda recebida por propriedade. No máximo uma opção fica marcada. Fonte: issue #15 e product-owner.
 - **RN-26** Por padrão, sempre há uma opção marcada: acionar a opção já marcada não muda nada. Fonte: product-owner e usuário.
-- **RN-27** Uma propriedade permite que o grupo fique sem nenhuma opção marcada. Com ela ligada, clicar na opção marcada ou apertar Espaço nela a desmarca, e quem usa recebe "sem valor". As setas só marcam outra opção. O kit trata o clique e o Espaço. Fonte: product-owner (P-02).
+- **RN-27** Uma propriedade permite que o grupo fique sem nenhuma opção marcada. Com ela ligada, clicar na opção marcada ou apertar Espaço nela a desmarca, e quem usa recebe "sem valor". As setas só marcam outra opção. O kit trata o clique e o Espaço, e o Espaço desmarca uma única vez, sem depender do clique que o navegador gera depois da tecla (ajustado depois da primeira entrega). Fonte: product-owner (P-02).
 - **RN-28** Quando o valor recebido não está entre as opções ou falta, nenhuma opção aparece marcada, o componente não escolhe sozinho nem avisa mudança, e o Tab entra no grupo pela primeira opção. Fonte: product-owner (P-03).
 - **RN-29** O grupo funciona como opções de escolha única do navegador: Tab entra e sai do grupo, e as setas trocam a opção marcada. O grupo inteiro pode ser desligado. Fonte: portfólio (comportamento do navegador e uso no formulário de contato).
 
@@ -91,14 +91,14 @@ Grupo de filtros
 - **CA-12** QUANDO a pessoa aciona um botão ativo ENTÃO o componente DEVE avisar a nova lista sem aquele filtro e com os outros mantidos. QUANDO ele era o único ativo ENTÃO DEVE avisar a lista vazia. Cobre RN-21.
 - **CA-13** QUANDO a lista de ativos recebida tem vários valores ENTÃO todos os botões correspondentes DEVEM aparecer ativos. QUANDO traz um valor que não está entre as opções ENTÃO ele NÃO DEVE aparecer na tela e NÃO DEVE estar na próxima lista avisada. Cobre RN-21, RN-22.
 - **CA-14** QUANDO a lista de opções é vazia ENTÃO o grupo NÃO DEVE ser renderizado, sem erro. Cobre RN-23.
-- **CA-15** QUANDO um botão está ativo ENTÃO ele DEVE mostrar o ícone de confirmação antes do rótulo, escondido do leitor de tela, e QUANDO está inativo ENTÃO NÃO DEVE mostrar o ícone. Cobre RN-17.
+- **CA-15** QUANDO o grupo de filtros é renderizado ENTÃO todo botão DEVE ter o ícone de confirmação antes do rótulo, escondido do leitor de tela; QUANDO o botão está ativo ENTÃO o ícone DEVE ficar visível, e QUANDO está inativo ENTÃO o ícone DEVE ficar invisível, mas ocupando o mesmo espaço. Cobre RN-17.
 
 Chips exclusivos
 
-- **CA-20** QUANDO o grupo é renderizado com a legenda e as opções ENTÃO DEVE existir um grupo de escolha única com a legenda recebida como nome e uma opção por item, na ordem recebida, com a opção do valor recebido marcada e com o ícone de confirmação escondido do leitor de tela. Cobre RN-17, RN-25.
+- **CA-20** QUANDO o grupo é renderizado com a legenda e as opções ENTÃO DEVE existir um grupo de escolha única com a legenda recebida como nome e uma opção por item, na ordem recebida, com a opção do valor recebido marcada. Toda opção DEVE ter o ícone de confirmação antes do rótulo, escondido do leitor de tela; só a marcada o DEVE mostrar, e as não marcadas o DEVEM manter invisível, ocupando o mesmo espaço. Cobre RN-17, RN-25.
 - **CA-21** QUANDO a pessoa clica numa opção não marcada ou chega nela pelas setas ENTÃO o componente DEVE avisar o novo valor. Tab DEVE entrar no grupo pela opção marcada e sair dele com um único Tab. Cobre RN-04, RN-25, RN-29.
 - **CA-22** QUANDO o grupo está no padrão (sempre uma marcada) e a pessoa clica ou aperta Espaço na opção já marcada ENTÃO nada DEVE mudar e nenhum aviso DEVE ser enviado. Cobre RN-26.
-- **CA-23** QUANDO a propriedade que permite nenhuma marcada está ligada ENTÃO o grupo DEVE aceitar começar sem valor, sem nenhuma opção marcada. QUANDO a pessoa clica ou aperta Espaço na opção marcada ENTÃO o componente DEVE avisar "sem valor". QUANDO usa as setas ENTÃO DEVE apenas marcar outra opção. Cobre RN-04, RN-27.
+- **CA-23** QUANDO a propriedade que permite nenhuma marcada está ligada ENTÃO o grupo DEVE aceitar começar sem valor, sem nenhuma opção marcada. QUANDO a pessoa clica ou aperta Espaço na opção marcada ENTÃO o componente DEVE avisar "sem valor" uma única vez, e a opção NÃO DEVE voltar a ser marcada logo em seguida. QUANDO usa as setas ENTÃO DEVE apenas marcar outra opção. Cobre RN-04, RN-27.
 - **CA-24** QUANDO o valor recebido não está entre as opções, ou falta no padrão de sempre uma marcada ENTÃO nenhuma opção DEVE aparecer marcada, nenhum aviso de mudança DEVE ser enviado, e o Tab DEVE entrar pela primeira opção. Cobre RN-28.
 - **CA-25** QUANDO o grupo está desligado ENTÃO nenhuma opção DEVE receber foco nem mudar o valor. Cobre RN-29.
 - **CA-26** QUANDO dois grupos aparecem na mesma página sem nome escolhido ENTÃO um NÃO DEVE interferir no outro. Cobre RN-25.
@@ -139,7 +139,7 @@ Tela
 - **CA-70** QUANDO os componentes aparecem no celular, a partir de 360 pixels de largura ENTÃO cada botão de filtro, chip de opção, botão de nova tentativa e botão de limpar DEVE ter pelo menos 2,75rem de altura de toque, os grupos DEVEM quebrar a linha em vez de criar rolagem lateral, o aviso DEVE mostrar o ícone acima do texto e o botão na largura toda (abaixo de 40rem), e o campo DEVE ocupar a largura disponível. Cobre RN-04, RN-13, RN-14.
 - **CA-71** QUANDO a página está em tamanho de computador ENTÃO os componentes existentes e o restante do catálogo DEVEM continuar como antes. Verificado por QA e designer. Cobre RN-11.
 - **CA-72** QUANDO um botão, chip, aviso ou campo novo recebe foco pelo teclado ENTÃO DEVE aparecer o contorno de foco do kit, sem depender de estilo global de quem usa. Cobre RN-04, RN-13.
-- **CA-73** QUANDO o filtro está ativo ou a opção está marcada, inclusive no modo de cores forçadas ENTÃO o estado DEVE ser reconhecível pela borda mais grossa e pelo ícone de confirmação, sem que o tamanho do botão mude entre ativo e inativo. Cobre RN-13, RN-17.
+- **CA-73** QUANDO o filtro está ativo ou a opção está marcada, inclusive no modo de cores forçadas ENTÃO o estado DEVE ser reconhecível pela borda mais grossa e pelo ícone de confirmação, sem que o tamanho do botão mude entre ativo e inativo: nem a altura nem a largura mudam, e o rótulo não se desloca ao ativar ou desativar. Cobre RN-13, RN-17.
 - **CA-74** QUANDO um estado muda (filtro, chip) ENTÃO a cor do texto, do fundo e da borda DEVEM mudar com a duração rápida do kit, e sem transição com o movimento reduzido do sistema ou da página. Cobre RN-15.
 - **CA-75** QUANDO a designer confere os cinco componentes ENTÃO a aparência final DEVE ter o aval dela antes da entrega. Cobre RN-13.
 
@@ -202,14 +202,14 @@ Comum ao grupo de filtros e aos chips (H-01 e H-02):
 - Altura mínima `hit-min`, cantos `radius`, fonte `font-body`, tamanho `font-size-body-sm`, peso 500.
 - Repouso: borda `border-width` sólida em `border-control`, fundo transparente, texto `text-body`.
 - Passagem do ponteiro, só dentro de `@media (hover: hover)` e nunca no desligado: fundo `bg-raised`, texto `text-strong`.
-- Ativo ou marcado: espessura `border-width-active`, borda `brand-variant`, fundo `bg-highlight`, texto `text-strong` e ícone `check` pequeno decorativo antes do rótulo. O espaço interno é compensado pela diferença entre `border-width-active` e `border-width`, para o tamanho não mudar.
+- Ativo ou marcado: espessura `border-width-active`, borda `brand-variant`, fundo `bg-highlight`, texto `text-strong` e ícone `check` pequeno decorativo visível antes do rótulo. Nos inativos o ícone continua no lugar com `visibility: hidden`, reservando o espaço para a largura não mudar. O espaço interno é compensado pela diferença entre `border-width-active` e `border-width`, para o tamanho não mudar.
 - Foco: contorno `border-width-active` sólido em `focus-ring`, afastado `focus-offset`.
 - Transição de `color`, `background-color` e `border-color` em `dur-fast` com `ease`, zerada nos dois mecanismos de movimento reduzido do kit (`@media (prefers-reduced-motion: reduce)` com `:root:not([data-motion])`, e `:root[data-motion="reduced"]`).
 - Cores forçadas: ativo ou marcado com borda `Highlight` e texto `ButtonText`, mantendo espessura e ícone; repouso com borda `ButtonText`; desligado em `GrayText`.
 
-H-01 Grupo de filtros: contêiner flexível que quebra a linha, espaço `space-2`, sem rolagem lateral; botão com espaço interno `space-2` `space-4`; ícone só quando ativo.
+H-01 Grupo de filtros: contêiner flexível que quebra a linha, espaço `space-2`, sem rolagem lateral; botão com espaço interno `space-2` `space-4`; ícone reservado em todos os botões, visível só no ativo e com `visibility: hidden` no inativo, para a largura não mudar.
 
-H-02 Chips exclusivos: `fieldset` sem borda, margem, espaço interno e largura mínima; legenda em `font-mono`, `font-size-label`, `text-label`, maiúsculas, espaçamento entre letras 0.08em, margem inferior `space-2`; opções em linha que quebra com espaço `space-2`; opção nativa escondida mas focável (opacidade 0, absoluta cobrindo o chip); marcado e foco pelo chip que contém a opção marcada ou com foco (`:has(input:checked)` e `:has(input:focus-visible)`); parentesco visual com o Chip existente, sem reaproveitá-lo; desligado com opacidade 0.5, cursor de proibido e borda tracejada, que vale também em cores forçadas.
+H-02 Chips exclusivos: `fieldset` sem borda, margem, espaço interno e largura mínima; legenda em `font-mono`, `font-size-label`, `text-label`, maiúsculas, espaçamento entre letras 0.08em, margem inferior `space-2`; opções em linha que quebra com espaço `space-2`; opção nativa escondida mas focável (opacidade 0, absoluta cobrindo o chip); marcado e foco pelo chip que contém a opção marcada ou com foco (`:has(input:checked)` e `:has(input:focus-visible)`); ícone reservado em todos os chips, visível só no marcado e com `visibility: hidden` nos demais, para a largura não mudar; parentesco visual com o Chip existente, sem reaproveitá-lo; desligado com opacidade 0.5, cursor de proibido e borda tracejada, que vale também em cores forçadas.
 
 H-03 Esqueleto de chips: reaproveita o Skeleton sem alterá-lo, com classe própria no contêiner; cada chip com altura `hit-min` e largura `space-16`, todos iguais; contêiner flexível que quebra a linha com espaço `space-2`; a animação para pelo bloco do `uk-skeleton` existente.
 
@@ -217,7 +217,7 @@ H-04 Aviso de falha: fundo `danger-surface`, borda `border-width` sólida em `da
 
 H-05 Campo de busca: rótulo só para leitor de tela; texto de exemplo por propriedade; controle com a aparência do controle do campo de texto (fundo `bg-page`, borda `border-control`, altura mínima `hit-min`); lupa `search` à esquerda em `text-weak`, decorativa e absoluta; espaço interno horizontal fixo reservado nos dois lados (o texto não desloca quando o botão aparece); `::-webkit-search-cancel-button` com `appearance: none`; botão de limpar `IconButton` com `close`, 2,75rem, absoluto à direita e centralizado; cores forçadas com a lupa em `CanvasText`. Sem valores soltos: as medidas vêm de `space-16` e `hit-min`.
 
-H-06 Tamanho dos ícones (todos decorativos, escondidos do leitor de tela): `check` dos filtros e chips ativos com 14 pixels (igual ao ícone de erro do campo de texto), antes do rótulo, com espaço `space-1` entre ícone e rótulo; `alert` do aviso com 24 pixels (máximo do kit), em `danger-ink`; `search` da lupa com 16 pixels (padrão do ícone); `close` do botão de limpar com 20 pixels (padrão do botão de ícone). Os tamanhos ficam em constantes com nome.
+H-06 Tamanho dos ícones (todos decorativos, escondidos do leitor de tela): `check` dos filtros e chips (reservado em todos, visível só nos ativos) com 14 pixels (igual ao ícone de erro do campo de texto), antes do rótulo, com espaço `space-1` entre ícone e rótulo; `alert` do aviso com 24 pixels (máximo do kit), em `danger-ink`; `search` da lupa com 16 pixels (padrão do ícone); `close` do botão de limpar com 20 pixels (padrão do botão de ícone). Os tamanhos ficam em constantes com nome.
 
 ### Riscos técnicos
 
@@ -290,12 +290,13 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Reaproveita:** o FilterGroup do portfólio, trocando o valor único pela lista de ativos, e o ícone `check` do kit.
 - **Atende:** RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-16, RN-17, RN-20, RN-21, RN-22, RN-23, CA-02, CA-03, CA-04, CA-05, CA-07, CA-10, CA-11, CA-12, CA-13, CA-14, CA-15.
 - **Pronto quando:**
-  - Os testes cobrem: grupo com o nome recebido e um botão por opção, na ordem; estado ativo e inativo lido pelo leitor de tela; ícone `check` de 14 pixels escondido só no ativo; acionar inativo acrescenta mantendo os outros, na ordem das opções; acionar ativo retira mantendo os outros; último ativo desligado avisa lista vazia; vários ativos ao mesmo tempo; valor fora das opções fora da tela e descartado da próxima lista; opções vazias não renderizam nada; rótulo vazio ou só de espaços sem defesa e acusado pela verificação; falta de propriedade recusada pelo tipo; verificação de acessibilidade sem violação; renderização no servidor.
+  - Os testes cobrem: grupo com o nome recebido e um botão por opção, na ordem; estado ativo e inativo lido pelo leitor de tela; ícone `check` de 14 pixels em todos os botões, escondido do leitor de tela, visível no ativo e invisível no inativo; acionar inativo acrescenta mantendo os outros, na ordem das opções; acionar ativo retira mantendo os outros; último ativo desligado avisa lista vazia; vários ativos ao mesmo tempo; valor fora das opções fora da tela e descartado da próxima lista; opções vazias não renderizam nada; rótulo vazio ou só de espaços sem defesa e acusado pela verificação; falta de propriedade recusada pelo tipo; verificação de acessibilidade sem violação; renderização no servidor.
   - Commit: `Feat :sparkles: [#15] Adiciona o componente FilterGroup`.
 - **Teste:** unitário (Vitest) e `node:test`. Deve falhar primeiro: "acionar um filtro inativo o acrescenta e mantém os outros ativos".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
 - **Status:** feita (commit 0e7854c).
+- **Correção depois da primeira entrega:** commit 2b69138, a pedido da designer: o ícone `check` passou a existir em todos os botões, invisível nos inativos, para reservar o espaço e a largura não mudar ao ativar.
 
 ### T4 [P] Adicionar o RadioChipGroup
 
@@ -306,13 +307,16 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Reaproveita:** o RadioChipGroup do portfólio (opções nativas, `useId`, desligar o grupo) e o ícone `check` do kit.
 - **Atende:** RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-16, RN-17, RN-25, RN-26, RN-27, RN-28, RN-29, CA-02, CA-03, CA-04, CA-05, CA-07, CA-20, CA-21, CA-22, CA-23, CA-24, CA-25, CA-26.
 - **Pronto quando:**
-  - Os testes cobrem: legenda como nome do grupo; uma opção por item, na ordem, com a do valor marcada e o ícone `check` de 14 pixels escondido só nela; clicar em outra avisa o novo valor; no padrão, clique e Espaço na marcada não avisam nada; com `allowNone`, começa sem marcada, e clique e Espaço na marcada avisam "sem valor"; valor fora da lista ou ausente deixa nenhuma marcada, sem aviso, e a primeira opção é a que entra na ordem do Tab; grupo desligado não recebe foco nem muda; dois grupos sem nome não interferem; falta de valor no padrão recusada pelo tipo; rótulo vazio sem defesa e acusado; verificação de acessibilidade sem violação com e sem marcada e desligado; renderização no servidor.
+  - Os testes cobrem: legenda como nome do grupo; uma opção por item, na ordem, com a do valor marcada; ícone `check` de 14 pixels em todas, escondido do leitor de tela, visível na marcada e invisível nas demais; clicar em outra avisa o novo valor; no padrão, clique e Espaço na marcada não avisam nada; com `allowNone`, começa sem marcada, e clique e Espaço na marcada avisam "sem valor"; valor fora da lista ou ausente deixa nenhuma marcada, sem aviso, e a primeira opção é a que entra na ordem do Tab; grupo desligado não recebe foco nem muda; dois grupos sem nome não interferem; falta de valor no padrão recusada pelo tipo; rótulo vazio sem defesa e acusado; verificação de acessibilidade sem violação com e sem marcada e desligado; renderização no servidor.
   - Commit: `Feat :sparkles: [#15] Adiciona o componente RadioChipGroup`.
 - **Teste:** unitário (Vitest) e `node:test`. Devem falhar primeiro: "clicar numa opção não marcada avisa o novo valor" e "com nenhuma permitida, Espaço na opção marcada avisa sem valor".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** padrao.
 - **Status:** feita (commit ad47cd5).
-- **Desvio:** o Espaço na opção marcada é tratado pelo clique que o navegador gera, e o teste usa o clique; o teste do grupo desligado confere só que ele fica desligado e sem foco.
+- **Desvio:** o teste do grupo desligado confere só que ele fica desligado e sem foco. Na primeira entrega, o Espaço na opção marcada era tratado pelo clique que o navegador gera; isso foi corrigido no commit 2377f17.
+- **Correções depois da primeira entrega:**
+  - Commit 2377f17 (RN-27, CA-23): o Espaço na opção marcada passou a ser tratado pelas teclas, sem depender do clique, com `preventDefault` no `keyup` e proteção contra o clique tardio que o navegador gera, para não desmarcar duas vezes.
+  - Commit 2b69138 (RN-17, CA-20, CA-73): a pedido da designer, o ícone `check` passou a existir em todas as opções, invisível nas não marcadas, para reservar o espaço e a largura não mudar ao marcar.
 
 ### T5 [P] Adicionar o SearchInput
 
@@ -366,11 +370,12 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Depende de:** T3.
 - **Reaproveita:** o contorno de foco, a duração rápida, os dois mecanismos de movimento reduzido e o padrão de passagem do ponteiro só em telas com ponteiro já usados no botão.
 - **Atende:** RN-01, RN-10, RN-13, RN-14, RN-15, RN-17, CA-01, CA-06, CA-70, CA-72, CA-73, CA-74.
-- **Pronto quando:** o teste confere: altura `hit-min`, cantos, fonte, tamanho e peso 500; contêiner que quebra a linha com espaço `space-2`; espaço interno `space-2` `space-4`; repouso com borda `border-control`, fundo transparente e texto `text-body`; passagem do ponteiro só dentro de `(hover: hover)`, com `bg-raised` e `text-strong`; ativo (`aria-pressed="true"`) com `border-width-active`, `brand-variant`, `bg-highlight`, `text-strong` e espaço interno compensado; espaço `space-1` entre o ícone e o rótulo; foco com `border-width-active`, `focus-ring` e `focus-offset`; transição das três cores em `dur-fast` e `ease`, zerada nos dois mecanismos de movimento reduzido; cores forçadas com `Highlight` e `ButtonText` no ativo e `ButtonText` no repouso. Commit: `Style :art: [#15] Adiciona o estilo do FilterGroup`.
+- **Pronto quando:** o teste confere: altura `hit-min`, cantos, fonte, tamanho e peso 500; contêiner que quebra a linha com espaço `space-2`; espaço interno `space-2` `space-4`; repouso com borda `border-control`, fundo transparente e texto `text-body`; passagem do ponteiro só dentro de `(hover: hover)`, com `bg-raised` e `text-strong`; ativo (`aria-pressed="true"`) com `border-width-active`, `brand-variant`, `bg-highlight`, `text-strong` e espaço interno compensado; ícone com `visibility: hidden` no inativo, ocupando o espaço, e visível no ativo; espaço `space-1` entre o ícone e o rótulo; foco com `border-width-active`, `focus-ring` e `focus-offset`; transição das três cores em `dur-fast` e `ease`, zerada nos dois mecanismos de movimento reduzido; cores forçadas com `Highlight` e `ButtonText` no ativo e `ButtonText` no repouso. Commit: `Style :art: [#15] Adiciona o estilo do FilterGroup`.
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "o botão de filtro tem a altura mínima de toque".
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
 - **Status:** feita (commit e8aa5ac).
+- **Correção depois da primeira entrega:** commit 2b69138, ícone invisível nos inativos ocupando o espaço, com teste da regra efetiva.
 
 ### T9 [P] Estilo do RadioChipGroup
 
@@ -380,11 +385,14 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Depende de:** T4.
 - **Reaproveita:** os mesmos padrões da T8 e o estilo do portfólio.
 - **Atende:** RN-01, RN-10, RN-13, RN-14, RN-15, RN-17, CA-01, CA-06, CA-70, CA-72, CA-73, CA-74.
-- **Pronto quando:** o teste confere: `fieldset` sem borda, margem, espaço interno e com largura mínima 0; legenda em `font-mono`, `font-size-label`, `text-label`, maiúsculas, 0.08em e margem `space-2`; opções que quebram a linha com `space-2`; opção nativa com opacidade 0, absoluta e cobrindo o chip; a parte comum da T8 aplicada ao chip, com o marcado por `:has(input:checked)` e o foco por `:has(input:focus-visible)`; desligado com opacidade 0.5, cursor de proibido e borda tracejada, inclusive em cores forçadas com `GrayText`. Commit: `Style :art: [#15] Adiciona o estilo do RadioChipGroup`.
+- **Pronto quando:** o teste confere: `fieldset` sem borda, margem, espaço interno e com largura mínima 0; legenda em `font-mono`, `font-size-label`, `text-label`, maiúsculas, 0.08em e margem `space-2`; opções que quebram a linha com `space-2`; opção nativa com opacidade 0, absoluta e cobrindo o chip; a parte comum da T8 aplicada ao chip, com o marcado por `:has(input:checked)` e o foco por `:has(input:focus-visible)`; ícone com `visibility: hidden` nos chips não marcados, ocupando o espaço, e visível no marcado; desligado com opacidade 0.5, cursor de proibido e borda tracejada, inclusive em cores forçadas com `GrayText`. Commit: `Style :art: [#15] Adiciona o estilo do RadioChipGroup`.
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "o chip mostra o contorno de foco quando a opção recebe foco".
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
 - **Status:** feita (commit 8436f14).
+- **Correções depois da primeira entrega:**
+  - Commit 213d681: a passagem do ponteiro sobre o chip marcado apagava o fundo destacado, por especificidade do seletor; a regra foi ajustada para o marcado manter o destaque, com teste da regra efetiva (que confere qual regra vence, e não só o texto do CSS).
+  - Commit 2b69138: ícone invisível nos chips não marcados ocupando o espaço, com teste da regra efetiva.
 
 ### T10 [P] Estilo do SearchInput
 
