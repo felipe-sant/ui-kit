@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server"
 import { act, fireEvent, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
+import runAxe from "../../testing/runAxe.ts"
 import buildCatalogHtml from "../buildCatalogHtml.ts"
 import type ComponentSample from "../ComponentSample.ts"
 import componentSamples from "../componentSamples.tsx"
@@ -41,6 +42,20 @@ describe("amostras de comportamento do catálogo", () => {
 
             expect(items).toHaveLength(3)
             expect(Array.from(items, (item) => item.className.match(/uk-reveal--step-(\d)/)?.[1])).toEqual(["0", "1", "2"])
+        })
+
+        it("a caixa com rolagem é uma região com nome e recebe foco pelo teclado", async () => {
+            await hydrateSample("reveal")
+            const box = screen.getByRole("region", { name: "Caixa de exemplo com rolagem" })
+
+            expect(box.classList.contains("catalog-reveal-box")).toBe(true)
+            expect(box.getAttribute("tabindex")).toBe("0")
+        })
+
+        it("não tem violação de acessibilidade", async () => {
+            await hydrateSample("reveal")
+
+            expect(await runAxe(screen.getByRole("region", { name: "Caixa de exemplo com rolagem" }))).toEqual([])
         })
 
         it("o botão Repetir remonta o exemplo", async () => {

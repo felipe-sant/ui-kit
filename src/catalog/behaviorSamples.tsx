@@ -27,7 +27,7 @@ const RevealExample = (): ReactElement => {
                     Repetir
                 </Button>
             </div>
-            <div className="catalog-reveal-box" key={round}>
+            <div className="catalog-reveal-box" key={round} role="region" aria-label="Caixa de exemplo com rolagem" tabIndex={0}>
                 <p>Role esta caixa para baixo.</p>
                 <div className="catalog-reveal-spacer" />
                 <Reveal step={0}>
