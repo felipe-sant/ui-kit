@@ -1,3 +1,4 @@
+const erroDeProposito: number = "texto"
 export { default as Badge } from "./components/Badge.tsx"
 export { default as Button } from "./components/Button.tsx"
 export { default as ButtonLink } from "./components/ButtonLink.tsx"
