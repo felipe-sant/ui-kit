@@ -156,9 +156,22 @@ describe("conteúdo do pacote", () => {
         assert.equal(manifest.name, "@felipe-sant/ui-kit")
     })
 
-    it("mantém a versão atual", () => {
-        assert.equal(manifest.version, "1.0.0")
+    it("está na pré-versão 1.1.0-rc.1", () => {
+        assert.equal(manifest.version, "1.1.0-rc.1")
     })
+
+    it("tem descrição, palavras-chave e autor", () => {
+        assert.ok(manifest.description.trim().length > 0)
+        assert.ok(manifest.keywords.length > 0)
+        assert.ok(manifest.author.trim().length > 0)
+    })
+
+    for (const library of ["react", "react-dom"]) {
+        it(`${library} 19 é exigido de quem usa o kit`, () => {
+            assert.equal(manifest.peerDependencies[library], "^19")
+            assert.equal(manifest.peerDependenciesMeta?.[library], undefined)
+        })
+    }
 
     it("declara a licença MIT", () => {
         assert.equal(manifest.license, "MIT")
