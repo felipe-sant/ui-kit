@@ -6,6 +6,7 @@ const kitServerSamples = {
     Button: { props: { children: "Enviar" } },
     ButtonLink: { props: { href: "/guia", children: "Abrir guia" } },
     Chip: { props: { children: "TypeScript" } },
+    ChipsSkeleton: { props: {} },
     CopyButton: {
         props: { text: "oi@exemplo.com", successLabel: "Copiado", failureLabel: "Falhou", children: "Copiar" }
     },
@@ -20,6 +21,7 @@ const kitServerSamples = {
         }
     },
     FallbackImage: { props: { src: "/foto.png", alt: "Foto" } },
+    FilterGroup: { props: { label: "Tecnologias", options: [{ value: "ts", label: "TypeScript" }, { value: "css", label: "CSS" }], value: ["ts"], onChange: () => {} } },
     Icon: { props: { name: "search" } },
     IconButton: { props: { icon: "close", label: "Fechar" } },
     Lightbox: {
@@ -40,6 +42,9 @@ const kitServerSamples = {
         },
         emptyOnServer: true
     },
+    LoadError: {
+        props: { title: "Não foi possível carregar", retryLabel: "Tentar de novo", onRetry: () => {} }
+    },
     Modal: {
         props: {
             open: true,
@@ -49,6 +54,10 @@ const kitServerSamples = {
             children: "Conteúdo do diálogo"
         },
         emptyOnServer: true
+    },
+    RadioChipGroup: { props: { legend: "Ordem", options: [{ value: "ts", label: "TypeScript" }, { value: "css", label: "CSS" }], value: "ts", onChange: () => {} } },
+    SearchInput: {
+        props: { label: "Buscar", clearLabel: "Limpar busca", value: "", onChange: () => {} }
     },
     Skeleton: { props: {} },
     SkipLink: { props: { targetId: "conteudo", children: "Pular para o conteúdo" } },
