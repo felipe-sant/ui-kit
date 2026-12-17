@@ -870,3 +870,18 @@ h6.uk-section__title {
 .uk-section__hint + * {
     margin-top: var(--space-6);
 }
+
+.uk-skeleton-swap--error,
+.uk-skeleton-swap--ready {
+    animation: uk-appear var(--dur-fast) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) .uk-skeleton-swap {
+        animation: none;
+    }
+}
+
+:root[data-motion="reduced"] .uk-skeleton-swap {
+    animation: none;
+}
