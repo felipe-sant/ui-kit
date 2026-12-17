@@ -638,6 +638,14 @@ function simulateMeasures(element: HTMLElement, scrollHeight: number, clientHeig
     Object.defineProperty(element, "clientHeight", { configurable: true, value: clientHeight })
 }
 
+function notifyResizeOf(target: Element): void {
+    act(() => {
+        observers
+            .filter((record) => !record.disconnected && record.observed.includes(target))
+            .forEach((record) => record.callback())
+    })
+}
+
 function notifyResize(): void {
     act(() => {
         observers.filter((record) => !record.disconnected).forEach((record) => record.callback())
@@ -771,6 +779,17 @@ describe("Lightbox: reserva do espaço da imagem", () => {
         notifyResize()
 
         expect(getFigure().getAttribute("tabindex")).toBeNull()
+    })
+
+    it("a mudança de tamanho de um filho da figura também refaz a medida do transbordo", () => {
+        renderLightbox({ images: ratioImages })
+        const child = getFigure().firstElementChild
+        assert.isNotNull(child)
+        simulateMeasures(getFigure(), 600, 300)
+
+        notifyResizeOf(child)
+
+        expect(getFigure().getAttribute("tabindex")).toBe("0")
     })
 
     it("ao fechar a ampliação, o observador de tamanho é desfeito", () => {
