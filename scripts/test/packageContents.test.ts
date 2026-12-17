@@ -211,6 +211,15 @@ describe("conteúdo do pacote", () => {
         })
     }
 
+    it("declara que só os estilos têm efeito colateral ao serem importados", () => {
+        assert.deepStrictEqual(manifest.sideEffects, ["*.css"])
+    })
+
+    it("exporta só a importação de módulos modernos, sem require", () => {
+        assert.deepStrictEqual(manifest.exports["."], { types: "./dist/index.d.ts", import: "./dist/index.js" })
+        assert.equal(manifest.exports["./package.json"], undefined)
+    })
+
     it("declara a licença MIT", () => {
         assert.equal(manifest.license, "MIT")
     })
