@@ -771,27 +771,27 @@ textarea.uk-text-field__control {
     transform: translateY(var(--space-6));
 }
 
-.uk-reveal--step-0 {
+.uk-reveal.uk-reveal--step-0 {
     transition-delay: calc(var(--stagger) * 0);
 }
 
-.uk-reveal--step-1 {
+.uk-reveal.uk-reveal--step-1 {
     transition-delay: calc(var(--stagger) * 1);
 }
 
-.uk-reveal--step-2 {
+.uk-reveal.uk-reveal--step-2 {
     transition-delay: calc(var(--stagger) * 2);
 }
 
-.uk-reveal--step-3 {
+.uk-reveal.uk-reveal--step-3 {
     transition-delay: calc(var(--stagger) * 3);
 }
 
-.uk-reveal--step-4 {
+.uk-reveal.uk-reveal--step-4 {
     transition-delay: calc(var(--stagger) * 4);
 }
 
-.uk-reveal--step-5 {
+.uk-reveal.uk-reveal--step-5 {
     transition-delay: calc(var(--stagger) * 5);
 }
 

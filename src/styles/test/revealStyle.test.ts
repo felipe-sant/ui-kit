@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { describe, it } from "node:test"
 
 import { removeMediaBlocks } from "./cssOutsideMedia.ts"
+import { findRules } from "./findRules.ts"
 
 const css = readFileSync(join(import.meta.dirname, "..", "components.css"), "utf8")
 const cssOutsideMedia = removeMediaBlocks(css)
@@ -12,6 +13,37 @@ const escapeForPattern = (text: string): string => text.replace(/[.*+?^${}()|[\]
 
 const findRule = (source: string, selector: string): string | undefined =>
     source.match(new RegExp(`(?:^|\\})\\s*${escapeForPattern(selector)}\\s*\\{([^}]*)\\}`))?.[1]
+
+
+type CascadeCandidate = { specificity: number; order: number; delay: string }
+
+const compoundPattern = /^(?:\.[\w-]+|:not\(\.[\w-]+\))+$/
+
+const matchesElement = (selector: string, classes: string[]): boolean => {
+    if (!compoundPattern.test(selector)) {
+        return false
+    }
+    const required = [...selector.replace(/:not\(\.[\w-]+\)/g, "").matchAll(/\.([\w-]+)/g)].map((match) => match[1] ?? "")
+    const excluded = [...selector.matchAll(/:not\(\.([\w-]+)\)/g)].map((match) => match[1] ?? "")
+    return required.every((name) => classes.includes(name)) && excluded.every((name) => !classes.includes(name))
+}
+
+const specificityOf = (selector: string): number => (selector.match(/\.[\w-]+/g) ?? []).length
+
+const effectiveDelay = (classes: string[]): string | undefined => {
+    const candidates: CascadeCandidate[] = []
+    findRules(cssOutsideMedia).forEach((rule, order) => {
+        for (const selector of rule.selectors.filter((candidate) => matchesElement(candidate, classes))) {
+            const explicit = rule.declarations.match(/transition-delay:\s*([^;]+);/)?.[1]
+            const shorthand = /(?:^|[;\s])transition:/.test(rule.declarations)
+            if (explicit !== undefined || shorthand) {
+                candidates.push({ specificity: specificityOf(selector), order, delay: explicit ?? "0s" })
+            }
+        }
+    })
+    candidates.sort((first, second) => second.specificity - first.specificity || second.order - first.order)
+    return candidates[0]?.delay
+}
 
 const visibleSelector = ".uk-reveal:not(.uk-reveal--hidden)"
 
@@ -37,9 +69,17 @@ describe("visual da Reveal", () => {
 
     for (const step of [0, 1, 2, 3, 4, 5]) {
         it(`o passo ${step} atrasa a entrada em passo vezes o token stagger`, () => {
-            const rule = findRule(cssOutsideMedia, `.uk-reveal--step-${step}`)
+            const rule = findRule(cssOutsideMedia, `.uk-reveal.uk-reveal--step-${step}`)
 
             assert.match(rule ?? "", new RegExp(`transition-delay:\\s*calc\\(var\\(--stagger\\)\\s*\\*\\s*${step}\\)`))
+        })
+    }
+
+    for (const step of [0, 1, 2, 3, 4, 5]) {
+        it(`com o conteúdo já visível, o atraso que vale para o passo ${step} é o do passo, não o zero da transição`, () => {
+            const delay = effectiveDelay(["uk-reveal", `uk-reveal--step-${step}`])
+
+            assert.match(delay ?? "", new RegExp(`^calc\\(var\\(--stagger\\)\\s*\\*\\s*${step}\\)$`))
         })
     }
 
