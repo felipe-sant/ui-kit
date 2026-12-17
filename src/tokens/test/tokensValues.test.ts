@@ -200,3 +200,77 @@ describe("cores de código", () => {
         assert.ok(darkBlock.includes("--code-comment: #8e8981;"))
     })
 })
+
+describe("tokens soltos de peso, espaçamento de letra e altura de linha", () => {
+    const expectedLooseTokens = {
+        "font-weight-regular": "400",
+        "font-weight-medium": "500",
+        "font-weight-semibold": "600",
+        "font-weight-bold": "700",
+        "letter-spacing-wide": "0.1em",
+        "line-height-tight": "1.5"
+    }
+
+    for (const [name, value] of Object.entries(expectedLooseTokens)) {
+        it(`o token ${name} vale ${value}`, () => {
+            assert.ok(rootBlock.includes(declaration(name, value)))
+        })
+    }
+
+    it("não entra token para o peso 800 solto nem para o fundo do rodapé", () => {
+        assert.doesNotMatch(css, /--font-weight-black|--font-weight-extrabold|footer/)
+    })
+
+    it("os tokens soltos não mudam no tema escuro", () => {
+        const darkBlock = blockOf(css, ':root[data-theme="dark"]')
+
+        assert.doesNotMatch(darkBlock, /font-weight-(regular|medium|semibold|bold)|letter-spacing-wide|line-height-tight/)
+    })
+
+    it("cada token solto tem um texto de uso", () => {
+        const looseTokens = [
+            ...(designSystemTokens.fontWeight?.tokens ?? []),
+            ...(designSystemTokens.letterSpacing?.tokens ?? []),
+            ...(designSystemTokens.lineHeight?.tokens ?? [])
+        ]
+
+        assert.equal(looseTokens.length, Object.keys(expectedLooseTokens).length)
+        for (const token of looseTokens) {
+            assert.ok(token.usage && token.usage.trim() !== "", token.name)
+        }
+    })
+})
+
+describe("pesos e espaçamentos dos papéis de texto", () => {
+    const expectedRoleWeights = {
+        display: "800",
+        h1: "700",
+        h2: "700",
+        h3: "700",
+        h4: "700",
+        "body-lg": "400",
+        body: "400",
+        "body-sm": "400",
+        caption: "400",
+        label: "500",
+        chip: "500"
+    }
+
+    for (const [role, weight] of Object.entries(expectedRoleWeights)) {
+        it(`o papel ${role} mantém o peso ${weight}`, () => {
+            assert.ok(rootBlock.includes(declaration(`font-weight-${role}`, weight)))
+        })
+    }
+
+    it("o espaçamento do rótulo continua 0,08em", () => {
+        assert.ok(rootBlock.includes(declaration("letter-spacing-label", "0.08em")))
+    })
+
+    it("a altura de linha de cada papel de texto continua como antes", () => {
+        const expectedLineHeights = { "body-sm": "1.5", caption: "1.5", label: "1.5", chip: "1.5", body: "1.65" }
+
+        for (const [role, lineHeight] of Object.entries(expectedLineHeights)) {
+            assert.ok(rootBlock.includes(declaration(`line-height-${role}`, lineHeight)), role)
+        }
+    })
+})
