@@ -1,6 +1,6 @@
 # Levar para o kit cinco componentes simples e genéricos do portfólio (lote B)
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/15-componentes-simples-e-genericos-lote-b
@@ -317,6 +317,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Correções depois da primeira entrega:**
   - Commit 2377f17 (RN-27, CA-23): o Espaço na opção marcada passou a ser tratado pelas teclas, sem depender do clique, com `preventDefault` no `keyup` e proteção contra o clique tardio que o navegador gera, para não desmarcar duas vezes.
   - Commit 2b69138 (RN-17, CA-20, CA-73): a pedido da designer, o ícone `check` passou a existir em todas as opções, invisível nas não marcadas, para reservar o espaço e a largura não mudar ao marcar.
+  - Commit 294758e (RN-27, CA-23, sugestão S1 do revisor Fábio): um clique tardio depois do Espaço não marca de novo a opção. O teste com estado de verdade falhou antes por defeito real, e a mutação nas duas guardas foi pega pelos testes.
 
 ### T5 [P] Adicionar o SearchInput
 
@@ -439,7 +440,9 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** integração (`node:test`), já coberto nas T1 a T5.
 - **Gate:** `npx tsc`, `npm test`, `npm run build`, `npm run catalog`, `npm pack --dry-run`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
-- **Status:** em-andamento (em validação: sem commit próprio, porque a lista do consumidor de teste foi atualizada junto de cada componente nas T1 a T5; a validação da designer e do QA ainda está em andamento).
+- **Status:** feita (sem commit próprio, porque a lista do consumidor de teste foi atualizada junto de cada componente nas T1 a T5). Evidência: a designer Helena aprovou a aparência; a QA Gabi reprovou duas vezes e aprovou no reteste em Chrome real, com Firefox também conferido; o revisor Fábio aprovou no HEAD ddc6827. Correções depois da primeira entrega: 2377f17, 213d681, 2b69138 e 294758e.
+- **Gate final (HEAD 294758e, antes do commit desta especificação):** `npx tsc` sem erros; `npm test` com 616 testes de node e 717 de componentes, sem falhas; `npm run build`, `npm run catalog` e `npm pack --dry-run` ok.
+- **Não testado:** Safari, leitor de tela real, alto contraste real do Windows, celular físico, o anúncio ligado do LoadError no navegador e o teto de 12 chips no navegador.
 
 ### T13 Documentar os cinco componentes na wiki
 
@@ -456,7 +459,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Teste:** nenhum.
 - **Gate:** releitura das páginas e conferência dos links.
 - **Modelo:** economico.
-- **Status:** pendente.
+- **Status:** feita (commit local 47c0326 no clone da wiki, sem envio). Evidência: páginas dos cinco componentes criadas; `Componentes.md` com a contagem 21 (os 16 que já estão na main e os 5 deste lote); `_Sidebar.md` e `Componentes-que-faltam.md` atualizados; e dois links acrescentados em `Componente-Chip.md` e `Conteudo-e-Voz.md`.
 
 ## Dúvidas
 
