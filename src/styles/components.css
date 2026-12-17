@@ -1041,17 +1041,6 @@ h6.uk-section__title {
     gap: var(--space-2);
 }
 
-.uk-filter-group--scroll {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding: calc(var(--border-width-active) + var(--focus-offset));
-}
-
-.uk-filter-group--scroll .uk-filter-group__button {
-    flex-shrink: 0;
-    white-space: nowrap;
-}
-
 .uk-filter-group__button {
     display: inline-flex;
     align-items: center;

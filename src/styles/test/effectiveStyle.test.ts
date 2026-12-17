@@ -64,26 +64,6 @@ describe("regra efetiva do botão de filtro", () => {
     })
 })
 
-describe("regra efetiva do botão de filtro dentro do formato que rola", () => {
-    const scrollFilter = ".uk-filter-group--scroll .uk-filter-group__button"
-
-    it("ativo com o ponteiro em cima mantém o fundo de destaque, o texto forte e a borda da marca", () => {
-        const rules = [filter, scrollFilter, filterHover, filterActive]
-
-        assert.equal(effectiveValue(css, rules, "background-color"), "var(--bg-highlight)")
-        assert.equal(effectiveValue(css, rules, "color"), "var(--text-strong)")
-        assert.equal(effectiveValue(css, rules, "border-color"), "var(--brand-variant)")
-    })
-
-    it("inativo com o ponteiro em cima mantém o fundo elevado", () => {
-        assert.equal(effectiveValue(css, [filter, scrollFilter, filterHover], "background-color"), "var(--bg-raised)")
-    })
-
-    it("os botões não encolhem", () => {
-        assert.equal(effectiveValue(css, [filter, scrollFilter], "flex-shrink"), "0")
-    })
-})
-
 describe("regra efetiva do chip de escolha única", () => {
     it("sem marca com o ponteiro em cima usa o fundo elevado", () => {
         assert.equal(effectiveValue(css, [chip, chipHover], "background-color"), "var(--bg-raised)")
