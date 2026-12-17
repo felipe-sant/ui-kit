@@ -6,6 +6,8 @@ import { describe, it } from "node:test"
 
 const repositoryRoot = join(import.meta.dirname, "..", "..")
 const filesIgnoredByNpm = [".DS_Store"]
+const maximumUnpackedSizeInBytes = 400000
+const credentialFileNames = [".npmrc", ".env"]
 const markdownLibraries = ["react-markdown", "remark-gfm", "rehype-slug", "rehype-autolink-headings", "rehype-highlight"]
 
 function listFontFiles(): string[] {
@@ -25,16 +27,24 @@ function buildAndListPackedFiles(): string[] {
     return listPackedFiles()
 }
 
-function listPackedFiles(): string[] {
+function readPackReport(): { files: { path: string }[]; unpackedSize: number } {
     const output = execFileSync("npm", ["pack", "--dry-run", "--json"], {
         cwd: repositoryRoot,
         encoding: "utf8",
         stdio: ["ignore", "pipe", "ignore"],
     })
-    const reports: { files: { path: string }[] }[] = JSON.parse(output)
+    const reports: { files: { path: string }[]; unpackedSize: number }[] = JSON.parse(output)
     const [report] = reports
     assert.ok(report, "o npm não devolveu o relatório do pacote")
-    return report.files.map((file) => file.path).sort()
+    return report
+}
+
+function listPackedFiles(): string[] {
+    return readPackReport().files.map((file) => file.path).sort()
+}
+
+function isCredentialFile(file: string): boolean {
+    return credentialFileNames.some((name) => file === name || file.endsWith(`/${name}`) || file.startsWith(`${name}.`))
 }
 
 describe("conteúdo do pacote", () => {
@@ -42,6 +52,8 @@ describe("conteúdo do pacote", () => {
         const packed = buildAndListPackedFiles()
         const expected = [
             "LICENSE",
+            "README.md",
+            "CHANGELOG.md",
             "package.json",
             "dist/index.js",
             "dist/components.css",
@@ -55,6 +67,32 @@ describe("conteúdo do pacote", () => {
         ].sort()
 
         assert.deepStrictEqual(packed, expected)
+    })
+
+    it("o tamanho do pacote descompactado fica dentro do limite", () => {
+        execFileSync("node", ["scripts/build.ts"], { cwd: repositoryRoot })
+
+        assert.ok(readPackReport().unpackedSize <= maximumUnpackedSizeInBytes)
+    })
+
+    it("leva a licença MIT do projeto e a licença OFL de cada família de fonte", () => {
+        const packed = buildAndListPackedFiles()
+        const license = readFileSync(join(repositoryRoot, "LICENSE"), "utf8")
+
+        assert.match(license, /^MIT License/)
+        for (const family of ["bricolage-grotesque", "ibm-plex-mono", "ibm-plex-sans"]) {
+            const licenseFile = `fonts/licenses/${family}-OFL.txt`
+            assert.ok(packed.includes(licenseFile), licenseFile)
+            assert.match(readFileSync(join(repositoryRoot, licenseFile), "utf8"), /SIL OPEN FONT LICENSE/)
+        }
+    })
+
+    it("não leva arquivo de credencial nem de ambiente, e nenhum deles está no controle de versão", () => {
+        const packed = buildAndListPackedFiles()
+        const tracked = execFileSync("git", ["ls-files"], { cwd: repositoryRoot, encoding: "utf8" }).split("\n")
+
+        assert.deepEqual(packed.filter(isCredentialFile), [])
+        assert.deepEqual(tracked.filter(isCredentialFile), [])
     })
 
     it("cada arquivo de fonte declarado no arquivo de fontes está no pacote publicado", () => {

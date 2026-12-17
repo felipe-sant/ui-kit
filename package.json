@@ -13,6 +13,7 @@
     "dist/base.css",
     "dist/markdown.js",
     "dist/markdown.css",
+    "CHANGELOG.md",
     "fonts/"
   ],
   "engines": {
