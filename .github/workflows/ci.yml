@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verificacao:
+    name: verificacao
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Preparar o Node 22 com cache do npm
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Instalar as dependências pelo arquivo de travamento
+        run: npm ci
+      - name: Conferir os tipos
+        run: npm run typecheck
+      - name: Gerar o pacote
+        run: npm run build
+      - name: Rodar os testes de lógica
+        run: npm run test:node
+      - name: Rodar os testes de componentes
+        run: npm run test:components
+      - name: Gerar o catálogo
+        run: npm run catalog
