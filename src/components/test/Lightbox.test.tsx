@@ -813,3 +813,117 @@ describe("Lightbox: reserva do espaço da imagem", () => {
         expect(await runAxe(getOverlay())).toEqual([])
     })
 })
+
+const longCaption = "Uma legenda bem mais longa que as outras, com uma palavra comprida como Pneumoultramicroscopicossilicovulcanoconiose no meio"
+
+const captionImages = [
+    { src: "/a.jpg", alt: "Primeira", caption: "Curta", aspectRatio: wideRatio },
+    { src: "/b.jpg", alt: "Segunda", aspectRatio: wideRatio },
+    { src: "/c.jpg", alt: "Terceira", caption: longCaption, aspectRatio: wideRatio }
+]
+
+function getCaptions(): HTMLElement[] {
+    return Array.from(getOverlay().querySelectorAll<HTMLElement>(".uk-lightbox__caption"))
+}
+
+function visibleCaptions(): HTMLElement[] {
+    return getCaptions().filter((caption) => !caption.classList.contains("uk-lightbox__caption--hidden"))
+}
+
+describe("Lightbox: reserva do espaço da legenda", () => {
+    beforeEach(() => {
+        document.body.replaceChildren()
+        document.body.className = ""
+        observers.length = 0
+        vi.stubGlobal("ResizeObserver", ResizeObserverDouble)
+    })
+
+    afterEach(() => {
+        vi.unstubAllGlobals()
+    })
+
+    it("com proporção, todas as legendas ocupam a mesma área e só a da imagem atual é lida", () => {
+        renderLightbox({ images: captionImages, index: 2 })
+
+        expect(getCaptions().map((caption) => caption.textContent)).toEqual(["Curta", longCaption])
+        expect(visibleCaptions().map((caption) => caption.textContent)).toEqual([longCaption])
+        expect(screen.getByText(longCaption).getAttribute("aria-hidden")).toBeNull()
+    })
+
+    it("há um único figcaption, último filho da figura, com todas as legendas", () => {
+        renderLightbox({ images: captionImages })
+        const figure = getFigure()
+
+        expect(figure.querySelectorAll("figcaption").length).toBe(1)
+        expect(figure.lastElementChild?.tagName).toBe("FIGCAPTION")
+        expect(figure.lastElementChild?.querySelectorAll(".uk-lightbox__caption").length).toBe(2)
+    })
+
+    it("as legendas que não são a atual ficam invisíveis e fora da leitura", () => {
+        renderLightbox({ images: captionImages, index: 0 })
+
+        const hidden = getCaptions().filter((caption) => caption.classList.contains("uk-lightbox__caption--hidden"))
+
+        expect(hidden.map((caption) => caption.textContent)).toEqual([longCaption])
+        expect(hidden.every((caption) => caption.getAttribute("aria-hidden") === "true")).toBe(true)
+    })
+
+    it("nenhum elemento alcançável pelo Tab dentro das legendas escondidas", () => {
+        renderLightbox({ images: captionImages })
+        const figcaption = getFigure().querySelector("figcaption")
+
+        assert.isNotNull(figcaption)
+        expect(figcaption.querySelectorAll("a[href], button, input, select, textarea, [tabindex]").length).toBe(0)
+    })
+
+    it("os únicos elementos alcançáveis pelo Tab na ampliação são os botões, sem parar em nenhuma legenda", () => {
+        renderLightbox({ images: captionImages })
+
+        const tabbables = Array.from(getOverlay().querySelectorAll("button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])"))
+
+        expect(tabbables.map((element) => element.getAttribute("aria-label"))).toEqual([
+            "Fechar galeria",
+            "Imagem anterior",
+            "Próxima imagem"
+        ])
+    })
+
+    it("o aviso ao leitor de tela traz só o contador e a legenda atual", () => {
+        renderLightbox({ images: captionImages, index: 2 })
+
+        const announcement = getOverlay().querySelector("[aria-live]")
+
+        expect(announcement?.textContent).toBe(`3 de 3 ${longCaption}`)
+    })
+
+    it("imagem atual sem legenda num conjunto com legendas: espaço presente e nenhuma legenda visível", () => {
+        renderLightbox({ images: captionImages, index: 1 })
+
+        expect(getFigure().querySelector("figcaption")).not.toBeNull()
+        expect(visibleCaptions()).toEqual([])
+        expect(getFigure().querySelector("figcaption")?.textContent).toBe(`Curta${longCaption}`)
+    })
+
+    it("conjunto sem nenhuma legenda: nenhum figcaption", () => {
+        renderLightbox({
+            images: [
+                { src: "/a.jpg", alt: "A", aspectRatio: wideRatio },
+                { src: "/b.jpg", alt: "B", aspectRatio: tallRatio }
+            ]
+        })
+
+        expect(getFigure().querySelector("figcaption")).toBeNull()
+    })
+
+    it("legenda longa com palavra comprida é mantida inteira no texto", () => {
+        renderLightbox({ images: captionImages, index: 2 })
+
+        expect(screen.getByText(longCaption).textContent).toBe(longCaption)
+    })
+
+    it.each([0, 1, 2])("não tem violação de acessibilidade com as legendas reservadas na imagem %i", async (index) => {
+        renderLightbox({ images: captionImages, index })
+
+        expect(await runAxe(getOverlay())).toEqual([])
+    })
+})

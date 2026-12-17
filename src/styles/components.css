@@ -746,6 +746,26 @@ textarea.uk-text-field__control {
     max-height: none;
 }
 
+.uk-lightbox__captions {
+    display: grid;
+    min-width: 0;
+    margin: var(--space-3) 0 0;
+}
+
+.uk-lightbox__captions .uk-lightbox__caption {
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-self: center;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.uk-lightbox__caption--hidden {
+    visibility: hidden;
+}
+
 @media (forced-colors: active) {
     .uk-lightbox__frame {
         outline: var(--border-width) solid CanvasText;

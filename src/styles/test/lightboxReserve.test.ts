@@ -16,6 +16,12 @@ const declarationsIn = (source: string, selector: string): string => {
     return rules.map((rule) => rule.declarations).join(";")
 }
 
+const declarationsOfSelector = (source: string, selector: string): string => {
+    const rules = findRules(source).filter((candidate) => candidate.selectors.includes(selector))
+    assert.ok(rules.length > 0, `regra ${selector} não encontrada`)
+    return rules.map((rule) => rule.declarations).join(";")
+}
+
 const reserveRules = (): string =>
     findRules(css)
         .filter((rule) => rule.selectors.some((selector) => /uk-lightbox__(figure--reserved|stage|frame)/.test(selector)))
@@ -116,5 +122,37 @@ describe("reserva do espaço da imagem na ampliação, no components.css", () =>
 
         assert.match(declarations, /outline:\s*var\(--border-width\) solid CanvasText/)
         assert.doesNotMatch(declarations, /(^|[\s;])border:/)
+    })
+
+    it("as legendas ficam todas na mesma célula da grade e a maior define a altura", () => {
+        assert.match(declarationsIn(cssOutsideMedia, ".uk-lightbox__captions"), /display:\s*grid/)
+        assert.match(declarationsIn(cssOutsideMedia, ".uk-lightbox__captions .uk-lightbox__caption"), /grid-area:\s*1 \/ 1/)
+    })
+
+    it("a legenda atual fica alinhada ao topo, com a sobra transparente embaixo", () => {
+        const declarations = declarationsIn(cssOutsideMedia, ".uk-lightbox__captions .uk-lightbox__caption")
+
+        assert.match(declarations, /align-self:\s*start/)
+        assert.doesNotMatch(declarationsIn(cssOutsideMedia, ".uk-lightbox__captions"), /background/)
+    })
+
+    it("a faixa de fundo cobre só o texto da legenda, em texto de corpo", () => {
+        const declarations = declarationsOfSelector(cssOutsideMedia, ".uk-lightbox__caption")
+
+        assert.match(declarations, /background-color:\s*var\(--bg-raised\)/)
+        assert.match(declarations, /color:\s*var\(--text-body\)/)
+        assert.match(declarationsIn(cssOutsideMedia, ".uk-lightbox__captions .uk-lightbox__caption"), /justify-self:\s*center/)
+    })
+
+    it("a legenda que não é a atual fica invisível", () => {
+        assert.match(declarationsIn(cssOutsideMedia, ".uk-lightbox__caption--hidden"), /visibility:\s*hidden/)
+    })
+
+    it("a legenda longa quebra dentro da largura da moldura, sem rolagem lateral", () => {
+        const declarations = declarationsIn(cssOutsideMedia, ".uk-lightbox__captions .uk-lightbox__caption")
+
+        assert.match(declarations, /overflow-wrap:\s*anywhere/)
+        assert.match(declarations, /min-width:\s*0/)
+        assert.match(declarations, /max-width:\s*100%/)
     })
 })

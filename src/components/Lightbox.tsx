@@ -74,6 +74,7 @@ function LightboxLayer({
     const total = images.length
     const ratio = widestRatio(images)
     const isReserved = ratio !== undefined
+    const hasAnyCaption = images.some((entry) => entry.caption !== undefined)
     const figureRef = useRef<HTMLElement>(null)
     const [isScrollable, setIsScrollable] = useState(false)
     const hasSeveralImages = total > 1
@@ -153,8 +154,27 @@ function LightboxLayer({
                             <div className="uk-lightbox__frame">{image}</div>
                         </div>
                     )}
-                    {current?.caption !== undefined && (
+                    {ratio === undefined && current?.caption !== undefined && (
                         <figcaption className="uk-lightbox__caption">{current.caption}</figcaption>
+                    )}
+                    {ratio !== undefined && hasAnyCaption && (
+                        <figcaption className="uk-lightbox__captions">
+                            {images.map((entry, position) =>
+                                entry.caption === undefined ? null : (
+                                    <span
+                                        key={position}
+                                        className={
+                                            position === index
+                                                ? "uk-lightbox__caption"
+                                                : "uk-lightbox__caption uk-lightbox__caption--hidden"
+                                        }
+                                        aria-hidden={position === index ? undefined : true}
+                                    >
+                                        {entry.caption}
+                                    </span>
+                                )
+                            )}
+                        </figcaption>
                     )}
                 </figure>
                 {hasSeveralImages && (
