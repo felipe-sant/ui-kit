@@ -115,3 +115,48 @@ describe("estilo do FilterGroup", () => {
         assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b|\b\d+(\.\d+)?(px|rem|em)\b/i)
     })
 })
+
+describe("estilo do FilterGroup no formato que rola", () => {
+    const scroll = ".uk-filter-group--scroll"
+    const scrollButton = `${scroll} ${button}`
+
+    it("no formato que rola os filtros ficam em uma linha com rolagem lateral", () => {
+        const declarations = declarationsIn(baseCss, scroll)
+
+        assert.match(declarations, /flex-wrap:\s*nowrap/)
+        assert.match(declarations, /overflow-x:\s*auto/)
+    })
+
+    it("o formato que rola não declara rolagem suave", () => {
+        assert.doesNotMatch(declarationsIn(baseCss, scroll), /scroll-behavior/)
+    })
+
+    it("o formato que rola deixa folga igual ao contorno de foco mais o afastamento, para o contorno não ser cortado", () => {
+        const declarations = declarationsIn(baseCss, scroll)
+
+        assert.match(declarations, /padding:\s*calc\(var\(--border-width-active\) \+ var\(--focus-offset\)\)/)
+    })
+
+    it("os botões do formato que rola não encolhem e o rótulo não quebra", () => {
+        const declarations = declarationsIn(baseCss, scrollButton)
+
+        assert.match(declarations, /flex-shrink:\s*0/)
+        assert.match(declarations, /white-space:\s*nowrap/)
+    })
+
+    it("o formato que rola não esconde a barra de rolagem", () => {
+        const declarations = declarationsIn(baseCss, scroll)
+
+        assert.doesNotMatch(declarations, /scrollbar-width|display:\s*none/)
+    })
+
+    it("a regra base do grupo continua sem rolagem", () => {
+        assert.doesNotMatch(declarationsIn(baseCss, ".uk-filter-group"), /overflow|nowrap/)
+    })
+
+    it("o formato que rola não cria regra própria de transição, de cores forçadas nem de movimento reduzido", () => {
+        for (const source of [hoverCss, forcedColorsCss, reducedMotionCss]) {
+            assert.doesNotMatch(source, /uk-filter-group--scroll/)
+        }
+    })
+})
