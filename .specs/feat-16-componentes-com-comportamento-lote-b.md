@@ -482,7 +482,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "o contêiner da seção tem a largura máxima do token container-max".
 - **Gate:** `npx tsc` e `node --test "src/styles/test/*.test.ts"`.
 - **Modelo:** economico
-- **Status:** feita. Commit 40db546. Vermelho visto: o teste de estilo falhou por regra CSS inexistente.
+- **Status:** feita. Commit 40db546. Vermelho visto: o teste de estilo falhou por regra CSS inexistente. Depois, o anel de foco do título pedido pela Helena (D-B33), commit c1e835a.
 
 ### T8 SkeletonSwap: visual e movimento da troca
 
@@ -599,7 +599,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "o exemplo do AsyncSection mostra o aviso de falha ao escolher o estado de erro".
 - **Gate:** `npx tsc`, `npx vitest run src/catalog/test/` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** feita. Commit b8dd441. Desvio de TDD (RN-02): o teste do catálogo foi escrito junto com o código, sem ver o vermelho antes. A prova foi por duas mutações: trocar o `onRetry` por uma função vazia e tratar o erro com dados como `ready`; cada uma derrubou 1 teste. O Tiago relata que o usuário já aceitou esse tipo de desvio nesta tarefa (D-B30), mas a D-B30 registra só T1, T4 e T10 (ver "Dúvidas em aberto").
+- **Status:** feita. Commit b8dd441. Desvio de TDD (RN-02): o teste do catálogo foi escrito junto com o código, sem ver o vermelho antes. A prova foi por duas mutações: trocar o `onRetry` por uma função vazia e tratar o erro com dados como `ready`; cada uma derrubou 1 teste. Desvio decidido pela orchestrator (D-B32), não aceito pelo usuário: o aceite da D-B30 vale só para T1, T4 e T10. A descrição do pull request deve listar este desvio junto com os de T4 e T10, marcando que o da T14 foi decidido pela orchestrator.
 
 ### T15 AsyncSection: wiki
 
@@ -696,8 +696,14 @@ Product-owner (Rika), em 2026-12-17 (relatado pelo dev, Tiago):
 
 - **D-B24 Ciência dada:** a Rika deu ciência e aceitou que a Reveal considere a caixa com rolagem, pedindo o registro da regra e do critério (RN-13d, CA-14b).
 
+Orchestrator, em 2026-12-17 (relatado pelo dev, Tiago):
+
+- **D-B32 Desvio de TDD na T14 (RN-02), decidido pela orchestrator:** o teste do exemplo do AsyncSection no catálogo foi escrito junto com o código, sem ver o vermelho antes, e provado por duas mutações. A orchestrator decidiu seguir, pela instrução do usuário de seguir sempre a recomendação, porque o caso é do mesmo tipo dos de T4 e T10. O aceite do usuário na D-B30 vale só para T1, T4 e T10, não para a T14. A descrição do pull request deve listar o desvio da T14 junto com os de T4 e T10, marcando que o da T14 foi decidido pela orchestrator.
+
+Designer (Helena), em 2026-12-17 (relatado pelo dev, Tiago):
+
+- **D-B33 Anel de foco no título da Section:** o título da Section ganha o anel de foco do kit só quando o foco vem do teclado (`.uk-section__title:focus-visible`, com `outline: var(--border-width-active) solid var(--focus-ring)` e `outline-offset: var(--focus-offset)`), sem mudar o contrato (commit c1e835a).
+
 ### Dúvidas em aberto
 
-Só o usuário responde:
-
-- **D-B32 Desvio de TDD na T14:** o teste do exemplo do AsyncSection no catálogo foi escrito junto com o código e provado por mutação. O Tiago relata que o usuário já aceitou esse tipo de desvio, mas a aceitação registrada (D-B30) cita só T1, T4 e T10. Falta o usuário confirmar que ela vale também para a T14.
+Nenhuma.
