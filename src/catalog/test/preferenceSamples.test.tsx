@@ -73,7 +73,7 @@ describe("amostras dos controles de tema e de movimento", () => {
 
     it("a amostra do controle de movimento reduz o movimento da página e volta ao sistema", () => {
         render(sampleNamed("motion-toggle-icon").render())
-        const button = screen.getByRole("button", { name: "Movimento reduzido" })
+        const button = screen.getByRole("button", { name: "Reduzir movimento" })
 
         fireEvent.click(button)
         expect(document.documentElement.getAttribute("data-motion")).toBe("reduced")
@@ -93,13 +93,13 @@ describe("amostras dos controles de tema e de movimento", () => {
             </>
         )
 
-        const [firstButton] = screen.getAllByRole("button", { name: "Movimento reduzido" })
+        const [firstButton] = screen.getAllByRole("button", { name: "Reduzir movimento" })
         expect(firstButton).toBeDefined()
         if (firstButton) {
             fireEvent.click(firstButton)
         }
 
-        screen.getAllByRole("button", { name: "Movimento reduzido" }).forEach((button) => {
+        screen.getAllByRole("button", { name: "Reduzir movimento" }).forEach((button) => {
             expect(button.getAttribute("aria-pressed")).toBe("true")
         })
     })

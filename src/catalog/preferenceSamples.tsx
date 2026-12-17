@@ -48,7 +48,7 @@ const MotionToggleExample = ({ variant }: { variant: Variant }): ReactElement =>
 
     return (
         <>
-            <MotionToggle value={value} onChange={catalogMotionStore.set} label="Movimento reduzido" variant={variant} />
+            <MotionToggle value={value} onChange={catalogMotionStore.set} label="Reduzir movimento" variant={variant} />
             <p>Escolha atual: {motionNames[value]}</p>
         </>
     )
