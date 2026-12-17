@@ -1,6 +1,6 @@
 # Reservar o espaço da imagem e da legenda na ampliação de imagem
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/58-reserva-de-espaco-na-ampliacao
