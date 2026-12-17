@@ -45,6 +45,8 @@ function AsyncSection({
         }
         if (status === "error") {
             errorRef.current?.focus()
+        } else {
+            document.getElementById(headingId)?.focus()
         }
         retryRequested.current = false
     }, [status, headingId])

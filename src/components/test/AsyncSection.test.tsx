@@ -182,6 +182,39 @@ describe("AsyncSection", () => {
         expect(document.activeElement).toBe(retry)
     })
 
+    it("depois de tentar de novo, se o estado vai direto de erro para dados, o foco vai ao título e não ao corpo da página", () => {
+        const { rerender } = render(renderSection("error"))
+        const retry = screen.getByRole("button", { name: "Tentar de novo" })
+        retry.focus()
+
+        fireEvent.click(retry)
+        rerender(renderSection("ready"))
+
+        expect(document.activeElement).not.toBe(document.body)
+        expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Projetos" }))
+    })
+
+    it("uma falha que ninguém pediu, depois de uma tentativa que deu certo, não tira o foco de onde está", () => {
+        const { rerender } = render(renderSection("error"))
+        fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }))
+        rerender(renderSection("loading"))
+        rerender(renderSection("ready"))
+        const outside = document.createElement("button")
+        document.body.append(outside)
+        outside.focus()
+
+        rerender(renderSection("error"))
+
+        expect(document.activeElement).toBe(outside)
+        outside.remove()
+    })
+
+    it("o aviso de falha recebe a classe do AsyncSection", () => {
+        const { container } = render(renderSection("error"))
+
+        expect(screen.getByRole("alert")).toBe(container.querySelector(".uk-async-section__error"))
+    })
+
     it("exige o que o contrato pede e aceita sem dados", () => {
         expectTypeOf<Omit<Props, "children">>().toExtend<Props>()
         expectTypeOf<Omit<Props, "onRetry">>().not.toExtend<Props>()
