@@ -885,3 +885,72 @@ h6.uk-section__title {
 :root[data-motion="reduced"] .uk-skeleton-swap {
     animation: none;
 }
+
+.uk-state-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    width: min(100%, var(--measure));
+    padding: var(--pad-card);
+    border: var(--border-width) solid var(--border-subtle);
+    border-radius: var(--radius);
+    background-color: var(--bg-raised);
+    text-align: center;
+}
+
+.uk-state-card__icon {
+    display: inline-flex;
+    color: var(--text-weak);
+}
+
+.uk-state-card__icon .uk-icon {
+    width: 2rem;
+    height: 2rem;
+}
+
+.uk-state-card__title {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: var(--font-size-body-lg);
+    font-weight: var(--font-weight-body-lg);
+    line-height: var(--line-height-body-lg);
+    overflow-wrap: anywhere;
+}
+
+.uk-state-card__description {
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--font-size-body-sm);
+    font-weight: var(--font-weight-body-sm);
+    line-height: var(--line-height-body-sm);
+    overflow-wrap: anywhere;
+}
+
+.uk-state-card--error {
+    border-color: var(--danger-ink);
+    background-color: var(--danger-surface);
+}
+
+.uk-state-card--error .uk-state-card__icon {
+    color: var(--danger-ink);
+}
+
+.uk-state-card--empty {
+    border-style: dashed;
+    border-color: var(--border-control);
+    background-color: transparent;
+}
+
+@media (forced-colors: active) {
+    .uk-state-card {
+        border-color: CanvasText;
+        color: CanvasText;
+    }
+
+    .uk-state-card__title,
+    .uk-state-card__description,
+    .uk-state-card__icon {
+        color: CanvasText;
+    }
+}
