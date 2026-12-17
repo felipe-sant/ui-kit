@@ -184,9 +184,9 @@ Lido no código do portfólio, como referência de comportamento:
 
 ### Como as partes se encaixam
 
-- **Reveal**: envolve o conteúdo de quem usa o kit. Sai visível do servidor. No navegador, depois de aparecer na tela, só esconde quando há movimento normal, observação de rolagem e o conteúdo está abaixo da área visível. Observa a rolagem até a primeira entrada e então para. Também revela quando algo dentro dele recebe foco. Acompanha a troca da preferência de movimento (a do sistema e o atributo `data-motion` da raiz) e, se ela passa a reduzido, revela na hora. O estado escondido, a entrada e o atraso são feitos por classe e por variável CSS do passo, com regra no CSS do kit. Nada disso é lido na importação nem na renderização.
+- **Reveal**: envolve o conteúdo de quem usa o kit. Sai visível do servidor. No navegador, depois de aparecer na tela, só esconde quando há movimento normal, observação de rolagem e o conteúdo está abaixo da área visível. "Abaixo da área visível" considera a janela e também a parte visível da caixa com rolagem vertical mais próxima que o envolve (ancestral com `overflow-y` `auto` ou `scroll`), para que o conteúdo dentro de uma caixa assim também anime (decidido na implementação, D-B24). Observa a rolagem até a primeira entrada e então para. Também revela quando algo dentro dele recebe foco. Acompanha a troca da preferência de movimento (a do sistema e o atributo `data-motion` da raiz) e, se ela passa a reduzido, revela na hora. O estado escondido, a entrada e o atraso são feitos por classes, com regra no CSS do kit: o passo chega ao CSS pelas classes `uk-reveal--step-0` a `uk-reveal--step-5`, e não por variável CSS (D-B25), e as regras de atraso usam o seletor `.uk-reveal.uk-reveal--step-N`, para o atraso valer também no estado visível (D-B26). Nada disso é lido na importação nem na renderização.
 - **Section**: um elemento de seção ligado ao título (pelo id recebido) como nome; título no nível pedido, focável por código (sem entrar no Tab); dica opcional abaixo dele. Sem estado, sem efeitos.
-- **SkeletonSwap**: recebe um dos três estados e mostra só o conteúdo correspondente. Na troca, o esqueleto que sai não fica por cima: o conteúdo novo entra no mesmo lugar, com esmaecimento de opacidade. Não sabe nada de seção nem do aviso de falha.
+- **SkeletonSwap**: recebe um dos três estados e mostra só o conteúdo correspondente. Na troca, o esqueleto que sai não fica por cima: ele é removido na hora (a troca remonta o conteúdo a cada mudança de estado, com `key={status}`), e o conteúdo novo (erro ou dados) entra no mesmo lugar com esmaecimento de opacidade em `dur-fast`, reaproveitando a animação `uk-appear` que já existe no kit (D-B27). Por remontar, os filhos de um estado são desmontados ao trocar de estado (ver a observação em T12). Não sabe nada de seção nem do aviso de falha.
 - **AsyncSection**: compõe Section, SkeletonSwap e LoadError. Repassa ao SkeletonSwap o esqueleto; no estado erro, mostra o LoadError entre o título e o conteúdo e, se recebeu conteúdo de dados, mantém os dados abaixo dele. Guarda que a última ação foi "tentar de novo", para mover o foco ao título quando o estado volta a carregando e ao aviso (pela `ref` do LoadError) quando a nova tentativa falha. O título é focado pelo id recebido.
 - **StateCard**: sem estado interno; estado, textos, ícone, ação e anúncio chegam por propriedade. Usa o Icon do kit, decorativo.
 
@@ -214,7 +214,7 @@ Reveal:
 | Propriedade | Obrigatória | O que é |
 | --- | --- | --- |
 | `children` | sim | Conteúdo que entra ao rolar |
-| `step` | não | Passo do atraso, de 0 a 5, padrão 0; fora da faixa vira o limite mais próximo |
+| `step` | não | Passo do atraso, de 0 a 5, padrão 0; fora da faixa vira o limite mais próximo; chega ao CSS pela classe `uk-reveal--step-N` |
 
 Section:
 
@@ -250,7 +250,7 @@ AsyncSection:
 | `onRetry` | sim | Vai para `onRetry` do LoadError |
 | `children` | não | Conteúdo de dados. Quem usa continua passando os dados anteriores quando a nova tentativa falha |
 
-Composição com o SkeletonSwap: `loading` vira `loading`; `ready` vira `ready` com os dados; `error` vira `error`, e o conteúdo de erro passado ao SkeletonSwap é o LoadError seguido dos dados, quando houver. Assim o SkeletonSwap continua com três valores exclusivos, e o "aviso acima dos dados" é só do AsyncSection.
+Composição com o SkeletonSwap: `loading` vira `loading`; `ready` vira `ready` com os dados; `error` vira `error`, e o conteúdo de erro passado ao SkeletonSwap é o LoadError seguido dos dados, quando houver. Assim o SkeletonSwap continua com três valores exclusivos, e o "aviso acima dos dados" é só do AsyncSection. Atenção: como o SkeletonSwap remonta o conteúdo a cada troca de estado (D-B27), passar de dados para erro desmontaria os dados anteriores; a T12 precisa resolver isso (observação S3 do reviewer, na T12).
 
 StateCard:
 
@@ -315,6 +315,7 @@ Catálogo:
 - Reveal numa caixa com `max-height: 16rem` e rolagem vertical, com três itens em sequência abaixo da dobra (passos 0, 1 e 2) e um botão "Repetir" que remonta o exemplo.
 - SkeletonSwap e AsyncSection com três botões secundários (carregando, erro, dados), que quebram linha, acima da amostra; textos escritos só no catálogo. O AsyncSection tem um jeito de mostrar o erro com dados anteriores.
 - StateCard com os três estados lado a lado, numa grade que vira uma coluna em 360 pixels.
+- Na implementação (D-B28): os exemplos ficam num arquivo de amostras próprio (`src/catalog/behaviorSamples.tsx`); a caixa com rolagem da Reveal é uma região com nome e recebe foco pelo teclado; no exemplo do SkeletonSwap o erro é anunciado como alerta; nos StateCard da grade o anúncio de alerta fica desligado.
 
 QA no navegador (Gabi): entrada da Reveal com e sem movimento reduzido; StateCard nos três estados em claro, escuro e cores forçadas; nenhuma rolagem lateral a 360 pixels; foco ao trocar os estados do AsyncSection, inclusive depois de "tentar de novo".
 
@@ -375,7 +376,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário (Vitest + Testing Library, com dublês da observação de rolagem, da preferência do sistema e da posição). Deve falhar primeiro: "abaixo da área visível, com movimento normal, o conteúdo fica escondido até entrar na tela".
 - **Gate:** `npx tsc` e `npx vitest run src/components/test/Reveal.test.tsx`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita. Commits 29230f2 (componente), 9751666 (caixa com rolagem, D-B24) e 4d22dc5 (testes de limpeza). Vermelho visto: o teste rodou sem o arquivo do componente e falhou com "Failed to resolve import" (módulo inexistente). Os testes de limpeza (desligar o observador do atributo, o ouvinte de foco e o da preferência do sistema) foram escritos depois do código; a prova foi por mutação: tirar cada um desses desligamentos faz 2 testes falharem. Gate de fase ok (ver T11).
 
 ### T2 [P] Section: seção com título, dica e título focável
 
@@ -395,7 +396,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário. Deve falhar primeiro: "com nível 3, mostra o título como título de nível 3".
 - **Gate:** `npx tsc` e `npx vitest run src/components/test/Section.test.tsx`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita. Commit 54943fa. Vermelho visto: o teste rodou sem o arquivo do componente e falhou com "Failed to resolve import" (módulo inexistente).
 
 ### T3 [P] SkeletonSwap: troca entre esqueleto, erro e dados
 
@@ -415,7 +416,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário. Deve falhar primeiro: "carregando, mostra só o esqueleto".
 - **Gate:** `npx tsc` e `npx vitest run src/components/test/SkeletonSwap.test.tsx`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita. Commit 83299ba. Vermelho visto: o teste rodou sem o arquivo do componente e falhou com "Failed to resolve import" (módulo inexistente). A troca remonta o conteúdo por estado (D-B27).
 
 ### T4 [P] StateCard: vazio, erro e informação
 
@@ -434,7 +435,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário. Deve falhar primeiro: "no estado vazio, mostra o texto principal e o ícone recebidos".
 - **Gate:** `npx tsc` e `npx vitest run src/components/test/StateCard.test.tsx`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita. Commit 3425ac0. Desvio de TDD (RN-02): o teste e o código foram rodados juntos, sem ver o vermelho antes. A prova foi por mutação: 4 mutações no componente fizeram testes falharem. Levar ao usuário (ver "Dúvidas em aberto").
 
 ### T5 Exportações e carregamento sem janela dos quatro componentes
 
@@ -451,7 +452,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** de servidor (node:test). Deve falhar primeiro: "a Reveal sai do servidor com o conteúdo visível" (hoje a exportação não existe).
 - **Gate:** `npx tsc` e `node --test` com os quatro arquivos `*.server.test.ts` novos.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita. Commit 67503c5, que também acrescenta os quatro nomes à lista de componentes exportados do teste do build (D-B29). Vermelho visto: os testes falharam com "O módulo não tem a exportação Reveal/Section/SkeletonSwap".
 
 ### T6 Reveal: visual e movimento
 
@@ -465,7 +466,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "a entrada da Reveal dura o token dur-base com a curva padrão".
 - **Gate:** `npx tsc` e `node --test "src/styles/test/*.test.ts"`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita. Commits 899db1c e 6229879 (correção do atraso do passo, D-B26). Vermelho visto: "a entrada da Reveal dura o token dur-base com a curva padrão" falhou por regra CSS inexistente; na correção, "com o conteúdo já visível, o atraso que vale para o passo N é o do passo, não o zero da transição" falhou com `actual: '0s'` antes do código.
 
 ### T7 Section: visual
 
@@ -479,7 +480,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "o contêiner da seção tem a largura máxima do token container-max".
 - **Gate:** `npx tsc` e `node --test "src/styles/test/*.test.ts"`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita. Commit 40db546. Vermelho visto: o teste de estilo falhou por regra CSS inexistente.
 
 ### T8 SkeletonSwap: visual e movimento da troca
 
@@ -493,7 +494,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "a troca do SkeletonSwap dura o token dur-fast".
 - **Gate:** `npx tsc` e `node --test "src/styles/test/*.test.ts"`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita. Commit dbd2dc2. Vermelho visto: o teste de estilo falhou por regra CSS inexistente. O esmaecimento é na entrada do conteúdo novo, com a animação `uk-appear` existente (D-B27).
 
 ### T9 StateCard: visual
 
@@ -507,7 +508,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "o StateCard de erro usa o fundo danger-surface e a borda danger-ink".
 - **Gate:** `npx tsc` e `node --test "src/styles/test/*.test.ts"`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita. Commit a06f91c. Vermelho visto: "o StateCard de erro usa o fundo danger-surface e a borda danger-ink" falhou por regra CSS inexistente.
 
 ### T10 Catálogo: exemplos dos quatro componentes
 
@@ -526,7 +527,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário (Vitest, montando os exemplos). Deve falhar primeiro: "o exemplo do SkeletonSwap mostra os dados ao escolher o estado de dados".
 - **Gate:** `npx tsc`, `npx vitest run src/catalog/test/` e `npm run catalog`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita. Commits 2f36d80 (exemplos em `src/catalog/behaviorSamples.tsx`, D-B28), 2712a16 (caixa de rolagem do exemplo da Reveal focável e com nome) e fd05ce8 (erro do exemplo do SkeletonSwap anunciado como alerta, sugestão S4 do reviewer). Desvio de TDD (RN-02): no commit dos exemplos, teste e código foram rodados juntos; parte dos testes falhou antes por não existir o arquivo de amostras (8 falhas), mas o vermelho do teste do SkeletonSwap não foi visto pelo motivo certo, só um erro de digitação no texto corrigido depois. Levar ao usuário (ver "Dúvidas em aberto"). Nas correções, o vermelho foi visto: "a caixa com rolagem é uma região com nome e recebe foco pelo teclado" e "ao escolher o erro, o cartão de erro é anunciado como alerta" falharam antes do código.
 
 ### T11 Wiki: páginas e listas dos quatro componentes
 
@@ -544,7 +545,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura das páginas e `git show --stat HEAD` no clone. Sem typecheck: não muda código.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita. Commits locais 9552950 e 5018045 no clone da wiki, sem push. Gate de fase (fases 1 a 5, último rodado): `npx tsc` ok; `npm test` ok, com 604 testes Node e 666 Vitest, 0 falhas; `npm run build` ok; `npm run catalog` ok.
 
 ### T12 AsyncSection: seção, troca, aviso de falha, dados anteriores e foco
 
@@ -563,6 +564,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - Checagem de tipos recusa sem `headingId`, `title`, `headingLevel`, `status`, `skeleton`, `errorTitle`, `retryLabel` ou `onRetry`; aceita sem `children`.
   - O teste de servidor renderiza os três estados, e o erro com dados, sem erro.
   - `runAxe` sem violação nos três estados e no erro com dados.
+  - Observação S3 do reviewer: o SkeletonSwap remonta os filhos a cada troca de estado (D-B27). No AsyncSection, ao passar de dados para erro, os dados anteriores dentro do espaço de erro seriam desmontados e o foco que estivesse neles cairia no corpo da página (contra CA-32a, CA-32b e RN-20c). A T12 precisa de um teste que prove que, ao passar de dados para erro, os dados anteriores continuam montados (o mesmo elemento) e o foco que estava neles não se perde.
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "com erro e dados anteriores, mostra o aviso de falha acima dos dados".
 - **Gate:** `npx tsc`, `npx vitest run src/components/test/AsyncSection.test.tsx` e `node --test src/components/test/AsyncSection.server.test.ts`.
 - **Modelo:** padrao
@@ -672,8 +674,22 @@ Conflitos entre as respostas, fechados em 2026-12-17 (relatados pelo dev, Tiago)
 - **C-02:** a propriedade é o passo, de 0 a 5, padrão 0, com atraso `calc(var(--stagger) * passo)`; fora da faixa vira o limite; o "limite de 6 itens" da Helena é o mesmo 0 a 5 (RN-13c).
 - **C-03:** o campo de três valores é do SkeletonSwap; o AsyncSection recebe o estado e um conteúdo de dados opcional: erro com dados anteriores mostra o aviso acima dos dados, erro sem dados só o aviso, carregando o esqueleto (RN-20a, contrato no Desenho). Vale a decisão do usuário (aviso acima dos dados), não a hipótese de o aviso substituir os dados.
 
+Divergências do Desenho na implementação, em 2026-12-17 (relatadas pelo dev, Tiago):
+
+- **D-B24:** a Reveal decide o que está "abaixo da área visível" também pela parte visível da caixa com rolagem vertical que a envolve, e não só pela janela, para o exemplo do catálogo (caixa de 16rem) animar (commit 9751666). A product-owner (Rika) precisa dar ciência (ver "Dúvidas em aberto").
+- **D-B25:** o passo da Reveal chega ao CSS pelas classes `uk-reveal--step-0` a `uk-reveal--step-5`, em vez de uma variável CSS.
+- **D-B26:** as regras de passo usam o seletor `.uk-reveal.uk-reveal--step-N`, porque a regra do estado visível, com o atalho `transition`, zerava o atraso (commit 6229879).
+- **D-B27:** o SkeletonSwap remove o esqueleto na hora (a troca remonta o conteúdo por estado, com `key={status}`), e o esmaecimento em `dur-fast` é na entrada do conteúdo novo (erro ou dados), reaproveitando a animação `uk-appear` que já existe no kit. Consequência para o AsyncSection registrada na T12 (S3).
+- **D-B28:** o catálogo ganhou um arquivo de amostras próprio (`src/catalog/behaviorSamples.tsx`); no exemplo do SkeletonSwap o erro é anunciado como alerta, e nos StateCard da grade o anúncio fica desligado.
+- **D-B29:** a lista de componentes exportados do teste do build ganhou os quatro nomes novos (T5).
+
 ### Dúvidas em aberto
+
+Product-owner (Rika):
+
+- **D-B24 Ciência:** a Reveal passou a considerar a caixa com rolagem ao decidir o que está abaixo da área visível (RN-13a). Falta a ciência da Rika.
 
 Só o usuário responde:
 
 - **D-B23 Ícone de informação no kit:** se o kit ganha um ícone `info`. Fica fora deste lote; o usuário decide depois.
+- **D-B30 Desvio de TDD (RN-02):** no StateCard (T4) e no commit dos exemplos do catálogo (T10), o teste e o código foram rodados juntos, sem ver o vermelho antes. No T4, a prova foi por mutação (4 mutações fizeram testes falharem); no T10, 8 testes falharam antes por falta do arquivo de amostras, mas o do SkeletonSwap não teve o vermelho visto pelo motivo certo. Os testes de limpeza da Reveal (T1) também vieram depois do código, provados por mutação. O usuário decide se aceita assim ou se pede algo a mais.
