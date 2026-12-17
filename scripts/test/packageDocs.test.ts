@@ -45,6 +45,31 @@ describe("guia de uso", () => {
         assert.deepStrictEqual(positions, [...positions].sort((first, second) => first - second))
     })
 
+    it("separa os estilos essenciais do base.css opcional e do markdown.css do módulo", () => {
+        const styles = readSection("Estilos e ordem de importação")
+        const lineAbout = (file: string) => styles.split("\n").find((line) => line.includes(file) && !line.startsWith("import"))
+
+        assert.match(lineAbout("base.css") ?? "", /opcional/)
+        assert.match(lineAbout("markdown.css") ?? "", /Markdown/)
+        assert.match(styles, /essenciais[^\n]*tokens\.css[^\n]*fonts\.css[^\n]*components\.css/)
+    })
+
+    it("avisa que ThemeToggle e MotionToggle não guardam a escolha e que o tema sem piscar pede script próprio", () => {
+        const components = readSection("Componentes")
+
+        assert.match(components, /ThemeToggle/)
+        assert.match(components, /MotionToggle/)
+        assert.match(components, /não guardam a escolha/)
+        assert.match(components, /script próprio/)
+    })
+
+    it("explica o aviso TS2882 de importação de CSS e a saída com declaração de módulo", () => {
+        const requirements = readSection("Requisitos")
+
+        assert.match(requirements, /TS2882/)
+        assert.match(requirements, /declare module "\*\.css"/)
+    })
+
     it("lista os cinco pacotes opcionais do Markdown", () => {
         const markdownSection = readSection("Markdown opcional")
 

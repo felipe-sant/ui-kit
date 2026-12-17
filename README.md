@@ -16,10 +16,14 @@ npm install @felipe-sant/ui-kit@next
 - Node `^22.22.2 || >=24.15.0`.
 - Projeto com módulos modernos (`import`). O pacote não tem suporte a `require`.
 - Um empacotador que entenda CSS importado de pacotes, como o Vite.
+- Com o TypeScript 7, `import "x.css"` só por efeito, com `tsc` em `nodenext` e sem os tipos do Vite, dá o erro TS2882. Projetos com Vite não são afetados.
+- A saída é declarar o módulo de CSS num arquivo de declaração: `declare module "*.css"`.
 
 ## Estilos e ordem de importação
 
-Importe os cinco arquivos de estilo uma vez, na raiz da aplicação, nesta ordem:
+Os estilos essenciais são `tokens.css`, `fonts.css` e `components.css`. Além deles, `base.css` é opcional e aplica estilos globais, e `markdown.css` só é preciso com o módulo de Markdown.
+
+Importe os arquivos de estilo uma vez, na raiz da aplicação, nesta ordem (tire o `base.css` e o `markdown.css` se não usar):
 
 ```ts
 import "@felipe-sant/ui-kit/tokens.css"
@@ -29,7 +33,7 @@ import "@felipe-sant/ui-kit/components.css"
 import "@felipe-sant/ui-kit/markdown.css"
 ```
 
-A ordem importa: os tokens definem as variáveis que todos os outros usam, as fontes declaram as famílias, a base aplica os estilos globais, os componentes usam tudo isso e o de Markdown só é preciso para o módulo opcional.
+A ordem importa: os tokens definem as variáveis que todos os outros usam, as fontes declaram as famílias, a base aplica os estilos globais e os componentes usam tudo isso. O de Markdown vem por último.
 
 ## Tokens
 
@@ -48,6 +52,8 @@ import { Button, TextField, Modal } from "@felipe-sant/ui-kit"
 ```
 
 Há componentes como `Button`, `ButtonLink`, `Chip`, `IconButton`, `TextField`, `SearchInput`, `Modal`, `Lightbox`, `DropdownMenu`, `Skeleton`, `Spinner`, `ThemeToggle` e `MotionToggle`, entre outros. Os tipos vêm junto com o pacote.
+
+O `ThemeToggle` e o `MotionToggle` não guardam a escolha: o valor vem de quem usa o kit, por propriedade. Para o tema valer sem piscar na página inicial, é preciso um script próprio que aplique `data-theme` antes da primeira pintura.
 
 Os componentes podem ser renderizados no servidor: importar o pacote não usa nenhum recurso do navegador.
 
