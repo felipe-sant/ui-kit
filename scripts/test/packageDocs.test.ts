@@ -115,7 +115,7 @@ describe("guia de uso", () => {
     })
 
     it("avisa que só funciona com módulos modernos e que a versão estável ainda não saiu", () => {
-        assert.match(guide, /require/)
+        assert.match(readSection("Requisitos"), /não tem suporte a `require`/)
         assert.match(guide, /versão estável ainda não saiu/)
     })
 

@@ -204,6 +204,10 @@ describe("conteúdo do pacote", () => {
         assert.ok(manifest.author.trim().length > 0)
     })
 
+    it("o autor é só o nome, sem e-mail", () => {
+        assert.doesNotMatch(manifest.author, /[@<>]/)
+    })
+
     for (const library of ["react", "react-dom"]) {
         it(`${library} 19 é exigido de quem usa o kit`, () => {
             assert.equal(manifest.peerDependencies[library], "^19")
