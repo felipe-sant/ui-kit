@@ -26,4 +26,16 @@ describe("applyTheme", () => {
         applyTheme(root, "system")
         expect(root.hasAttribute("data-theme")).toBe(false)
     })
+
+    it("aplicar o valor que já está na raiz não escreve de novo no atributo", () => {
+        const root = document.createElement("html")
+        root.setAttribute("data-theme", "dark")
+        const observer = new MutationObserver(() => {})
+        observer.observe(root, { attributes: true })
+
+        applyTheme(root, "dark")
+
+        expect(observer.takeRecords()).toHaveLength(0)
+        observer.disconnect()
+    })
 })

@@ -20,4 +20,16 @@ describe("applyMotion", () => {
         applyMotion(root, "system")
         expect(root.hasAttribute("data-motion")).toBe(false)
     })
+
+    it("aplicar o valor que já está na raiz não escreve de novo no atributo", () => {
+        const root = document.createElement("html")
+        root.setAttribute("data-motion", "reduced")
+        const observer = new MutationObserver(() => {})
+        observer.observe(root, { attributes: true })
+
+        applyMotion(root, "reduced")
+
+        expect(observer.takeRecords()).toHaveLength(0)
+        observer.disconnect()
+    })
 })

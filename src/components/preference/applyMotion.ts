@@ -7,6 +7,9 @@ const applyMotion = (root: Element, value: MotionValue): void => {
         root.removeAttribute(MOTION_ATTRIBUTE)
         return
     }
+    if (root.getAttribute(MOTION_ATTRIBUTE) === value) {
+        return
+    }
     root.setAttribute(MOTION_ATTRIBUTE, value)
 }
 
