@@ -1,10 +1,11 @@
 # Adicionar ao filtro o modo de escolha única e o rolar até o botão focado
 
-> Status: em-revisao
+> Status: aprovada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/55-filtro-escolha-unica-e-rolagem-do-foco
 > Criada em: 2026-12-17
+> Aprovação: orchestrator, pela instrução do usuário de seguir o recomendado (2026-12-17)
 
 Issue: #55
 
@@ -17,7 +18,7 @@ O grupo de filtros do kit (FilterGroup) hoje só permite vários filtros ativos 
 
 Quem ganha: o portfólio, que deixa de manter a própria versão do filtro, e qualquer projeto que use o kit. Quem já usa o grupo de filtros hoje não percebe mudança nenhuma: sem as propriedades novas, tudo continua como está.
 
-As propostas marcadas com **PROPOSTA** ainda aguardam a confirmação da designer (Rika) e estão listadas em Dúvidas. Elas não bloqueiam a revisão do resto da especificação, mas a implementação de cada uma só segue depois da resposta.
+As regras marcadas com **PROPOSTA** foram feitas para a designer (Rika) confirmar e estão listadas em Dúvidas (D-01 a D-07). Sem resposta dela, a orchestrator decidiu, pela instrução do usuário de seguir o recomendado, que a recomendação de cada uma é a base da implementação. Se a Rika divergir depois, a especificação é ajustada em commit novo e a implementação acompanha.
 
 ## Regras
 
@@ -37,17 +38,17 @@ O que já existe e não pode mudar
 
 Modo de escolha única
 
-- **RN-12** **PROPOSTA.** O modo é escolhido por uma propriedade de seleção com dois valores: "vários" (o padrão, igual a hoje) e "único". Fonte: issue #55; forma proposta pela orchestrator, aguardando a designer.
+- **RN-12** **PROPOSTA.** O modo é escolhido por uma propriedade de seleção com dois valores: "vários" (o padrão, igual a hoje) e "único". Fonte: issue #55; forma proposta pela orchestrator; adotada como base pela recomendação, aberta à confirmação da designer.
 - **RN-13** No modo único, no máximo um filtro fica ativo por vez. Clicar num filtro inativo o torna o único ativo; o grupo avisa quem usa com esse valor. Fonte: issue #55.
-- **RN-14** **PROPOSTA.** No modo único, clicar no filtro ativo o mantém ativo por padrão. Uma propriedade "permitir nenhum" faz o clique no ativo desativá-lo, e o grupo avisa "sem valor". Fonte: issue #55 (a regra é escolhida por propriedade); padrão proposto pela orchestrator, aguardando a designer.
-- **RN-15** **PROPOSTA.** No modo único, quem usa o kit passa um valor só (ou nenhum) e recebe um valor só (ou "sem valor", quando permitir nenhum está ligado), e não uma lista. A checagem de tipos recusa combinar o modo único com uma lista, o modo de vários com um valor só e a opção "permitir nenhum" no modo de vários. Quem usa o kit não precisa de nenhuma conversão de tipo. Fonte: orchestrator (no molde do grupo de chips exclusivos), aguardando a designer.
-- **RN-16** **PROPOSTA.** O leitor de tela ouve o estado da mesma forma nos dois modos: cada botão diz se está ativo ou não. No modo único, só um botão é anunciado como ativo. Fonte: issue #55 (estado anunciado de forma coerente com o modo); forma proposta pela orchestrator, aguardando a designer.
+- **RN-14** **PROPOSTA.** No modo único, clicar no filtro ativo o mantém ativo por padrão. Uma propriedade "permitir nenhum" faz o clique no ativo desativá-lo, e o grupo avisa "sem valor". Fonte: issue #55 (a regra é escolhida por propriedade); padrão proposto pela orchestrator; adotada como base pela recomendação, aberta à confirmação da designer.
+- **RN-15** **PROPOSTA.** No modo único, quem usa o kit passa um valor só (ou nenhum) e recebe um valor só (ou "sem valor", quando permitir nenhum está ligado), e não uma lista. A checagem de tipos recusa combinar o modo único com uma lista, o modo de vários com um valor só e a opção "permitir nenhum" no modo de vários. Quem usa o kit não precisa de nenhuma conversão de tipo. Fonte: orchestrator (no molde do grupo de chips exclusivos); adotada como base pela recomendação, aberta à confirmação da designer.
+- **RN-16** **PROPOSTA.** O leitor de tela ouve o estado da mesma forma nos dois modos: cada botão diz se está ativo ou não. No modo único, só um botão é anunciado como ativo. Fonte: issue #55 (estado anunciado de forma coerente com o modo); forma proposta pela orchestrator; adotada como base pela recomendação, aberta à confirmação da designer.
 - **RN-17** No modo único, um valor recebido que não está entre as opções não deixa nenhum botão ativo, e clicar em qualquer filtro o torna o ativo. Fonte: mesma regra do modo de vários (RN-01), aplicada ao modo único.
 
 Barra que rola para os lados
 
-- **RN-18** **PROPOSTA.** O formato da barra é escolhido por uma propriedade de disposição com dois valores: "quebrar linha" (o padrão, igual a hoje) e "rolar" (uma linha só, com rolagem para os lados quando os botões não cabem). Fonte: issue #55; forma proposta pela orchestrator, aguardando a designer.
-- **RN-19** **PROPOSTA.** No formato "rolar", o botão que recebe o foco é trazido para a parte visível da barra, rolando o mínimo necessário e sem animação. Funciona igual com o movimento reduzido ligado ou desligado. Fonte: issue #55 (botão focado sempre à vista, também com movimento reduzido); forma proposta pela orchestrator, aguardando a designer.
+- **RN-18** **PROPOSTA.** O formato da barra é escolhido por uma propriedade de disposição com dois valores: "quebrar linha" (o padrão, igual a hoje) e "rolar" (uma linha só, com rolagem para os lados quando os botões não cabem). Fonte: issue #55; forma proposta pela orchestrator; adotada como base pela recomendação, aberta à confirmação da designer.
+- **RN-19** **PROPOSTA.** No formato "rolar", o botão que recebe o foco é trazido para a parte visível da barra, rolando o mínimo necessário e sem animação. Funciona igual com o movimento reduzido ligado ou desligado. Fonte: issue #55 (botão focado sempre à vista, também com movimento reduzido); forma proposta pela orchestrator; adotada como base pela recomendação, aberta à confirmação da designer.
 - **RN-20** No formato "quebrar linha", o grupo não rola sozinho ao receber foco: o comportamento é o de hoje. Fonte: issue #55 (RN-01).
 - **RN-21** O modo (vários ou único) e o formato (quebrar linha ou rolar) são independentes: qualquer combinação dos dois vale. Fonte: issue #55 (as duas mudanças são pedidas separadamente, cada uma por propriedade).
 
@@ -55,6 +56,7 @@ Catálogo e wiki
 
 - **RN-22** O catálogo mostra, funcionando de verdade, os dois modos e os dois formatos. Fonte: issue #55 e orchestrator.
 - **RN-23** A página do grupo de filtros na wiki descreve os dois modos, a regra do clique no ativo, o formato que rola e quando usar cada um. A wiki é atualizada em commit local, sem envio, e enviada depois da mescla. Fonte: issue #55 e usuário (autorização de envio depois da mescla).
+- **RN-24** O histórico de mudanças do pacote ganha uma linha só, na seção "Não publicado", dizendo o que o kit ganha: o modo de escolha única do grupo de filtros e a barra que rola trazendo o botão focado para a parte visível. A seção "Não publicado" é a mesma que a #59 cria e que recebe as linhas das outras issues da rc.2. Fonte: orchestrator, pela instrução do usuário de seguir o recomendado.
 
 ## Critérios de aceite
 
@@ -72,7 +74,7 @@ Modo de escolha única
 
 - **CA-08** QUANDO o grupo está no modo único sem filtro ativo e a pessoa clica num filtro ENTÃO o sistema DEVE avisar quem usa com o valor desse filtro, uma vez. (RN-13)
 - **CA-09** QUANDO o grupo está no modo único com um filtro ativo e a pessoa clica em outro ENTÃO o sistema DEVE avisar quem usa com o valor do novo filtro, uma vez, e nunca com uma lista. (RN-13, RN-15)
-- **CA-10** QUANDO o grupo está no modo único, sem "permitir nenhum", e a pessoa clica no filtro ativo ENTÃO o filtro DEVE continuar ativo. Como o grupo avisa quem usa nesse caso (não avisa, ou avisa o mesmo valor) depende da resposta da designer em D-03; o teste fixa a resposta dada. (RN-14)
+- **CA-10** QUANDO o grupo está no modo único, sem "permitir nenhum", e a pessoa clica no filtro ativo ENTÃO o filtro DEVE continuar ativo e o sistema NÃO DEVE avisar quem usa (recomendação da D-03). (RN-14)
 - **CA-11** QUANDO o grupo está no modo único, com "permitir nenhum", e a pessoa clica no filtro ativo ENTÃO o sistema DEVE avisar quem usa com "sem valor", uma vez. (RN-14)
 - **CA-12** QUANDO o grupo está no modo único, com "permitir nenhum", e a pessoa clica num filtro inativo ENTÃO o sistema DEVE avisar quem usa com o valor desse filtro, como sem a opção. (RN-13, RN-14)
 - **CA-13** QUANDO o grupo está no modo único com um valor recebido ENTÃO o leitor de tela DEVE ouvir só esse botão como ativo e todos os outros como inativos, e o ícone de confirmação DEVE aparecer só nele. (RN-16, RN-04)
@@ -105,6 +107,10 @@ Catálogo e wiki
 - **CA-31** QUANDO alguém abre o catálogo ENTÃO DEVE encontrar a amostra atual do grupo de filtros (vários, quebrando linha) como está, e amostras novas que funcionam de verdade do modo único (com e sem "permitir nenhum") e do formato que rola, cada uma sem diferença entre o desenho do servidor e o do navegador. (RN-22)
 - **CA-32** QUANDO alguém lê a página do grupo de filtros na wiki ENTÃO DEVE encontrar os dois modos, a regra do clique no ativo, o formato que rola com o comportamento do foco, um exemplo de cada, e não DEVE encontrar mais o texto que diz que o grupo nunca rola nem a orientação de usar outro componente para escolha única sem a ressalva nova. (RN-23)
 
+Histórico de mudanças
+
+- **CA-33** QUANDO alguém lê o histórico de mudanças do pacote ENTÃO DEVE encontrar, na seção "Não publicado", uma linha só dizendo que o grupo de filtros ganhou o modo de escolha única e a barra que rola com o botão focado sempre à vista, e as versões já publicadas DEVEM continuar como estão. (RN-24)
+
 ## Critérios de sucesso
 
 - O portfólio consegue trocar o filtro próprio pelo do kit, com um valor por grupo e a barra que rola, sem mudança visível para a pessoa.
@@ -121,6 +127,7 @@ Catálogo e wiki
 - Rolar a barra até o filtro ativo quando a página abre: não foi pedido; só o foco traz o botão para a parte visível.
 - Desligar filtros individualmente, contador de ativos e outros componentes do kit.
 - Enviar a wiki: o envio é feito depois da mescla, por outra pessoa.
+- Uma barra com vários grupos de filtros que rola como um todo, como a do portfólio: não foi pedida; o kit entrega a rolagem dentro de um grupo.
 
 ## Desenho
 
@@ -133,7 +140,7 @@ Catálogo e wiki
 | Amostras do catálogo | `src/catalog/formSamples.tsx` | Amostra atual `filter-group` sem mudança. Amostras novas com estado próprio e valor inicial fixo, nomes acrescentados à lista `sampleNames` de `src/catalog/test/formSamples.test.tsx` |
 | Wiki | `/home/felipe/pessoal/ui-kit.wiki-clone/Componente-FilterGroup.md` | Commit local só desse arquivo, sem envio |
 
-### Contrato das propriedades (PROPOSTA, aguardando D-01 a D-04)
+### Contrato das propriedades (PROPOSTA de D-01 a D-04, adotada como base)
 
 Comuns: `label: string`, `options: readonly Option<Value>[]` e `layout?: "wrap" | "scroll"` (padrão `"wrap"`).
 
@@ -151,9 +158,9 @@ Por modo, tipo discriminado por `selection`, no molde do `RadioChipGroup`:
 
 ### Decisões técnicas
 
-- **DT-01 Modo único:** ativo é `option.value === value`. Clique no inativo chama `onChange(option.value)`. Clique no ativo: com `allowNone`, `onChange(undefined)`; sem, segue D-03. Valor fora das opções não marca nenhum botão (sai naturalmente da comparação).
-- **DT-02 Rolagem do foco:** só com `layout="scroll"`, no `onFocus` de cada botão, `event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })`. Sem `behavior`: o padrão do navegador é rolar sem animação, a menos que o CSS peça rolagem suave, e o bloco do grupo não pede (o estilo do formato que rola não declara `scroll-behavior`). Por isso o comportamento é o mesmo com movimento reduzido. Chamado só dentro do evento, então o componente continua sem acessar a janela ao carregar (RN-10). Se a designer pedir que só o foco por teclado role (D-05), ver o risco R-02.
-- **DT-03 Estilo do formato que rola (PROPOSTA, aguardando D-06):** `.uk-filter-group--scroll` com `flex-wrap: nowrap` e `overflow-x: auto`; os botões dentro dele sem encolher e com o rótulo em uma linha. Sem `scroll-behavior`. O contorno de foco não pode ser cortado pela borda da área de rolagem (D-06). Nada muda na regra base `.uk-filter-group`, que tem teste dizendo que ela não declara `overflow`.
+- **DT-01 Modo único:** ativo é `option.value === value`. Clique no inativo chama `onChange(option.value)`. Clique no ativo: com `allowNone`, `onChange(undefined)`; sem, nenhuma chamada (D-03). Valor fora das opções não marca nenhum botão (sai naturalmente da comparação).
+- **DT-02 Rolagem do foco:** só com `layout="scroll"`, no `onFocus` de cada botão, `event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })`. Sem `behavior`: o padrão do navegador é rolar sem animação, a menos que o CSS peça rolagem suave, e o bloco do grupo não pede (o estilo do formato que rola não declara `scroll-behavior`). Por isso o comportamento é o mesmo com movimento reduzido. Chamado só dentro do evento, então o componente continua sem acessar a janela ao carregar (RN-10). Vale para qualquer foco (D-05), como o portfólio faz hoje; se a designer pedir que só o foco por teclado role, ver o risco R-02.
+- **DT-03 Estilo do formato que rola (PROPOSTA de D-06 e D-07, adotada como base):** `.uk-filter-group--scroll` com `flex-wrap: nowrap` e `overflow-x: auto`; os botões dentro dele sem encolher e com o rótulo em uma linha. Sem `scroll-behavior`. O contorno de foco não pode ser cortado pela borda da área de rolagem: a barra ganha folga interna igual à espessura do contorno mais o afastamento do foco, com os tokens que o foco já usa (`border-width-active` e `focus-offset`), e a barra de rolagem fica a padrão do navegador, sem esconder (D-06). Nada muda na regra base `.uk-filter-group`, que tem teste dizendo que ela não declara `overflow`.
 - **DT-04 Teclado nos testes:** o projeto não tem biblioteca de simulação de teclado. Os testes provam que os botões são nativos, recebem foco e respondem ao clique (o navegador transforma Enter e Espaço em clique no botão nativo); a navegação real por Tab fica com o QA (D-06 da #15).
 - **DT-05 Rolagem nos testes:** o jsdom não tem `scrollIntoView` e não rola. O teste define um dublê em `HTMLElement.prototype.scrollIntoView` (com `vi.fn()`, restaurado ao fim de cada teste), foca o botão e confere a chamada exata `{ block: "nearest", inline: "nearest" }`, sem `behavior`, chamada uma vez e no botão focado. Com `layout="wrap"` e sem `layout`, confere que não houve chamada. A rolagem real fica com o QA no Chrome.
 
@@ -165,7 +172,7 @@ Novas: `uk-filter-group--scroll`. As existentes (`uk-filter-group`, `uk-filter-g
 
 - **R-01 Teste de tipos contra a união:** o teste "recusa nome, opções, valor ou ação faltando" usa `ComponentProps<typeof FilterGroup>` e `Omit`. Com a união, ele precisa continuar passando sem alteração. Se não passar, o dev para e avisa a orchestrator em vez de mexer no teste.
 - **R-02 Foco por teclado ou por clique:** o jsdom não distingue foco por teclado de foco por clique, e o Safari não foca botão no clique. Se a designer pedir rolagem só no foco por teclado, a decisão técnica muda (conferir `:focus-visible` no evento) e o teste precisa de outra estratégia; a especificação é atualizada antes.
-- **R-03 Contorno de foco cortado:** a área com rolagem corta o que passa da borda dela, inclusive o contorno de foco afastado do botão. A designer define a folga (D-06); o QA confere no Chrome.
+- **R-03 Contorno de foco cortado:** a área com rolagem corta o que passa da borda dela, inclusive o contorno de foco afastado do botão. A folga recomendada está em DT-03 (D-06); a designer pode ajustá-la e o QA confere no Chrome.
 - **R-04 Amostras e hidratação:** amostras novas só com valores iniciais fixos, para o desenho do servidor e o do navegador baterem.
 
 ## Plano de execução
@@ -174,13 +181,13 @@ Preparação: a worktree ainda não tem as dependências; rode `npm ci` nela ant
 
 Nenhuma tarefa mexe em conteúdo sincronizado (`agents/`, `rules/`, `skills/`, `templates/`, `catalog.json`, `profiles/`).
 
-Um dev só (dev-frontend). T1 e T2 mexem no mesmo componente e no mesmo arquivo de teste, então T2 só começa depois do commit de T1. T3 mexe só no arquivo de estilos e nos testes de estilo, com o nome da classe fixado no Desenho, então é de fato independente de T1 e T2. T4 usa as propriedades e a classe novas e espera T2 e T3. T5 descreve o que foi entregue e espera T4. Cada tarefa vira um commit com teste e código juntos (`Feat :sparkles: [#55] ...`), com o teste escrito primeiro e visto falhando.
+Um dev só (dev-frontend). T1 e T2 mexem no mesmo componente e no mesmo arquivo de teste, então T2 só começa depois do commit de T1. T3 mexe só no arquivo de estilos e nos testes de estilo, com o nome da classe fixado no Desenho, então é de fato independente de T1 e T2. T4 usa as propriedades e a classe novas e espera T2 e T3. T5 descreve o que foi entregue e espera T4. T6 (histórico de mudanças) mexe só no histórico, que nenhuma outra tarefa toca, e descreve o que o kit ganha, já fixado nesta especificação; por isso pode rodar ao mesmo tempo que T4. Cada tarefa vira um commit com teste e código juntos (`Feat :sparkles: [#55] ...`), com o teste escrito primeiro e visto falhando.
 
-As tarefas marcadas como PROPOSTA só começam depois da resposta da designer em Dúvidas: T1 espera D-01 a D-04; T2 espera D-05; T3 espera D-06 e D-07.
+As tarefas seguem as recomendações das D-01 a D-07 sem esperar a resposta da designer (decisão da orchestrator, pela instrução do usuário de seguir o recomendado). Se a Rika divergir, a especificação é ajustada em commit novo e a tarefa afetada é refeita a partir dela.
 
 - **Fase 1:** T1 [P] e T3 [P] (arquivos diferentes), depois T2 (depois do commit de T1).
   - Gate de fase: `npm run typecheck`, `npm run build`, `npm test` (testes de lógica e de componentes), `npm run catalog`.
-- **Fase 2 (sequencial):** T4.
+- **Fase 2:** T4 [P] e T6 [P].
   - Gate de fase: o mesmo da Fase 1. Depois, validação da designer, conferência do QA no catálogo aberto no Chrome (CA-25, CA-29, CA-30) e revisão.
 - **Fase 3 (wiki, só depois do aviso da orchestrator):** T5.
   - Gate de fase: releitura da página e `git show --stat HEAD` no clone da wiki.
@@ -192,11 +199,11 @@ As tarefas marcadas como PROPOSTA só começam depois da resposta da designer em
 - **O quê:** acrescentar ao grupo de filtros o modo único, com a opção "permitir nenhum", no tipo discriminado do Desenho, mantendo o modo de vários como padrão.
 - **Onde:** `src/components/FilterGroup.tsx`, `src/components/test/FilterGroup.test.tsx`, `src/components/test/FilterGroup.server.test.ts`.
 - **Dev:** dev-frontend.
-- **Depende de:** nada (começa depois da resposta da designer em D-01 a D-04).
+- **Depende de:** nada.
 - **Reaproveita:** o tipo discriminado por `allowNone` do `RadioChipGroup` como modelo, o `renderGroup` e o `runAxe` dos testes atuais, e o `renderOnServer`.
 - **Atende:** RN-01 a RN-04, RN-09 a RN-17; CA-01 a CA-04, CA-07 a CA-20, CA-27 (modos).
 - **Pronto quando:**
-  - Testes novos cobrem: CA-02 (vários explícito igual ao padrão); CA-08, CA-09 (avisa um valor, nunca lista); CA-10 conforme D-03; CA-11, CA-12; CA-13 (só um `aria-pressed="true"` e ícone visível só nele pela classe); CA-14; CA-15 (valor fora das opções); CA-17 (botões nativos, focáveis, na ordem); CA-18 (opções vazias não renderizam nada); CA-19 (um único filtro, com e sem "permitir nenhum"); CA-20 (verificação de acessibilidade sem e com ativo); CA-16 por `expectTypeOf` (aceita e recusa as combinações da tabela).
+  - Testes novos cobrem: CA-02 (vários explícito igual ao padrão); CA-08, CA-09 (avisa um valor, nunca lista); CA-10 (clicar no ativo não chama a ação); CA-11, CA-12; CA-13 (só um `aria-pressed="true"` e ícone visível só nele pela classe); CA-14; CA-15 (valor fora das opções); CA-17 (botões nativos, focáveis, na ordem); CA-18 (opções vazias não renderizam nada); CA-19 (um único filtro, com e sem "permitir nenhum"); CA-20 (verificação de acessibilidade sem e com ativo); CA-16 por `expectTypeOf` (aceita e recusa as combinações da tabela).
   - Teste de servidor novo para o modo único com um ativo.
   - Nenhum teste existente do arquivo foi alterado; todos passam (CA-01). Se o teste de tipos atual falhar contra a união (R-01), o dev para e avisa a orchestrator.
   - Nenhuma conversão de tipo no componente nem nos testes.
@@ -211,7 +218,7 @@ As tarefas marcadas como PROPOSTA só começam depois da resposta da designer em
 - **O quê:** acrescentar a propriedade de formato (`layout`, padrão `"wrap"`), aplicar a classe `uk-filter-group--scroll` no formato que rola e, só nele, trazer o botão focado para a parte visível.
 - **Onde:** `src/components/FilterGroup.tsx`, `src/components/test/FilterGroup.test.tsx`, `src/components/test/FilterGroup.server.test.ts`.
 - **Dev:** dev-frontend.
-- **Depende de:** T1 (mesmos arquivos; começa só depois do commit de T1) e da resposta da designer em D-05.
+- **Depende de:** T1 (mesmos arquivos; começa só depois do commit de T1).
 - **Reaproveita:** os testes e o `renderGroup` de T1; a técnica de DT-05.
 - **Atende:** RN-01, RN-10, RN-18 a RN-21; CA-01, CA-22, CA-23 (pela chamada sem animação), CA-24, CA-26, CA-27 (formatos), CA-28.
 - **Pronto quando:**
@@ -230,11 +237,11 @@ As tarefas marcadas como PROPOSTA só começam depois da resposta da designer em
 - **O quê:** acrescentar ao bloco do grupo de filtros a regra da classe `uk-filter-group--scroll` (uma linha, rolagem horizontal, botões sem encolher, contorno de foco sem corte), sem mexer na regra base.
 - **Onde:** `src/styles/components.css` (bloco `uk-filter-group`), `src/styles/test/filterGroup.test.ts`, `src/styles/test/effectiveStyle.test.ts`.
 - **Dev:** dev-frontend.
-- **Depende de:** nada (começa depois da resposta da designer em D-06 e D-07).
+- **Depende de:** nada.
 - **Reaproveita:** `findRules`, `removeMediaBlocks`, `extractMediaBlocks` e `effectiveValue` dos testes de estilo atuais.
 - **Atende:** RN-04 a RN-08, RN-18; CA-01, CA-05, CA-06, CA-21, CA-29, CA-30.
 - **Pronto quando:**
-  - Testes novos cobrem: `.uk-filter-group--scroll` declara `flex-wrap: nowrap` e `overflow-x: auto` e não declara `scroll-behavior`; os botões dentro dele não encolhem e o rótulo não quebra; a folga do contorno de foco definida pela designer (D-06); a regra efetiva de passagem do ponteiro sobre o ativo continua com o destaque do ativo também dentro de `uk-filter-group--scroll` (CA-05).
+  - Testes novos cobrem: `.uk-filter-group--scroll` declara `flex-wrap: nowrap` e `overflow-x: auto` e não declara `scroll-behavior`; os botões dentro dele não encolhem e o rótulo não quebra; a folga interna para o contorno de foco com `border-width-active` e `focus-offset` (DT-03); a regra efetiva de passagem do ponteiro sobre o ativo continua com o destaque do ativo também dentro de `uk-filter-group--scroll` (CA-05).
   - A regra base `.uk-filter-group` não muda; os testes atuais de estilo e de regra efetiva passam sem alteração (CA-01).
   - Nenhuma regra nova de transição, de cores forçadas ou de movimento reduzido é necessária; se for, a designer confirma antes.
   - Commit: `Feat :sparkles: [#55] Adiciona o estilo da barra de filtros que rola`.
@@ -243,7 +250,7 @@ As tarefas marcadas como PROPOSTA só começam depois da resposta da designer em
 - **Modelo:** economico.
 - **Status:** pendente.
 
-### T4 Amostras do catálogo para o modo único e o formato que rola
+### T4 [P] Amostras do catálogo para o modo único e o formato que rola
 
 - **O quê:** acrescentar ao catálogo amostras com estado próprio do modo único (com e sem "permitir nenhum") e do formato que rola, mantendo a amostra atual como está.
 - **Onde:** `src/catalog/formSamples.tsx`, `src/catalog/test/formSamples.test.tsx`.
@@ -285,17 +292,37 @@ As tarefas marcadas como PROPOSTA só começam depois da resposta da designer em
 - **Modelo:** economico.
 - **Status:** pendente.
 
+### T6 [P] Linha do histórico de mudanças
+
+- **O quê:** acrescentar uma linha só à seção "Não publicado" do histórico de mudanças, dizendo que o grupo de filtros ganhou o modo de escolha única e a barra que rola com o botão focado sempre à vista.
+- **Onde:** `CHANGELOG.md` na raiz.
+- **Dev:** dev-frontend.
+- **Depende de:** T2 e T3 (a linha descreve o que foi entregue).
+- **Reaproveita:** o formato das linhas da versão 1.1.0-rc.1.
+- **Atende:** RN-24; CA-33.
+- **Pronto quando:**
+  - Se a seção `## Não publicado` ainda não existe nesta branch (a #59 a cria), ela é criada acima da versão `1.1.0-rc.1`, com esse título exato, para a mescla com a #59 e as outras issues da rc.2 ser só de soma de linhas.
+  - Uma linha só, em linguagem simples, sem caminho de arquivo nem código.
+  - A seção da versão 1.1.0-rc.1 não muda, e o teste de documentação do pacote, que confere o título da versão atual, passa sem alteração.
+  - Commit: `Docs :bulb: [#55] Registra no histórico o filtro de escolha única e a barra que rola`.
+- **Teste:** nenhum novo (só documentação); o teste existente da documentação do pacote cobre o histórico.
+- **Gate:** `npm run typecheck` e `node --test scripts/test/packageDocs.test.ts`. Formatação e lint não se aplicam.
+- **Modelo:** economico.
+- **Status:** pendente.
+
 ## Dúvidas
 
 Para a designer (Rika), sobre as propostas
 
-- **D-01** Confirma a propriedade de seleção com "vários" (padrão) e "único", e o tipo discriminado do Desenho, sem conversões de tipo? (RN-12, RN-15)
-- **D-02** No modo único sem "permitir nenhum", o grupo pode começar sem nenhum ativo (o valor pode faltar), mesmo que depois do primeiro clique nunca volte a ficar sem? A proposta é que pode, porque a pessoa ainda não escolheu nada; o grupo de chips exclusivos, ao contrário, exige um valor nesse caso. (RN-15)
-- **D-03** No modo único sem "permitir nenhum", clicar no filtro ativo mantém o filtro ativo (RN-14). Nesse clique, o grupo não avisa quem usa (proposta, como o grupo de chips exclusivos) ou avisa de novo o mesmo valor? (CA-10)
-- **D-04** Confirma manter os botões que dizem se estão ativos no modo único, com só um anunciado como ativo, em vez de trocar para o papel de opções exclusivas? (RN-16)
-- **D-05** A rolagem até o botão vale para qualquer foco (proposta: mais simples, e o botão clicado já está quase todo à vista) ou só para o foco pelo teclado? Se for só pelo teclado, o desenho e o teste mudam (R-02). (RN-19)
-- **D-06** No formato que rola: que folga a barra deixa para o contorno de foco não ser cortado pela borda da área de rolagem, e a barra de rolagem fica visível, discreta ou escondida? (DT-03, R-03)
-- **D-07** Confirma a propriedade de formato com "quebrar linha" (padrão) e "rolar", e que o formato que rola não tem sombras nem botões nas pontas? (RN-18)
+Sem resposta da Rika até a aprovação, cada uma segue a recomendação abaixo, que é a base da implementação (decisão da orchestrator, pela instrução do usuário de seguir o recomendado). Continuam abertas para a Rika: se ela divergir, a especificação é ajustada em commit novo.
+
+- **D-01** Confirma a propriedade de seleção com "vários" (padrão) e "único", e o tipo discriminado do Desenho, sem conversões de tipo? (RN-12, RN-15) Recomendação seguida: sim.
+- **D-02** No modo único sem "permitir nenhum", o grupo pode começar sem nenhum ativo (o valor pode faltar), mesmo que depois do primeiro clique nunca volte a ficar sem? A proposta é que pode, porque a pessoa ainda não escolheu nada; o grupo de chips exclusivos, ao contrário, exige um valor nesse caso. (RN-15) Recomendação seguida: pode começar sem ativo.
+- **D-03** No modo único sem "permitir nenhum", clicar no filtro ativo mantém o filtro ativo (RN-14). Nesse clique, o grupo não avisa quem usa (proposta, como o grupo de chips exclusivos) ou avisa de novo o mesmo valor? (CA-10) Recomendação seguida: não avisa.
+- **D-04** Confirma manter os botões que dizem se estão ativos no modo único, com só um anunciado como ativo, em vez de trocar para o papel de opções exclusivas? (RN-16) Recomendação seguida: sim.
+- **D-05** A rolagem até o botão vale para qualquer foco (proposta: mais simples, e o botão clicado já está quase todo à vista) ou só para o foco pelo teclado? Se for só pelo teclado, o desenho e o teste mudam (R-02). (RN-19) Recomendação seguida: qualquer foco.
+- **D-06** No formato que rola: que folga a barra deixa para o contorno de foco não ser cortado pela borda da área de rolagem, e a barra de rolagem fica visível, discreta ou escondida? (DT-03, R-03) Recomendação seguida: folga igual à espessura do contorno mais o afastamento do foco, e a barra de rolagem padrão do navegador, sem esconder.
+- **D-07** Confirma a propriedade de formato com "quebrar linha" (padrão) e "rolar", e que o formato que rola não tem sombras nem botões nas pontas? (RN-18) Recomendação seguida: sim, sem sombras nem botões.
 
 Para o product-owner
 
@@ -308,3 +335,5 @@ Só o usuário responde
 Decididas
 
 - **U-01** (decidida pela instrução do usuário de seguir o recomendado) A amostra do modo único sem "permitir nenhum" começa com um filtro ativo, de valor inicial fixo; a amostra com "permitir nenhum" começa sem nenhum ativo. O exemplo da wiki segue o mesmo. Isso vale para o catálogo e a wiki e não decide a D-02, que continua com a designer.
+  - Confirmada pelo que o portfólio faz hoje (lido pela orchestrator no filtro e na barra de filtros dos projetos do portfólio): o filtro de tipo tem uma opção "todos", começa com um valor ativo e mantém o valor ao clicar de novo no ativo, o que equivale ao modo único sem "permitir nenhum"; o filtro de categoria começa sem valor e desativa ao clicar no ativo, o que equivale ao modo único com "permitir nenhum".
+  - O portfólio traz o botão para a parte visível em todo foco, rolando o mínimo necessário e sem animação, coerente com a D-05 e o DT-02. Lá quem rola é a barra que contém os dois grupos, e não cada grupo; trazer o botão para a parte visível rola também a área que o contém, então o portfólio continua funcionando com o grupo no formato padrão dentro da própria barra.
