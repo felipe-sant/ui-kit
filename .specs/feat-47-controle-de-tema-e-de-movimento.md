@@ -233,7 +233,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** unitário (Vitest) e de servidor (node:test). Deve falhar primeiro: "aplicar sistema tira o atributo de tema da raiz".
 - **Gate:** `npx tsc` e `npm test`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 41af647, com a correção O1 da QA em c057381. Vermelho: módulo inexistente nos testes de aplicação de tema e de movimento e do leitor da preferência do sistema; no O1, os testes "aplicar o valor que já está na raiz não escreve de novo no atributo" (tema e movimento) falharam antes da correção. Gate verde no gate final (T8).
 
 ### T1b Ícone de sistema (dispensada)
 
@@ -273,7 +273,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "o grupo anuncia três opções com a do valor recebido selecionada".
 - **Gate:** `npx tsc` e `npm test`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit b971fa1. Vermelho: módulo do controle de tema inexistente. Um teste de setas estava errado no próprio teste (não respeitava o valor controlado) e foi corrigido antes do commit. Gate verde no gate final (T8).
 
 ### T3 [P] Controle de movimento: botão pressionado, estado do sistema, servidor e ativação
 
@@ -297,7 +297,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "sem escolha e com o sistema pedindo movimento reduzido, o botão aparece pressionado".
 - **Gate:** `npx tsc` e `npm test`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 9346a8d. Vermelho: módulo do controle de movimento inexistente. Gate verde no gate final (T8).
 
 ### T4 Exportações do kit
 
@@ -311,7 +311,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** de build (node:test). Deve falhar primeiro: "exporta exatamente os componentes do kit", com os dois nomes novos na lista.
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita, commit 2fd74d3. Vermelho: 2 testes do teste de build ("exporta exatamente os componentes" e a checagem de tipos do projeto consumidor). Gate verde no gate final (T8).
 
 ### T5 Visual dos dois controles
 
@@ -325,7 +325,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "no alto contraste, a opção selecionada do tema usa cor do sistema".
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 54cd0fd, com o auxiliar de cascata dos testes de estilo feito em TDD e os testes de estilo dos dois controles (47 vermelhos antes do CSS); ce4115f ajusta o nome "Reduzir movimento" no catálogo. Gate verde no gate final (T8).
 
 ### T6 Catálogo: amostras interativas dos dois controles
 
@@ -345,7 +345,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** unitário (Vitest, montando as amostras). Deve falhar primeiro: "a amostra do controle de tema escolhe escuro e a página fica com o tema escuro".
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita, commit 456bb50. Vermelho: módulo das amostras de preferência inexistente. Gate verde no gate final (T8).
 
 ### T6b Catálogo: cabeçalho usa o controle de tema do kit
 
@@ -365,7 +365,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** unitário (Vitest e node:test). Deve falhar primeiro: "o cabeçalho do catálogo mostra o grupo de tema do kit com a escolha guardada selecionada".
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita junto com a T6, no commit 456bb50, conforme o relato. Pela D-03, foram removidos o teste do botão de tema antigo do catálogo e o CSS desses botões, e foram alterados 2 testes da geração da página do catálogo (os que exigiam os botões antigos de escolha de tema e o clique neles). Gate verde no gate final (T8).
 
 ### T7 Wiki: páginas, script de exemplo e listas
 
@@ -384,7 +384,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura das páginas e `git show --stat HEAD` no clone. Sem typecheck: não muda código.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita, commit local 8c91c9e no clone da wiki, sem push.
 
 ### T8 Gate final
 
@@ -398,7 +398,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** nenhum novo.
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita: mesclagem com a `main` em 9551b33; gate em c057381 com `npx tsc` ok, 684 testes de node e 780 de componentes, `npm run build` e `npm run catalog` ok.
 
 ## Achados da revisão e da QA
 
