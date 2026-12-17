@@ -4,8 +4,9 @@ import CopyButton from "../components/CopyButton.tsx"
 import FallbackImage from "../components/FallbackImage.tsx"
 import SkipLink from "../components/SkipLink.tsx"
 import VisuallyHidden from "../components/VisuallyHidden.tsx"
-import overlaySamples from "./overlaySamples.tsx"
 import behaviorSamples from "./behaviorSamples.tsx"
+import formSamples from "./formSamples.tsx"
+import overlaySamples from "./overlaySamples.tsx"
 
 const LOADED_IMAGE_SOURCE = `data:image/svg+xml,${encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><rect width="320" height="180" fill="#7a5af8"/></svg>'
@@ -86,6 +87,7 @@ const componentSamples: ComponentSample[] = [
         render: () => <FallbackImage src="imagem-que-nao-existe.png" alt="Imagem que não existe" />
     },
     ...overlaySamples,
+    ...formSamples,
     ...behaviorSamples
 ]
 
