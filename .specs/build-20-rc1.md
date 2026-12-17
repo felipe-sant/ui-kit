@@ -5,6 +5,7 @@
 > Tamanho: grande
 > Branch: build/20-rc1
 > Criada em: 2026-12-17
+> Aprovação: orchestrator, pela instrução do usuário de seguir o recomendado, informado ao usuário (2026-12-17)
 
 Issue: #20
 
@@ -14,7 +15,7 @@ Deixar o pacote pronto para a primeira pré-versão pública, `1.1.0-rc.1`, e pr
 
 A publicação em si é feita pelo dono do projeto, com o login dele e verificação em duas etapas. Nenhum agente publica o pacote nem guarda credencial do npm.
 
-Divergência registrada: a issue #20 ainda fala em `1.0.0-rc.1`, mas a decisão atual é `1.1.0-rc.1`. Esta especificação segue `1.1.0-rc.1`. Por decisão do usuário, a issue não é editada: as correções (versão `1.1.0-rc.1` e cinco arquivos de estilo, não quatro) vão na descrição do PR.
+Divergência registrada: a issue #20 ainda fala em `1.0.0-rc.1`, mas a decisão atual é `1.1.0-rc.1`. Esta especificação segue `1.1.0-rc.1`. Por decisão da orchestrator (pela instrução do usuário de seguir o recomendado, informada ao usuário), a issue não é editada: as correções (versão `1.1.0-rc.1` e cinco arquivos de estilo, não quatro) vão na descrição do PR.
 
 ## Regras
 
@@ -30,10 +31,10 @@ Divergência registrada: a issue #20 ainda fala em `1.0.0-rc.1`, mas a decisão 
 - RN-10: React e React DOM na versão 19 são exigidos de quem instala. Os pacotes do Markdown são opcionais. (product-owner)
 - RN-11: Nenhum segredo (credencial, chave ou arquivo de ambiente) entra no repositório nem no pacote. (issue #20; padrão de segurança)
 - RN-12: A versão final só sai quando o portfólio usar 100% do kit e o dono aprovar. Esta tarefa não publica a versão final. (issue #20)
-- RN-13: O dev prepara o commit de publicação sem publicar: ele tira a marca de não publicável e troca a proteção da issue #4 pela exigência, no próprio manifesto, de que a publicação use a etiqueta `next`. O commit passa pelo PR com CI verde; depois do merge, o dono publica e cria a etiqueta git a partir desse commit da branch principal. (usuário)
-- RN-14: A etiqueta `latest` nunca aponta para a pré-versão. Se o npm apontar `latest` para a rc na primeira publicação, o dono remove essa etiqueta. O guia avisa que a versão estável ainda não saiu. (usuário)
-- RN-15: O pacote só funciona em projetos de módulos modernos (`import`); projetos que usam `require` não têm suporte nesta pré-versão, e o guia registra essa limitação. (usuário)
-- RN-16: O autor do pacote é só o nome do dono, sem e-mail. A descrição e as palavras-chave são propostas pelo dev e aprovadas pela product-owner no PR. (usuário)
+- RN-13: O dev prepara o commit de publicação sem publicar: ele tira a marca de não publicável e troca a proteção da issue #4 pela exigência, no próprio manifesto, de que a publicação use a etiqueta `next`. O commit passa pelo PR com CI verde; depois do merge, o dono publica e cria a etiqueta git a partir desse commit da branch principal. (decidido pela orchestrator pela instrução do usuário de seguir o recomendado, informado ao usuário)
+- RN-14: A etiqueta `latest` nunca aponta para a pré-versão. Se o npm apontar `latest` para a rc na primeira publicação, o dono remove essa etiqueta. O guia avisa que a versão estável ainda não saiu. (decidido pela orchestrator pela instrução do usuário de seguir o recomendado, informado ao usuário)
+- RN-15: O pacote só funciona em projetos de módulos modernos (`import`); projetos que usam `require` não têm suporte nesta pré-versão, e o guia registra essa limitação. (decidido pela orchestrator pela instrução do usuário de seguir o recomendado, informado ao usuário)
+- RN-16: O autor do pacote é só o nome do dono, sem e-mail. A descrição e as palavras-chave são propostas pelo dev e aprovadas pela product-owner no PR. (decidido pela orchestrator pela instrução do usuário de seguir o recomendado, informado ao usuário)
 
 ## Critérios de aceite
 
@@ -68,7 +69,7 @@ Divergência registrada: a issue #20 ainda fala em `1.0.0-rc.1`, mas a decisão 
 - Publicação automática pelo CI.
 - Migração do portfólio para o kit.
 - Suporte a projetos no formato antigo de módulos do Node (`require`): limitação registrada no guia (RN-15).
-- Editar a issue #20: as correções vão na descrição do PR (decisão do usuário).
+- Editar a issue #20: as correções vão na descrição do PR (decidido pela orchestrator pela instrução do usuário de seguir o recomendado, informado ao usuário).
 
 ## Desenho
 
@@ -261,7 +262,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Reaproveita: o teste "fica marcado como privado" do teste de conteúdo, que é substituído.
 - Atende: RN-02, RN-05, RN-13; CA-08, CA-14
 - Pronto quando:
-  - O teste "fica marcado como privado" é trocado por um que exige `publishConfig.tag` igual a `next` e a ausência de `private`. A troca é exigida pela RN-13 (decisão do usuário) e é explicada na mensagem do commit; não é ajuste para o teste passar.
+  - O teste "fica marcado como privado" é trocado por um que exige `publishConfig.tag` igual a `next` e a ausência de `private`. A troca é exigida pela RN-13 (decidido pela orchestrator pela instrução do usuário de seguir o recomendado, informado ao usuário) e é explicada na mensagem do commit; não é ajuste para o teste passar.
   - O manifesto não tem mais `private` e tem `publishConfig.tag` igual a `next`.
   - O arquivo de travamento não muda; se mudar, parar e relatar.
   - O dev não roda `npm publish`, nem com `--dry-run`, e não faz login no npm.
@@ -274,4 +275,4 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 
 ## Dúvidas
 
-Nenhuma. Respondidas pelo usuário (repassadas pelo dev-devops em 2026-12-17): commit de publicação preparado pelo dev, com a exigência da etiqueta `next` (RN-13); `latest` nunca na rc, e o dono remove a etiqueta se o npm a puser (RN-14); publicação a partir da branch principal depois do merge (RN-13); sem suporte a `require`, registrado no guia (RN-15); descrição e palavras-chave propostas pelo dev e aprovadas pela product-owner, autor só com o nome (RN-16); escopo e verificação em duas etapas no passo a passo do dono (T6); correções da issue na descrição do PR.
+Nenhuma. As antigas PO-01 a PO-05 e U-01, incluída a nota da PO-02 sobre o CA-06, foram respondidas em 2026-12-17: decidido pela orchestrator pela instrução do usuário de seguir o recomendado, informado ao usuário (repassado pelo dev-devops). Decisões: commit de publicação preparado pelo dev, com a exigência da etiqueta `next` (RN-13); `latest` nunca na rc, e o dono remove a etiqueta se o npm a puser (RN-14); publicação a partir da branch principal depois do merge (RN-13); sem suporte a `require`, registrado no guia (RN-15); descrição e palavras-chave propostas pelo dev e aprovadas pela product-owner, autor só com o nome (RN-16); correções da issue na descrição do PR. A U-02 (escopo no npm e verificação em duas etapas) continua com o usuário, no passo a passo do dono (T6), assim como a própria publicação.
