@@ -70,10 +70,10 @@ Divergência registrada: a issue #20 ainda fala em `1.0.0-rc.1`, mas a decisão 
 - Pontos de entrada: a biblioteca, `./tokens.css`, `./fonts.css`, `./base.css`, `./components.css`, `./markdown` e `./markdown.css`. A biblioteca e o Markdown só têm a condição `import` (módulos modernos), sem `default` nem `require`. O `package.json` não é exportado. Não há `sideEffects`.
 - Lista de arquivos publicados: `dist/index.js`, `dist/**/*.d.ts`, `dist/components.css`, `dist/tokens.css`, `dist/fonts.css`, `dist/base.css`, `dist/markdown.js`, `dist/markdown.css` e `fonts/`. Os estilos ficam dentro de `dist/`, não na raiz.
 - Medição de `npm pack --dry-run --json` depois de `npm run build`: 72 arquivos, 228.987 bytes compactados e 324.299 bytes descompactados. Sem gerar antes, o relatório mostra só 12 arquivos e não serve como medida.
-- A biblioteca é um único arquivo que importa `react`, `react-dom` e `react/jsx-runtime` de fora. O Markdown importa de fora os cinco pacotes opcionais. O estado de módulo das camadas (`src/components/layer/layerStack.ts`) é só uma lista vazia e um mapa, sem efeito ao importar.
-- O teste de conteúdo (`scripts/test/packageContents.test.ts`) afirma `private === true` e `version === "1.0.0"`. Mudar a versão é exigido pela RN-01 e é feito de forma explícita na T1. A afirmação de não publicável continua até o passo do dono (RN-05, dúvida PO-01).
+- A biblioteca é um único arquivo que importa `react`, `react-dom` e `react/jsx-runtime` de fora. O Markdown importa de fora os cinco pacotes opcionais. O estado de módulo das camadas (Modal, Lightbox e menus) é só uma lista vazia e um mapa, sem efeito ao importar.
+- O teste de conteúdo do pacote afirma que ele é não publicável e que a versão é `1.0.0`. Mudar a versão é exigido pela RN-01 e é feito de forma explícita na T1. A afirmação de não publicável continua até o passo do dono (RN-05, dúvida PO-01).
 - Não há README nem CHANGELOG na raiz. O npm inclui o README sozinho, mas não o CHANGELOG: ele precisa entrar na lista de arquivos.
-- Já existe `src/testing/renderOnServer.ts`, que renderiza componentes no servidor.
+- Já existe um utilitário de teste que renderiza componentes no servidor.
 
 ### Contratos
 
@@ -95,9 +95,9 @@ Um único dev (dev-devops, Caio), mais o dono na fase 4. Cada tarefa é um commi
 
 O pedido previa uma fase só de testes vermelhos e outra de implementação. Como o padrão de testes proíbe commit com teste quebrado, cada tarefa escreve o teste primeiro, vê ele falhar pelo motivo certo, implementa e só então commita. O "vermelho primeiro" fica registrado na evidência de cada tarefa.
 
-- Fase 1 (sequencial): T1 → T2. As duas mexem no manifesto e no teste de conteúdo, por isso não rodam juntas.
+- Fase 1: T1, depois T2 [P] e T5 [P]. T1 e T2 mexem no manifesto e no teste de conteúdo, por isso não rodam juntas; a T5 só depende da T1 e do contrato 1 e mexe em outro repositório.
   - Gate de fase: `npm run typecheck && npm run build && npm test && npm run catalog`.
-- Fase 2 (paralelo): T3 [P] e T5 [P]. A T5 só depende do contrato 1 e mexe em outro repositório.
+- Fase 2 (sequencial): T3.
   - Gate de fase: `npm run typecheck && npm run build && npm test && npm run catalog`.
 - Fase 3 (sequencial): T4, depois da evidência da T3. Ao fim, o PR é aberto e o CI (`verificacao`) precisa ficar verde.
   - Gate de fase: `npm run typecheck && npm run build && npm test && npm run catalog` e CI verde no PR.
@@ -127,7 +127,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Modelo: economico
 - Status: pendente
 
-### T2 - Guia de uso, histórico de mudanças, lista exata e tamanho
+### T2 - Guia de uso, histórico de mudanças, lista exata e tamanho [P]
 
 - O quê: criar o guia de uso e o histórico de mudanças seguindo os contratos 1 e 2, incluí-los no pacote e conferir por teste a lista exata, o tamanho, as licenças e a ausência de credenciais.
 - Onde: `README.md` e `CHANGELOG.md` (novos, na raiz), campo `files` de `package.json` (acrescenta `CHANGELOG.md`), `scripts/test/packageContents.test.ts` e um arquivo de teste novo para o guia e o histórico (por exemplo `scripts/test/packageDocs.test.ts`).
@@ -149,7 +149,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Modelo: padrao
 - Status: pendente
 
-### T3 - Prova do projeto limpo [P]
+### T3 - Prova do projeto limpo
 
 - O quê: provar que um projeto novo, fora do repositório, instala o pacote gerado e usa estilos, fontes, tipos, renderização no servidor e Markdown opcional, de forma automática quando der.
 - Onde: arquivo de teste novo em `scripts/test/` (por exemplo `consumerProject.test.ts`) e, se preciso, arquivos de apoio do projeto limpo em `scripts/test/fixtures/consumer/`. A pasta de trabalho é criada no diretório temporário do sistema e apagada ao fim.
@@ -244,8 +244,8 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 ## Dúvidas
 
 Product-owner:
-- PO-01: O teste atual exige que o pacote seja não publicável. Se o commit de publicação só tirar a marca, o CI fica vermelho e CA-08 não se cumpre. Quem prepara esse commit (o dev, em PR para o dono revisar, ou o dono) e como fica a proteção? Recomendação: o dev prepara o commit sem publicar, trocando o teste de "não publicável" por um que exige `publishConfig.tag` igual a `next`, para que a regra da etiqueta fique no próprio manifesto e uma publicação sem `--tag` não caia em `latest`; o dono revisa, publica a partir dele e só então ele vai para a branch principal.
-- PO-02: Num pacote que nunca foi publicado, o npm costuma apontar `latest` para a primeira versão publicada, mesmo com `--tag next`, e não deixa remover `latest`. Se isso se confirmar, a parte de CA-06 que diz que `latest` não aponta para a rc é impossível na primeira publicação. Recomendação: aceitar e registrar que, até sair a `1.1.0` final, `latest` também aponta para a rc, e avisar no guia que a versão estável ainda não saiu. Não recomendado: publicar antes uma versão vazia só para ocupar `latest`.
+- PO-01: O teste atual exige que o pacote seja não publicável. Se o commit de publicação só tirar a marca, o CI fica vermelho e CA-08 não se cumpre. Quem prepara esse commit (o dev, em PR para o dono revisar, ou o dono) e como fica a proteção? Recomendação: o dev prepara o commit de publicação sem publicar, tirando a marca de não publicável e trocando o teste de "não publicável" por um que exige `publishConfig.tag` igual a `next`, para que a regra da etiqueta fique no próprio manifesto e uma publicação sem `--tag` não caia em `latest`. Esse commit passa pelo PR com CI verde; depois do merge, o dono publica e cria a etiqueta a partir desse commit da branch principal (igual à PO-03 e à T6).
+- PO-02: Num pacote que nunca foi publicado, o npm costuma apontar `latest` para a primeira versão publicada, mesmo com `--tag next`, e não deixa remover `latest`. Se isso se confirmar, a parte de CA-06 que diz que `latest` não aponta para a rc é impossível na primeira publicação. Recomendação: aceitar e registrar que, até sair a `1.1.0` final, `latest` também aponta para a rc, e avisar no guia que a versão estável ainda não saiu. Não recomendado: publicar antes uma versão vazia só para ocupar `latest`. A ajuda do npm instalado só diz que publicar com `--tag` não mexe em `latest`; o comportamento na primeira publicação é hipótese a confirmar na T7.
 - PO-03: A publicação e a etiqueta `v1.1.0-rc.1` saem de um commit da branch principal, depois do merge do PR? Recomendação: sim.
 - PO-04: O pacote só funciona em projetos de módulos modernos (`import`). Projetos que usam `require` ficam sem suporte. Isso fica registrado no guia como limitação, ou é preciso dar suporte? Recomendação: registrar a limitação, sem suporte a `require` nesta pré-versão.
 - PO-05: Texto da descrição e das palavras-chave. Recomendação: o dev propõe no PR e o PO aprova na revisão.
