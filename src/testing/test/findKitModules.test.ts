@@ -57,4 +57,25 @@ describe("findKitModules", () => {
 
         assert.ok(findKitModules(sourceFolder, ["testing", "catalog", "build"]).includes(nested))
     })
+
+    it("ordena pelo caminho completo, mesmo com arquivos criados fora de ordem", () => {
+        const orderFolder = mkdtempSync(join(tmpdir(), "ui-kit-find-order-"))
+        try {
+            const names = ["zeta/inner.ts", "zeta.ts", "mid/inner.ts", "mid.ts", "alpha/inner.ts", "alpha.ts"]
+            for (const name of names) {
+                mkdirSync(join(orderFolder, name, ".."), { recursive: true })
+                writeFileSync(join(orderFolder, name), "export default 1\n")
+            }
+
+            const paths = findKitModules(orderFolder, [])
+
+            assert.deepEqual(paths, [...paths].sort())
+            assert.deepEqual(
+                paths.map((path) => path.slice(orderFolder.length + 1)),
+                ["alpha.ts", "alpha/inner.ts", "mid.ts", "mid/inner.ts", "zeta.ts", "zeta/inner.ts"]
+            )
+        } finally {
+            rmSync(orderFolder, { recursive: true, force: true })
+        }
+    })
 })
