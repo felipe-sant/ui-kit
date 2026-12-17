@@ -1,6 +1,6 @@
 # Levar para o kit cinco componentes simples e genéricos do portfólio (lote B)
 
-> Status: em-revisao
+> Status: aprovada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/15-componentes-simples-e-genericos-lote-b
