@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactElement } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from "react"
 import { createPortal } from "react-dom"
 import IconButton from "./IconButton.tsx"
 import { isTopLayer } from "./layer/layerStack.ts"
@@ -24,6 +24,17 @@ type LightboxProps = {
     previousLabel: string
     nextLabel: string
     counterLabel: (position: number, total: number) => string
+}
+
+type ReservedFigureStyle = CSSProperties & { "--uk-lightbox-ratio": number }
+
+function isUsableRatio(ratio: number | undefined): ratio is number {
+    return ratio !== undefined && Number.isFinite(ratio) && ratio > 0
+}
+
+function widestRatio(images: LightboxImage[]): number | undefined {
+    const ratios = images.map((image) => image.aspectRatio).filter(isUsableRatio)
+    return ratios.length === 0 ? undefined : Math.max(...ratios)
 }
 
 function clampIndex(index: number, total: number): number {
@@ -61,11 +72,31 @@ function LightboxLayer({
     )
     const current = images[index]
     const total = images.length
+    const ratio = widestRatio(images)
+    const isReserved = ratio !== undefined
+    const figureRef = useRef<HTMLElement>(null)
+    const [isScrollable, setIsScrollable] = useState(false)
     const hasSeveralImages = total > 1
     const counterText = counterLabel(index + 1, total)
     const announcement = [counterText, current?.caption].filter(Boolean).join(" ")
 
     useLayer(overlayRef, onClose)
+
+    useEffect(() => {
+        const figure = figureRef.current
+        if (!isReserved || figure === null) {
+            setIsScrollable(false)
+            return
+        }
+
+        const measure = (): void => setIsScrollable(figure.scrollHeight > figure.clientHeight)
+
+        measure()
+        const observer = new ResizeObserver(measure)
+        observer.observe(figure)
+        Array.from(figure.children).forEach((child) => observer.observe(child))
+        return () => observer.disconnect()
+    }, [isReserved, index])
 
     function goTo(step: number): void {
         onIndexChange((index + step + total) % total)
@@ -91,6 +122,9 @@ function LightboxLayer({
         return () => document.removeEventListener("keydown", handleKeyDown)
     })
 
+    const image = <img src={current?.src} alt={current?.alt} className="uk-lightbox__image" />
+    const figureStyle: ReservedFigureStyle | undefined = ratio === undefined ? undefined : { "--uk-lightbox-ratio": ratio }
+
     return (
         <div ref={overlayRef} className="uk-lightbox" {...backdropHandlers}>
             <div ref={contentRef} role="dialog" aria-modal="true" aria-label={label} className="uk-lightbox__content">
@@ -106,8 +140,19 @@ function LightboxLayer({
                 {hasSeveralImages && (
                     <IconButton icon="chevronRight" label={nextLabel} className="uk-lightbox__next" onClick={() => goTo(1)} />
                 )}
-                <figure className="uk-lightbox__figure">
-                    <img src={current?.src} alt={current?.alt} className="uk-lightbox__image" />
+                <figure
+                    ref={figureRef}
+                    className={ratio === undefined ? "uk-lightbox__figure" : "uk-lightbox__figure uk-lightbox__figure--reserved"}
+                    style={figureStyle}
+                    tabIndex={isScrollable ? 0 : undefined}
+                >
+                    {ratio === undefined ? (
+                        image
+                    ) : (
+                        <div className="uk-lightbox__stage">
+                            <div className="uk-lightbox__frame">{image}</div>
+                        </div>
+                    )}
                     {current?.caption !== undefined && (
                         <figcaption className="uk-lightbox__caption">{current.caption}</figcaption>
                     )}
