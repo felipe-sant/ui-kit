@@ -14,6 +14,9 @@ interface DesignTokens {
         families?: Record<string, string>
         groups?: TextStyleGroup[]
     }
+    fontWeight?: { tokens: PlainToken[] }
+    letterSpacing?: { tokens: PlainToken[] }
+    lineHeight?: { tokens: PlainToken[] }
     spacing?: { tokens: PlainToken[] }
     radius?: { tokens: PlainToken[] }
     motion?: { tokens: MotionToken[] }

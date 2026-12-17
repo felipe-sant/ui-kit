@@ -88,6 +88,9 @@ const buildTokensCss = (tokens: DesignTokens): string => {
     const plain = [
         ...buildFamilyDeclarations(tokens.type?.families),
         ...buildTextStyleDeclarations(tokens.type?.groups),
+        ...buildPlainDeclarations(tokens.fontWeight?.tokens ?? []),
+        ...buildPlainDeclarations(tokens.letterSpacing?.tokens ?? []),
+        ...buildPlainDeclarations(tokens.lineHeight?.tokens ?? []),
         ...buildPlainDeclarations(tokens.spacing?.tokens ?? []),
         ...buildPlainDeclarations(tokens.radius?.tokens ?? []),
         ...buildMotionDeclarations(motionTokens),

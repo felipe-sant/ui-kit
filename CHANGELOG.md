@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## Não publicado
+
+- Os títulos `display`, `h1` e `h2` passam a variar com a largura da tela.
+- O texto do chip passa a ter 12px.
+- Novos tokens de peso de fonte (de regular a negrito), de espaçamento largo de letra e de altura de linha compacta.
+
 ## 1.1.0-rc.1 - 2026-12-17
 
 Primeira pré-versão pública, publicada com a etiqueta `next`.
