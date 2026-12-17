@@ -151,6 +151,7 @@ const buildCatalogHtml = (
 </head>
 <body>
 <header class="catalog-header">
+    <a href="#componentes" class="uk-skip-link">Pular para os componentes</a>
     <h1 class="catalog-title">Catálogo do ui-kit</h1>
     <div class="catalog-theme-toggle" data-component-sample="catalog-header-theme">${headerThemeToggleMarkup}</div>
 </header>

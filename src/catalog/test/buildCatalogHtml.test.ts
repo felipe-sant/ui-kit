@@ -130,6 +130,21 @@ describe("buildCatalogHtml", () => {
         assert.doesNotMatch(html, /<button[^>]*data-theme-choice/)
     })
 
+    it("põe o link de pular antes do controle de tema, como primeira parada do Tab", () => {
+        const html = buildCatalogHtml(createTokens(), [], [], '<div role="radiogroup"></div>')
+        const { document } = new JSDOM(html).window
+        const focusable = [...document.body.querySelectorAll("a[href], button, [role=radio]")]
+        const skipLink = document.body.querySelector("a.uk-skip-link")
+
+        assert.ok(skipLink)
+        assert.equal(focusable[0], skipLink)
+        assert.equal(skipLink.getAttribute("href"), "#componentes")
+        assert.equal(skipLink.textContent, "Pular para os componentes")
+        const themeGroup = document.body.querySelector('[role="radiogroup"]')
+        assert.ok(themeGroup)
+        assert.ok(skipLink.compareDocumentPosition(themeGroup) & document.DOCUMENT_POSITION_FOLLOWING)
+    })
+
     it("escapa o texto vindo dos tokens", () => {
         const tokens = createTokens({
             color: {
