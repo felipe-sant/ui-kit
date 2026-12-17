@@ -1022,3 +1022,58 @@ textarea.uk-text-field__control {
         color: GrayText;
     }
 }
+
+.uk-search-input {
+    position: relative;
+    width: 100%;
+}
+
+.uk-search-input__control {
+    width: 100%;
+    min-height: var(--hit-min);
+    padding: var(--space-3) var(--hit-min);
+    border: var(--border-width) solid var(--border-control);
+    border-radius: var(--radius);
+    background-color: var(--bg-page);
+    color: var(--text-strong);
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+}
+
+.uk-search-input__control::placeholder {
+    color: var(--text-weak);
+}
+
+.uk-search-input__control:focus-visible {
+    outline: var(--border-width-active) solid var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}
+
+.uk-search-input__control::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.uk-search-input__icon {
+    position: absolute;
+    inset-block: 0;
+    left: var(--space-4);
+    display: flex;
+    align-items: center;
+    color: var(--text-weak);
+    pointer-events: none;
+}
+
+.uk-search-input__clear {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: var(--hit-min);
+    height: var(--hit-min);
+    margin-block: auto;
+}
+
+@media (forced-colors: active) {
+    .uk-search-input__icon {
+        color: CanvasText;
+    }
+}
