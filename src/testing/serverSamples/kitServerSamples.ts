@@ -2,6 +2,19 @@ import type * as KitEntry from "../../index.ts"
 import type ServerSample from "../ServerSample.ts"
 
 const kitServerSamples = {
+    AsyncSection: {
+        props: {
+            headingId: "projetos",
+            title: "Projetos",
+            headingLevel: 2,
+            status: "ready",
+            skeleton: "Esqueleto",
+            errorTitle: "Não foi possível carregar",
+            retryLabel: "Tentar de novo",
+            onRetry: () => {},
+            children: "Dados"
+        }
+    },
     Badge: { props: { children: "Novo" } },
     Button: { props: { children: "Enviar" } },
     ButtonLink: { props: { href: "/guia", children: "Abrir guia" } },
@@ -56,12 +69,16 @@ const kitServerSamples = {
         emptyOnServer: true
     },
     RadioChipGroup: { props: { legend: "Ordem", options: [{ value: "ts", label: "TypeScript" }, { value: "css", label: "CSS" }], value: "ts", onChange: () => {} } },
+    Reveal: { props: { children: "Conteúdo que entra ao rolar" } },
     SearchInput: {
         props: { label: "Buscar", clearLabel: "Limpar busca", value: "", onChange: () => {} }
     },
+    Section: { props: { headingId: "projetos", title: "Projetos", headingLevel: 2, children: "Conteúdo da seção" } },
     Skeleton: { props: {} },
+    SkeletonSwap: { props: { status: "ready", skeleton: "Esqueleto", error: "Erro", children: "Dados" } },
     SkipLink: { props: { targetId: "conteudo", children: "Pular para o conteúdo" } },
     Spinner: { props: {} },
+    StateCard: { props: { variant: "empty", title: "Nada por aqui" } },
     TextField: { props: { label: "Nome" } },
     VisuallyHidden: { props: { children: "Texto só para leitor de tela" } }
 } satisfies Record<keyof typeof KitEntry, ServerSample>

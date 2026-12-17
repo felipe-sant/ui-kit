@@ -4,6 +4,7 @@ import CopyButton from "../components/CopyButton.tsx"
 import FallbackImage from "../components/FallbackImage.tsx"
 import SkipLink from "../components/SkipLink.tsx"
 import VisuallyHidden from "../components/VisuallyHidden.tsx"
+import behaviorSamples from "./behaviorSamples.tsx"
 import formSamples from "./formSamples.tsx"
 import overlaySamples from "./overlaySamples.tsx"
 
@@ -86,7 +87,8 @@ const componentSamples: ComponentSample[] = [
         render: () => <FallbackImage src="imagem-que-nao-existe.png" alt="Imagem que não existe" />
     },
     ...overlaySamples,
-    ...formSamples
+    ...formSamples,
+    ...behaviorSamples
 ]
 
 export default componentSamples
