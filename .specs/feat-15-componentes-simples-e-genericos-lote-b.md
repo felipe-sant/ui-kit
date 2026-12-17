@@ -217,6 +217,8 @@ H-04 Aviso de falha: fundo `danger-surface`, borda `border-width` sólida em `da
 
 H-05 Campo de busca: rótulo só para leitor de tela; texto de exemplo por propriedade; controle com a aparência do controle do campo de texto (fundo `bg-page`, borda `border-control`, altura mínima `hit-min`); lupa `search` à esquerda em `text-weak`, decorativa e absoluta; espaço interno horizontal fixo reservado nos dois lados (o texto não desloca quando o botão aparece); `::-webkit-search-cancel-button` com `appearance: none`; botão de limpar `IconButton` com `close`, 2,75rem, absoluto à direita e centralizado; cores forçadas com a lupa em `CanvasText`. Sem valores soltos: as medidas vêm de `space-16` e `hit-min`.
 
+H-06 Tamanho dos ícones (todos decorativos, escondidos do leitor de tela): `check` dos filtros e chips ativos com 14 pixels (igual ao ícone de erro do campo de texto), antes do rótulo, com espaço `space-1` entre ícone e rótulo; `alert` do aviso com 24 pixels (máximo do kit), em `danger-ink`; `search` da lupa com 16 pixels (padrão do ícone); `close` do botão de limpar com 20 pixels (padrão do botão de ícone). Os tamanhos ficam em constantes com nome.
+
 ### Riscos técnicos
 
 - **Conflito com o lote B da #16 (Tiago):** os dois lotes acrescentam linhas em `src/index.ts`, blocos no fim de `components.css`, amostras no catálogo (`componentSamples.tsx`), nomes na lista do consumidor de teste e linhas nas listas da wiki. Este lote mescla primeiro; a #16 atualiza a branch e resolve mantendo as entradas dos dois lados.
@@ -253,7 +255,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Reaproveita:** o `Button` e o ícone `alert` do kit sem alterá-los, e o LoadError do portfólio.
 - **Atende:** RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-12, RN-16, RN-35, RN-37, RN-38, RN-39, CA-02, CA-03, CA-04, CA-05, CA-07, CA-08, CA-40, CA-41, CA-42, CA-44, CA-45.
 - **Pronto quando:**
-  - Os testes cobrem: título, descrição e botão com os textos recebidos; ícone escondido do leitor de tela; ação chamada uma vez por clique e por Enter e Espaço no botão; descrição ausente, vazia ou só de espaços some; texto do botão vazio sem defesa, com a verificação acusando botão sem nome; falta do título, do texto ou da ação recusada pelo tipo (`expectTypeOf`); papel de alerta por padrão e sem papel com `announce={false}`; identificador e referência no contêiner, que recebe foco por código e fica fora da ordem do Tab; classe extra acrescentada; verificação de acessibilidade sem violação com e sem descrição; renderização no servidor.
+  - Os testes cobrem: título, descrição e botão com os textos recebidos; ícone `alert` de 24 pixels escondido do leitor de tela; ação chamada uma vez por clique e por Enter e Espaço no botão; descrição ausente, vazia ou só de espaços some; texto do botão vazio sem defesa, com a verificação acusando botão sem nome; falta do título, do texto ou da ação recusada pelo tipo (`expectTypeOf`); papel de alerta por padrão e sem papel com `announce={false}`; identificador e referência no contêiner, que recebe foco por código e fica fora da ordem do Tab; classe extra acrescentada; verificação de acessibilidade sem violação com e sem descrição; renderização no servidor.
   - Exportado em `src/index.ts` e na lista do consumidor de teste, exatamente no contrato combinado.
   - Commit: `Feat :sparkles: [#15] Adiciona o componente LoadError`.
 - **Teste:** unitário (Vitest) e `node:test`. Deve falhar primeiro: "acionar o botão chama a ação de nova tentativa".
@@ -287,7 +289,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Reaproveita:** o FilterGroup do portfólio, trocando o valor único pela lista de ativos, e o ícone `check` do kit.
 - **Atende:** RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-16, RN-17, RN-20, RN-21, RN-22, RN-23, CA-02, CA-03, CA-04, CA-05, CA-07, CA-10, CA-11, CA-12, CA-13, CA-14, CA-15.
 - **Pronto quando:**
-  - Os testes cobrem: grupo com o nome recebido e um botão por opção, na ordem; estado ativo e inativo lido pelo leitor de tela; ícone de confirmação escondido só no ativo; acionar inativo acrescenta mantendo os outros, na ordem das opções; acionar ativo retira mantendo os outros; último ativo desligado avisa lista vazia; vários ativos ao mesmo tempo; valor fora das opções fora da tela e descartado da próxima lista; opções vazias não renderizam nada; rótulo vazio ou só de espaços sem defesa e acusado pela verificação; falta de propriedade recusada pelo tipo; verificação de acessibilidade sem violação; renderização no servidor.
+  - Os testes cobrem: grupo com o nome recebido e um botão por opção, na ordem; estado ativo e inativo lido pelo leitor de tela; ícone `check` de 14 pixels escondido só no ativo; acionar inativo acrescenta mantendo os outros, na ordem das opções; acionar ativo retira mantendo os outros; último ativo desligado avisa lista vazia; vários ativos ao mesmo tempo; valor fora das opções fora da tela e descartado da próxima lista; opções vazias não renderizam nada; rótulo vazio ou só de espaços sem defesa e acusado pela verificação; falta de propriedade recusada pelo tipo; verificação de acessibilidade sem violação; renderização no servidor.
   - Commit: `Feat :sparkles: [#15] Adiciona o componente FilterGroup`.
 - **Teste:** unitário (Vitest) e `node:test`. Deve falhar primeiro: "acionar um filtro inativo o acrescenta e mantém os outros ativos".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
@@ -303,7 +305,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Reaproveita:** o RadioChipGroup do portfólio (opções nativas, `useId`, desligar o grupo) e o ícone `check` do kit.
 - **Atende:** RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-16, RN-17, RN-25, RN-26, RN-27, RN-28, RN-29, CA-02, CA-03, CA-04, CA-05, CA-07, CA-20, CA-21, CA-22, CA-23, CA-24, CA-25, CA-26.
 - **Pronto quando:**
-  - Os testes cobrem: legenda como nome do grupo; uma opção por item, na ordem, com a do valor marcada e o ícone de confirmação escondido só nela; clicar em outra avisa o novo valor; no padrão, clique e Espaço na marcada não avisam nada; com `allowNone`, começa sem marcada, e clique e Espaço na marcada avisam "sem valor"; valor fora da lista ou ausente deixa nenhuma marcada, sem aviso, e a primeira opção é a que entra na ordem do Tab; grupo desligado não recebe foco nem muda; dois grupos sem nome não interferem; falta de valor no padrão recusada pelo tipo; rótulo vazio sem defesa e acusado; verificação de acessibilidade sem violação com e sem marcada e desligado; renderização no servidor.
+  - Os testes cobrem: legenda como nome do grupo; uma opção por item, na ordem, com a do valor marcada e o ícone `check` de 14 pixels escondido só nela; clicar em outra avisa o novo valor; no padrão, clique e Espaço na marcada não avisam nada; com `allowNone`, começa sem marcada, e clique e Espaço na marcada avisam "sem valor"; valor fora da lista ou ausente deixa nenhuma marcada, sem aviso, e a primeira opção é a que entra na ordem do Tab; grupo desligado não recebe foco nem muda; dois grupos sem nome não interferem; falta de valor no padrão recusada pelo tipo; rótulo vazio sem defesa e acusado; verificação de acessibilidade sem violação com e sem marcada e desligado; renderização no servidor.
   - Commit: `Feat :sparkles: [#15] Adiciona o componente RadioChipGroup`.
 - **Teste:** unitário (Vitest) e `node:test`. Devem falhar primeiro: "clicar numa opção não marcada avisa o novo valor" e "com nenhuma permitida, Espaço na opção marcada avisa sem valor".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
@@ -319,7 +321,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Reaproveita:** o `IconButton`, os ícones `search` e `close` e o `VisuallyHidden` do kit sem alterá-los, e o SearchInput do portfólio.
 - **Atende:** RN-02, RN-03, RN-04, RN-05, RN-06, RN-07, RN-12, RN-16, RN-40, RN-41, RN-42, RN-43, RN-44, RN-45, CA-02, CA-03, CA-04, CA-05, CA-07, CA-50, CA-51, CA-52, CA-53, CA-55, CA-56.
 - **Pronto quando:**
-  - Os testes cobrem: campo de busca com o rótulo só para leitor de tela como nome, o valor e o texto de exemplo recebidos; lupa escondida do leitor de tela; digitar avisa o texto exato; sem botão de limpar com campo vazio e com só espaços (espaço, tabulação, quebra de linha), mantendo os espaços; botão com o nome recebido com texto de verdade, inclusive com espaços ao redor; limpar por clique, Enter e Espaço avisa o vazio, avisa a limpeza e devolve o foco ao campo; Esc não é tratado pelo componente; ordem de foco campo e botão; falta do rótulo ou do nome do botão recusada pelo tipo; nome do botão vazio sem defesa e acusado; verificação de acessibilidade sem violação vazio e preenchido; renderização no servidor.
+  - Os testes cobrem: campo de busca com o rótulo só para leitor de tela como nome, o valor e o texto de exemplo recebidos; lupa `search` de 16 pixels escondida do leitor de tela, botão de limpar com `close` de 20 pixels; digitar avisa o texto exato; sem botão de limpar com campo vazio e com só espaços (espaço, tabulação, quebra de linha), mantendo os espaços; botão com o nome recebido com texto de verdade, inclusive com espaços ao redor; limpar por clique, Enter e Espaço avisa o vazio, avisa a limpeza e devolve o foco ao campo; Esc não é tratado pelo componente; ordem de foco campo e botão; falta do rótulo ou do nome do botão recusada pelo tipo; nome do botão vazio sem defesa e acusado; verificação de acessibilidade sem violação vazio e preenchido; renderização no servidor.
   - Commit: `Feat :sparkles: [#15] Adiciona o componente SearchInput`.
 - **Teste:** unitário (Vitest) e `node:test`. Devem falhar primeiro: "não mostra o botão de limpar quando o texto só tem espaços" e "limpar devolve o foco ao campo".
 - **Gate:** `npx tsc`, os testes da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
@@ -362,7 +364,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 - **Depende de:** T3.
 - **Reaproveita:** o contorno de foco, a duração rápida, os dois mecanismos de movimento reduzido e o padrão de passagem do ponteiro só em telas com ponteiro já usados no botão.
 - **Atende:** RN-01, RN-10, RN-13, RN-14, RN-15, RN-17, CA-01, CA-06, CA-70, CA-72, CA-73, CA-74.
-- **Pronto quando:** o teste confere: altura `hit-min`, cantos, fonte, tamanho e peso 500; contêiner que quebra a linha com espaço `space-2`; espaço interno `space-2` `space-4`; repouso com borda `border-control`, fundo transparente e texto `text-body`; passagem do ponteiro só dentro de `(hover: hover)`, com `bg-raised` e `text-strong`; ativo (`aria-pressed="true"`) com `border-width-active`, `brand-variant`, `bg-highlight`, `text-strong` e espaço interno compensado; foco com `border-width-active`, `focus-ring` e `focus-offset`; transição das três cores em `dur-fast` e `ease`, zerada nos dois mecanismos de movimento reduzido; cores forçadas com `Highlight` e `ButtonText` no ativo e `ButtonText` no repouso. Commit: `Style :art: [#15] Adiciona o estilo do FilterGroup`.
+- **Pronto quando:** o teste confere: altura `hit-min`, cantos, fonte, tamanho e peso 500; contêiner que quebra a linha com espaço `space-2`; espaço interno `space-2` `space-4`; repouso com borda `border-control`, fundo transparente e texto `text-body`; passagem do ponteiro só dentro de `(hover: hover)`, com `bg-raised` e `text-strong`; ativo (`aria-pressed="true"`) com `border-width-active`, `brand-variant`, `bg-highlight`, `text-strong` e espaço interno compensado; espaço `space-1` entre o ícone e o rótulo; foco com `border-width-active`, `focus-ring` e `focus-offset`; transição das três cores em `dur-fast` e `ease`, zerada nos dois mecanismos de movimento reduzido; cores forçadas com `Highlight` e `ButtonText` no ativo e `ButtonText` no repouso. Commit: `Style :art: [#15] Adiciona o estilo do FilterGroup`.
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "o botão de filtro tem a altura mínima de toque".
 - **Gate:** `npx tsc`, o teste da tarefa, `npm test`, `npm run build`. Formatação e lint não se aplicam.
 - **Modelo:** economico.
@@ -449,9 +451,7 @@ Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública
 
 ### Para a designer (Helena)
 
-- **H-06 Tamanho dos ícones:** a orientação diz ícone `check` "pequeno" nos filtros e chips e ícone `alert` "médio" no aviso, mas o ícone do kit recebe o tamanho em pixels (de 12 a 24, padrão 16). Quais valores? Referências no kit: 14 no erro do campo de texto e 20 no botão de ícone; o portfólio usava 20 no aviso.
-
-Respondidas: H-01 a H-05, registradas na seção Aparência.
+Nenhuma em aberto. Respondidas: H-01 a H-06, registradas na seção Aparência.
 
 ### Para o product-owner
 
