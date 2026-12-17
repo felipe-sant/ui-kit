@@ -25,7 +25,7 @@ Gerais (valem para os dois):
 
 - RN-01: Nenhum controle traz texto padrão, em nenhum idioma. Todo texto visível e todo texto lido pelo leitor de tela (nome do grupo de tema, nome de cada uma das três opções, nome do botão de movimento) chega por propriedade, e a falta de qualquer um deles é recusada pela checagem de tipos. (usuário; issue #47)
 - RN-02: O kit não grava nem lê a escolha em armazenamento nenhum. Quem usa o kit passa o valor atual por propriedade e recebe um aviso com o novo valor quando a pessoa muda. Não há ajuda de persistência embutida, nem desligada. (usuário)
-- RN-03: O contrato da raiz da página é o que o kit já tem: escolher claro põe o tema claro na raiz, escolher escuro põe o tema escuro, escolher sistema tira o atributo de tema (e vale a preferência do sistema); escolher movimento reduzido põe o movimento reduzido na raiz, e escolher normal tira o atributo de movimento (e vale a preferência do sistema), salvo no caso da RN-32. (usuário; issue #47; D-01)
+- RN-03: O contrato da raiz da página é o que o kit já tem: escolher claro põe o tema claro na raiz, escolher escuro põe o tema escuro, escolher sistema tira o atributo de tema (e vale a preferência do sistema); escolher movimento reduzido põe o movimento reduzido na raiz, e escolher normal tira o atributo de movimento (e vale a preferência do sistema), salvo no caso da RN-32. Quando a raiz já tem o valor pedido, nada é escrito de novo. (usuário; issue #47; D-01; repetição: QA, achado O1)
 - RN-04: Os dois controles mostram o estado atual certo, inclusive quando o valor vem do sistema e a pessoa ainda não escolheu nada, e acompanham a mudança de preferência do sistema enquanto a página está aberta. (issue #47)
 - RN-05: Ao carregar, o controle não briga com o pequeno script que a página de quem usa o kit roda antes de pintar: o que o script já aplicou na raiz não é desfeito nem refeito pelo controle. (issue #47; forma: usuário, D-02)
 - RN-06: Importar o kit não acessa a janela nem o documento do navegador, os dois controles são desenhados no servidor sem erro, e a primeira renderização no navegador é igual à do servidor, sem aviso de diferença. (usuário; issue #47)
@@ -64,6 +64,7 @@ Gerais:
 - CA-06: QUANDO a página desenhada no servidor é ativada no navegador, inclusive com o sistema preferindo tema escuro ou movimento reduzido ENTÃO o sistema NÃO DEVE dar aviso de diferença entre servidor e navegador; o estado que depende do sistema DEVE aparecer logo depois da ativação. (RN-04, RN-06)
 - CA-07: QUANDO a página já tem o tema ou o movimento aplicado na raiz antes de o controle aparecer (pelo script da página) ENTÃO o controle, ao aparecer, NÃO DEVE mudar nem tirar o atributo da raiz, mesmo que o valor recebido seja diferente do aplicado; ele só escreve na raiz quando a pessoa escolhe ou quando o valor recebido muda depois de ele aparecer. (RN-05; D-02)
 - CA-08: QUANDO o controle sai da tela ENTÃO a escolha aplicada na raiz DEVE continuar como estava, e nenhuma escuta da preferência do sistema DEVE continuar ativa. (RN-04; proposta desta especificação)
+- CA-08b: QUANDO o controle aplica na raiz um valor que ela já tem (o mesmo atributo com o mesmo valor, ou nenhum atributo quando o pedido é tirá-lo) ENTÃO o sistema NÃO DEVE escrever de novo no atributo. (RN-03; QA, achado O1)
 - CA-09: QUANDO o navegador não oferece a consulta de preferência do sistema ENTÃO o controle DEVE funcionar sem erro, considerando que o sistema prefere tema claro e movimento normal. (RN-04, RN-06; proposta desta especificação)
 - CA-10: QUANDO cada controle é usado do jeito certo, em cada formato e em cada estado ENTÃO a verificação automática de acessibilidade NÃO DEVE acusar violação. (RN-10)
 - CA-11: QUANDO a pessoa navega só pelo teclado, nos dois temas e no modo de alto contraste ENTÃO o foco DEVE aparecer visível em cada opção e no botão, e o estado selecionado ou pressionado DEVE ser visível sem depender só de cor, inclusive no alto contraste. (RN-08, RN-09, RN-12)
@@ -221,9 +222,10 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Dev:** Tiago
 - **Depende de:** nada
 - **Reaproveita:** o modelo de `useSyncExternalStore` com retrato fixo de servidor de `useTheme` e `useMotion` do portfólio, sem a parte de armazenamento; o padrão de lista tipada de `src/components/icon/iconNames.ts` e `IconName.ts`.
-- **Atende:** RN-03, RN-04, RN-06; CA-02, CA-08 (escuta), CA-09, CA-21, CA-33, CA-34, CA-35 (aplicação)
+- **Atende:** RN-03, RN-04, RN-06; CA-02, CA-08 (escuta), CA-08b, CA-09, CA-21, CA-33, CA-34, CA-35 (aplicação)
 - **Pronto quando:**
   - Aplicar claro e escuro põe o atributo de tema com o valor certo; sistema tira o atributo; reduzido põe o atributo de movimento; sistema tira; normal põe o valor de movimento normal que vence o sistema (D-01). Os testes usam uma raiz criada no próprio teste.
+  - Aplicar o valor que a raiz já tem não escreve de novo no atributo (CA-08b). Correção do achado O1 da QA, no commit c057381, com os testes "aplicar o valor que já está na raiz não escreve de novo no atributo" escritos antes e vistos falhando.
   - O leitor devolve o retrato do servidor sem janela, o valor real no navegador, acompanha o aviso de mudança da consulta e deixa de escutar ao sair da tela.
   - Sem a consulta no navegador, devolve o retrato do servidor sem erro.
   - Importar os arquivos novos sem janela não dá erro.
@@ -397,6 +399,10 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** economico
 - **Status:** pendente
+
+## Achados da revisão e da QA
+
+- **O1 (QA, Gabi): as funções que aplicam tema e movimento reescreviam o atributo da raiz mesmo quando ele já tinha o valor pedido.** Corrigido em c057381: com o valor já presente, nada é escrito. Testes escritos antes e vistos falhando ("aplicar o valor que já está na raiz não escreve de novo no atributo"). Registrado em RN-03, CA-08b e T1.
 
 ## Dúvidas
 
