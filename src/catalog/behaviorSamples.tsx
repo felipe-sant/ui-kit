@@ -70,7 +70,7 @@ const SkeletonSwapExample = (): ReactElement => {
                         <Skeleton width="short" />
                     </div>
                 }
-                error={<StateCard variant="error" title="Não foi possível carregar" description="Escolha Carregando para tentar de novo." icon="alert" announce={false} />}
+                error={<StateCard variant="error" title="Não foi possível carregar" description="Escolha Carregando para tentar de novo." icon="alert" />}
             >
                 <p>Dados carregados com sucesso.</p>
             </SkeletonSwap>
@@ -112,7 +112,7 @@ const behaviorSamples: ComponentSample[] = [
     {
         name: "skeleton-swap",
         title: "SkeletonSwap",
-        legend: "Mostra só um de três: o esqueleto enquanto carrega, o erro ou os dados. Escolha o estado pelos botões. Ao carregar, o leitor de tela é avisado.",
+        legend: "Mostra só um de três: o esqueleto enquanto carrega, o erro ou os dados. Escolha o estado pelos botões. Ao carregar, o leitor de tela é avisado, e o erro é anunciado como alerta.",
         render: () => <SkeletonSwapExample />
     },
     {

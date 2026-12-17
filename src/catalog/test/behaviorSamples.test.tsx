@@ -111,6 +111,15 @@ describe("amostras de comportamento do catálogo", () => {
             expect(screen.getByText("Dados carregados com sucesso.")).toBeTruthy()
         })
 
+        it("ao escolher o erro, o cartão de erro é anunciado como alerta", async () => {
+            await hydrateSample("skeleton-swap")
+            expect(screen.queryByRole("alert")).toBeNull()
+
+            fireEvent.click(screen.getByRole("button", { name: "Erro" }))
+
+            expect(screen.getByRole("alert").classList.contains("uk-state-card--error")).toBe(true)
+        })
+
         it("marca o estado escolhido nos botões", async () => {
             await hydrateSample("skeleton-swap")
 
