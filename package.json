@@ -1,7 +1,6 @@
 {
   "name": "@felipe-sant/ui-kit",
   "version": "1.1.0-rc.1",
-  "private": true,
   "description": "Kit de interface em React e CSS puro: tokens de design, fontes, componentes acessíveis e módulo opcional de Markdown.",
   "main": "./dist/index.js",
   "files": [
@@ -16,6 +15,10 @@
     "CHANGELOG.md",
     "fonts/"
   ],
+  "publishConfig": {
+    "tag": "next",
+    "access": "public"
+  },
   "engines": {
     "node": "^22.22.2 || >=24.15.0"
   },

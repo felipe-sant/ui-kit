@@ -186,8 +186,16 @@ describe("conteúdo do pacote", () => {
         })
     }
 
-    it("fica marcado como privado", () => {
-        assert.equal(manifest.private, true)
+    it("não está marcado como privado", () => {
+        assert.equal(manifest.private, undefined)
+    })
+
+    it("publica só com a etiqueta next, nunca como latest", () => {
+        assert.equal(manifest.publishConfig?.tag, "next")
+    })
+
+    it("publica o pacote com escopo como público", () => {
+        assert.equal(manifest.publishConfig?.access, "public")
     })
 
     it("usa o nome do pacote com escopo", () => {
