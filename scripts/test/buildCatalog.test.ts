@@ -29,7 +29,7 @@ describe("comando catalog", () => {
         execFileSync("node", [scriptPath, catalogFolder])
 
         const html = readFileSync(join(catalogFolder, "index.html"), "utf8")
-        assert.equal(html.match(/<svg [^>]*width="24"[^>]*height="24"/g)?.length, 23)
+        assert.equal(html.match(/<div class="catalog-icon"><svg [^>]*width="24"[^>]*height="24"/g)?.length, 23)
         assert.equal(html.match(/class="catalog-icon-name"/g)?.length, 23)
         assert.doesNotMatch(html, /github|linkedin/i)
     })
