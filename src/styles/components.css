@@ -1286,3 +1286,8 @@ h6.uk-section__title {
         color: CanvasText;
     }
 }
+
+.uk-async-section__error {
+    width: 100%;
+    margin-bottom: var(--space-6);
+}
