@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from "react"
+import AsyncSection from "../components/AsyncSection.tsx"
 import Button from "../components/Button.tsx"
 import Reveal from "../components/Reveal.tsx"
 import Section from "../components/Section.tsx"
@@ -15,6 +16,15 @@ const swapOptions: SwapOption[] = [
     { status: "loading", label: "Carregando" },
     { status: "error", label: "Erro" },
     { status: "ready", label: "Dados" }
+]
+
+type AsyncView = "loading" | "error" | "errorWithData" | "ready"
+
+const asyncOptions: { view: AsyncView; label: string }[] = [
+    { view: "loading", label: "Carregando" },
+    { view: "error", label: "Erro" },
+    { view: "errorWithData", label: "Erro com dados anteriores" },
+    { view: "ready", label: "Dados" }
 ]
 
 const RevealExample = (): ReactElement => {
@@ -78,6 +88,44 @@ const SkeletonSwapExample = (): ReactElement => {
     )
 }
 
+const AsyncSectionExample = (): ReactElement => {
+    const [view, setView] = useState<AsyncView>("loading")
+    const status = view === "errorWithData" ? "error" : view
+
+    return (
+        <>
+            <div className="catalog-sample-actions">
+                {asyncOptions.map((option) => (
+                    <Button key={option.view} variant="secondary" aria-pressed={view === option.view} onClick={() => setView(option.view)}>
+                        {option.label}
+                    </Button>
+                ))}
+            </div>
+            <AsyncSection
+                headingId="catalog-async-section-example"
+                title="Projetos recentes"
+                headingLevel={3}
+                hint="Escolha o estado pelos botões."
+                status={status}
+                skeleton={
+                    <div className="catalog-skeleton-stack">
+                        <Skeleton shape="title" width="medium" />
+                        <Skeleton />
+                        <Skeleton width="short" />
+                    </div>
+                }
+                loadingLabel="Carregando os projetos"
+                errorTitle="Não foi possível carregar os projetos"
+                errorDescription="Confira a conexão e tente de novo."
+                retryLabel="Tentar de novo"
+                onRetry={() => setView("loading")}
+            >
+                {view === "ready" || view === "errorWithData" ? <p>Projetos carregados com sucesso.</p> : undefined}
+            </AsyncSection>
+        </>
+    )
+}
+
 const StateCardExample = (): ReactElement => (
     <div className="catalog-state-grid">
         <StateCard
@@ -114,6 +162,12 @@ const behaviorSamples: ComponentSample[] = [
         title: "SkeletonSwap",
         legend: "Mostra só um de três: o esqueleto enquanto carrega, o erro ou os dados. Escolha o estado pelos botões. Ao carregar, o leitor de tela é avisado, e o erro é anunciado como alerta.",
         render: () => <SkeletonSwapExample />
+    },
+    {
+        name: "async-section",
+        title: "AsyncSection",
+        legend: "A seção com título que troca entre esqueleto, aviso de falha e dados. No erro com dados anteriores, o aviso aparece acima dos dados. Ao acionar Tentar de novo, o foco vai ao título; se falhar de novo, vai ao aviso.",
+        render: () => <AsyncSectionExample />
     },
     {
         name: "state-card",

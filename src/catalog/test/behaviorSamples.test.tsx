@@ -130,6 +130,48 @@ describe("amostras de comportamento do catálogo", () => {
         })
     })
 
+    describe("AsyncSection", () => {
+        it("o exemplo do AsyncSection mostra o aviso de falha ao escolher o estado de erro", async () => {
+            await hydrateSample("async-section")
+
+            fireEvent.click(screen.getByRole("button", { name: "Erro" }))
+
+            expect(screen.getByRole("alert").textContent).toContain("Não foi possível carregar os projetos")
+            expect(screen.queryByText("Projetos carregados com sucesso.")).toBeNull()
+        })
+
+        it("começa carregando e mostra os dados ao escolher o estado de dados", async () => {
+            await hydrateSample("async-section")
+
+            expect(document.querySelector(".uk-skeleton")).not.toBeNull()
+
+            fireEvent.click(screen.getByRole("button", { name: "Dados" }))
+
+            expect(screen.getByText("Projetos carregados com sucesso.")).toBeTruthy()
+            expect(screen.getByRole("heading", { level: 3, name: "Projetos recentes" })).toBeTruthy()
+        })
+
+        it("o estado de erro com dados anteriores mostra o aviso acima dos dados", async () => {
+            await hydrateSample("async-section")
+
+            fireEvent.click(screen.getByRole("button", { name: "Erro com dados anteriores" }))
+
+            const alert = screen.getByRole("alert")
+            const data = screen.getByText("Projetos carregados com sucesso.")
+            expect(Boolean(alert.compareDocumentPosition(data) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
+        })
+
+        it("tentar de novo volta a carregar e leva o foco ao título", async () => {
+            await hydrateSample("async-section")
+            fireEvent.click(screen.getByRole("button", { name: "Erro" }))
+
+            fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }))
+
+            expect(document.querySelector(".uk-skeleton")).not.toBeNull()
+            expect(document.activeElement).toBe(screen.getByRole("heading", { level: 3, name: "Projetos recentes" }))
+        })
+    })
+
     describe("StateCard", () => {
         it("mostra os três estados lado a lado, numa grade", async () => {
             await hydrateSample("state-card")
