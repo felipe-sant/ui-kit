@@ -15,6 +15,19 @@ const areaOptions = [
     { value: "design", label: "Design" }
 ]
 
+const technologyOptions = [
+    { value: "react", label: "React" },
+    { value: "typescript", label: "TypeScript" },
+    { value: "node", label: "Node.js" },
+    { value: "css", label: "CSS" },
+    { value: "html", label: "HTML" },
+    { value: "postgres", label: "PostgreSQL" },
+    { value: "docker", label: "Docker" },
+    { value: "git", label: "Git" },
+    { value: "testing", label: "Testes automatizados" },
+    { value: "accessibility", label: "Acessibilidade" }
+]
+
 const languageOptions = [
     { value: "pt", label: "Português" },
     { value: "en", label: "Inglês" },
@@ -25,6 +38,33 @@ const FilterGroupExample = (): ReactElement => {
     const [active, setActive] = useState(["web", "api"])
 
     return <FilterGroup label="Filtrar por área" options={areaOptions} value={active} onChange={setActive} />
+}
+
+const SingleFilterGroupExample = (): ReactElement => {
+    const [active, setActive] = useState("web")
+
+    return <FilterGroup label="Filtrar por área, uma de cada vez" options={areaOptions} selection="single" value={active} onChange={setActive} />
+}
+
+const OptionalSingleFilterGroupExample = (): ReactElement => {
+    const [active, setActive] = useState<string>()
+
+    return (
+        <FilterGroup
+            label="Filtrar por área, uma de cada vez ou nenhuma"
+            options={areaOptions}
+            selection="single"
+            allowNone
+            value={active}
+            onChange={setActive}
+        />
+    )
+}
+
+const ScrollingFilterGroupExample = (): ReactElement => {
+    const [active, setActive] = useState<string[]>([])
+
+    return <FilterGroup label="Filtrar por tecnologia, em uma linha" options={technologyOptions} layout="scroll" value={active} onChange={setActive} />
 }
 
 const RadioChipGroupExample = (): ReactElement => {
@@ -86,6 +126,24 @@ const formSamples: ComponentSample[] = [
         title: "FilterGroup",
         legend: "Botões que ligam e desligam filtros. Vários podem ficar ativos ao mesmo tempo, e o grupo pode ficar sem nenhum.",
         render: () => <FilterGroupExample />
+    },
+    {
+        name: "filter-group-single",
+        title: "FilterGroup, escolha única",
+        legend: "Só um filtro fica ativo por vez. Começa com um ativo. Clicar em outro troca o ativo, e clicar no ativo não muda nada.",
+        render: () => <SingleFilterGroupExample />
+    },
+    {
+        name: "filter-group-single-optional",
+        title: "FilterGroup, escolha única com nenhum permitido",
+        legend: "Começa sem filtro ativo. Só um fica ativo por vez, e clicar no ativo o desliga.",
+        render: () => <OptionalSingleFilterGroupExample />
+    },
+    {
+        name: "filter-group-scroll",
+        title: "FilterGroup, em uma linha que rola",
+        legend: "Os filtros ficam em uma linha só. Estreite a janela e role para os lados, ou use a tecla Tab para ver o filtro focado aparecer.",
+        render: () => <ScrollingFilterGroupExample />
     },
     {
         name: "radio-chip-group",

@@ -8,6 +8,9 @@ import hydrateComponentSamples from "../hydrateComponentSamples.tsx"
 
 const sampleNames = [
     "filter-group",
+    "filter-group-single",
+    "filter-group-single-optional",
+    "filter-group-scroll",
     "radio-chip-group",
     "radio-chip-group-optional",
     "load-error",
@@ -73,6 +76,52 @@ describe("amostras interativas dos formulários e estados do catálogo", () => {
             fireEvent.click(first)
             expect(pressed()).toHaveLength(initial.length)
             expect(pressed()).not.toContain(first.textContent)
+        })
+    })
+
+    describe("grupo de filtros de escolha única", () => {
+        const pressed = () => screen.queryAllByRole("button", { pressed: true }).map((button) => button.textContent)
+
+        it("sem permitir nenhum, começa com um filtro ativo, troca o ativo e mantém o ativo ao clicar nele", async () => {
+            await hydrateSample("filter-group-single")
+            expect(pressed()).toHaveLength(1)
+
+            const [inactive] = screen.getAllByRole("button", { pressed: false })
+            if (inactive === undefined) {
+                throw new Error("Deveria haver um filtro inativo")
+            }
+            fireEvent.click(inactive)
+            expect(pressed()).toEqual([inactive.textContent])
+
+            fireEvent.click(inactive)
+            expect(pressed()).toEqual([inactive.textContent])
+        })
+
+        it("com permitir nenhum, começa sem ativo, ativa um, troca e desativa ao clicar nele", async () => {
+            await hydrateSample("filter-group-single-optional")
+            expect(pressed()).toEqual([])
+
+            const [first, second] = screen.getAllByRole("button")
+            if (first === undefined || second === undefined) {
+                throw new Error("Deveria haver ao menos dois filtros")
+            }
+            fireEvent.click(first)
+            expect(pressed()).toEqual([first.textContent])
+
+            fireEvent.click(second)
+            expect(pressed()).toEqual([second.textContent])
+
+            fireEvent.click(second)
+            expect(pressed()).toEqual([])
+        })
+    })
+
+    describe("grupo de filtros que rola", () => {
+        it("tem a classe do formato que rola e opções de sobra para passar da largura de um celular", async () => {
+            await hydrateSample("filter-group-scroll")
+
+            expect(screen.getByRole("group").classList.contains("uk-filter-group--scroll")).toBe(true)
+            expect(screen.getAllByRole("button").length).toBeGreaterThanOrEqual(8)
         })
     })
 
