@@ -38,7 +38,9 @@ function FilterGroup<Value extends string>({ label, options, value, onChange }: 
                         aria-pressed={active}
                         onClick={() => toggle(option.value)}
                     >
-                        {active && <Icon name="check" size={CHECK_ICON_SIZE} />}
+                        <span className="uk-filter-group__check">
+                            <Icon name="check" size={CHECK_ICON_SIZE} />
+                        </span>
                         {option.label}
                     </button>
                 )

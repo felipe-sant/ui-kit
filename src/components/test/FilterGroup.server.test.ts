@@ -18,8 +18,8 @@ describe("FilterGroup no servidor", () => {
         })
 
         assert.match(html, /<div[^>]*role="group"[^>]*aria-label="Filtrar por área"/)
-        assert.match(html, /<button[^>]*aria-pressed="true"[^>]*>.*Web<\/button>/)
-        assert.match(html, /<button[^>]*aria-pressed="false"[^>]*>API<\/button>/)
+        assert.match(html, /<button[^>]*aria-pressed="true"[^>]*><span class="uk-filter-group__check"><svg[^>]*>.*<\/svg><\/span>Web<\/button>/)
+        assert.match(html, /<button[^>]*aria-pressed="false"[^>]*><span class="uk-filter-group__check"><svg[^>]*>.*<\/svg><\/span>API<\/button>/)
     })
 
     it("não renderiza nada com a lista de opções vazia", async () => {

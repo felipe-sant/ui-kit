@@ -95,3 +95,24 @@ describe("regra efetiva do chip de escolha única", () => {
         assert.match(chipHover, /:not\(:has\(\.uk-radio-chip-group__input:disabled\)\)|:where\(:not\(:has\(\.uk-radio-chip-group__input:disabled\)\)\)/)
     })
 })
+
+describe("ícone de confirmação reservado", () => {
+    const filterCheck = ".uk-filter-group__check"
+    const filterCheckHidden = `${filter}:not([aria-pressed="true"]) ${filterCheck}`
+    const chipCheck = ".uk-radio-chip-group__check"
+    const chipCheckHidden = `${chip}:not(:has(${input}:checked)) ${chipCheck}`
+
+    it("no botão de filtro inativo o ícone fica invisível mas ocupa o espaço, e no ativo aparece", () => {
+        assert.equal(effectiveValue(css, [filterCheck, filterCheckHidden], "visibility"), "hidden")
+        assert.equal(effectiveValue(css, [filterCheck], "visibility"), undefined)
+        assert.equal(effectiveValue(css, [filterCheck, filterCheckHidden], "display"), "inline-flex")
+        assert.equal(effectiveValue(css, [filterCheck, filterCheckHidden], "position"), undefined)
+    })
+
+    it("no chip sem marca o ícone fica invisível mas ocupa o espaço, e no marcado aparece", () => {
+        assert.equal(effectiveValue(css, [chipCheck, chipCheckHidden], "visibility"), "hidden")
+        assert.equal(effectiveValue(css, [chipCheck], "visibility"), undefined)
+        assert.equal(effectiveValue(css, [chipCheck, chipCheckHidden], "display"), "inline-flex")
+        assert.equal(effectiveValue(css, [chipCheck, chipCheckHidden], "position"), undefined)
+    })
+})

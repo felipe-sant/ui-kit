@@ -43,14 +43,17 @@ describe("RadioChipGroup", () => {
         expect(radios().map((radio) => radio.checked)).toEqual([false, true, false])
     })
 
-    it("mostra o ícone de confirmação de 14 pixels escondido do leitor de tela só na opção marcada", () => {
+    it("toda opção reserva o ícone de confirmação de 14 pixels, escondido do leitor de tela, para a largura não mudar", () => {
         const { container } = renderGroup({ value: "en" })
         const icons = container.querySelectorAll("svg")
 
-        expect(icons).toHaveLength(1)
-        expect(icons[0]?.getAttribute("width")).toBe(String(CHECK_ICON_SIZE))
-        expect(icons[0]?.getAttribute("aria-hidden")).toBe("true")
-        expect(icons[0]?.closest("label")?.querySelector("input")?.value).toBe("en")
+        expect(icons).toHaveLength(options.length)
+        for (const icon of icons) {
+            expect(icon.getAttribute("width")).toBe(String(CHECK_ICON_SIZE))
+            expect(icon.getAttribute("aria-hidden")).toBe("true")
+            expect(icon.parentElement?.classList.contains("uk-radio-chip-group__check")).toBe(true)
+            expect(icon.closest("label")?.querySelector("input")).toBeTruthy()
+        }
     })
 
     it("as opções são nativas, do mesmo grupo e recebem foco", () => {

@@ -72,7 +72,9 @@ function RadioChipGroup<Value extends string>(props: RadioChipGroupProps<Value>)
                                 onClick={() => clearIfSelected(option.value)}
                                 onKeyUp={(event) => clearSelectedOnSpace(event, option.value)}
                             />
-                            {checked && <Icon name="check" size={CHECK_ICON_SIZE} />}
+                            <span className="uk-radio-chip-group__check">
+                                <Icon name="check" size={CHECK_ICON_SIZE} />
+                            </span>
                             <span className="uk-radio-chip-group__text">{option.label}</span>
                         </label>
                     )

@@ -884,6 +884,14 @@ textarea.uk-text-field__control {
     color: var(--text-strong);
 }
 
+.uk-filter-group__check {
+    display: inline-flex;
+}
+
+.uk-filter-group__button:not([aria-pressed="true"]) .uk-filter-group__check {
+    visibility: hidden;
+}
+
 .uk-filter-group__button:focus-visible {
     outline: var(--border-width-active) solid var(--focus-ring);
     outline-offset: var(--focus-offset);
@@ -979,6 +987,14 @@ textarea.uk-text-field__control {
     border-color: var(--brand-variant);
     background-color: var(--bg-highlight);
     color: var(--text-strong);
+}
+
+.uk-radio-chip-group__check {
+    display: inline-flex;
+}
+
+.uk-radio-chip-group__chip:not(:has(.uk-radio-chip-group__input:checked)) .uk-radio-chip-group__check {
+    visibility: hidden;
 }
 
 .uk-radio-chip-group__chip:has(.uk-radio-chip-group__input:focus-visible) {

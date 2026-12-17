@@ -41,15 +41,24 @@ describe("FilterGroup", () => {
         }
     })
 
-    it("mostra o ícone de confirmação de 14 pixels antes do rótulo, escondido do leitor de tela, só no botão ativo", () => {
+    it("todo botão reserva o ícone de confirmação de 14 pixels antes do rótulo, escondido do leitor de tela, para a largura não mudar", () => {
         renderGroup({ value: ["web"] })
-        const [web, mobile] = screen.getAllByRole("button")
-        const icon = web?.querySelector("svg")
 
-        expect(icon?.getAttribute("width")).toBe(String(CHECK_ICON_SIZE))
-        expect(icon?.getAttribute("aria-hidden")).toBe("true")
-        expect(web?.firstElementChild).toBe(icon)
-        expect(mobile?.querySelector("svg")).toBeNull()
+        for (const button of screen.getAllByRole("button")) {
+            const icon = button.querySelector("svg")
+
+            expect(icon?.getAttribute("width")).toBe(String(CHECK_ICON_SIZE))
+            expect(icon?.getAttribute("aria-hidden")).toBe("true")
+            expect(button.firstElementChild?.contains(icon ?? null)).toBe(true)
+            expect(button.firstElementChild?.classList.contains("uk-filter-group__check")).toBe(true)
+        }
+    })
+
+    it("o ícone reservado não entra no nome do botão nem no texto", () => {
+        const { container } = renderGroup({ value: ["web"] })
+
+        expect(screen.getByRole("button", { name: "Web" })).toBeTruthy()
+        expect(container.textContent).toBe("WebMobileAPI")
     })
 
     it("acionar um filtro inativo o acrescenta e mantém os outros ativos", () => {
