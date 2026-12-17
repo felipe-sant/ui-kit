@@ -190,12 +190,8 @@ describe("conteúdo do pacote", () => {
         assert.equal(manifest.private, undefined)
     })
 
-    it("publica só com a etiqueta next, nunca como latest", () => {
-        assert.equal(manifest.publishConfig?.tag, "next")
-    })
-
-    it("publica o pacote com escopo como público", () => {
-        assert.equal(manifest.publishConfig?.access, "public")
+    it("publica só com a etiqueta next, como pacote com escopo público e sem outro destino", () => {
+        assert.deepStrictEqual(manifest.publishConfig, { tag: "next", access: "public" })
     })
 
     it("usa o nome do pacote com escopo", () => {
