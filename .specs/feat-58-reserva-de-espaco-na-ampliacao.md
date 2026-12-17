@@ -19,11 +19,12 @@ Hoje a caixa se ajusta ao que chega: enquanto a imagem não carrega, ela não oc
 Fonte das regras RN-01 a RN-06: confirmado pela PO (Rika). Onde a regra também traz uma recomendação que não foi perguntada à PO item a item, a fonte diz "recomendação adotada, o usuário pediu seguir o recomendado". As demais regras trazem a fonte ao lado.
 
 - RN-01: Cada imagem pode trazer, de forma opcional, a sua proporção (largura dividida pela altura, um número; por exemplo, 16/9 para uma imagem larga e 3/4 para uma em pé). A reserva liga quando ao menos uma imagem do conjunto traz a proporção. Se nenhuma traz, a ampliação se comporta exatamente como hoje, sem reserva nenhuma, nem da imagem nem da legenda. Proporção inválida (zero, negativa ou que não é um número finito) conta como não informada. (confirmado pela PO (Rika); proporção inválida: recomendação adotada, o usuário pediu seguir o recomendado)
-- RN-02: Com a reserva ligada, a área da imagem tem o mesmo tamanho para todas as imagens do conjunto: a maior das proporções informadas (a imagem mais larga entre as que trouxeram proporção) define a área. Cada imagem, inclusive as que não trouxeram proporção, cabe inteira dentro dela, centralizada, sem corte, sem deformar e sem mudar o tamanho da área. Num conjunto com imagens largas e em pé, a imagem em pé fica menor, dentro da área larga. (confirmado pela PO (Rika); imagem em pé menor: recomendação adotada, o usuário pediu seguir o recomendado)
-- RN-03: A caixa inteira (área da imagem, espaço da legenda e contador) nunca passa da área visível da tela, em largura e em altura, inclusive numa tela de 320 pixels de largura: a área da imagem encolhe, mantendo a proporção, para caber. (confirmado pela PO (Rika))
-- RN-04: Com a reserva ligada e ao menos uma legenda no conjunto, o espaço da legenda é o da maior legenda do conjunto: todas as legendas ocupam a mesma área e só a da imagem atual aparece. As outras ficam invisíveis, fora do que o leitor de tela lê e fora do alcance do foco; só a legenda atual é lida e anunciada na troca de imagem. Se nenhuma imagem tem legenda, nenhum espaço de legenda é reservado. Quando a imagem atual não tem legenda, o espaço reservado fica transparente, sem faixa de fundo; a faixa de fundo da legenda atual cobre só o texto dela, não toda a altura reservada. (confirmado pela PO (Rika); espaço transparente e faixa só no texto: recomendação adotada, o usuário pediu seguir o recomendado)
+- RN-02: Com a reserva ligada, a área da imagem tem o mesmo tamanho para todas as imagens do conjunto: a maior das proporções informadas (a imagem mais larga entre as que trouxeram proporção) define a área. Cada imagem, inclusive as que não trouxeram proporção, cabe inteira dentro dela, centralizada, sem corte, sem deformar e sem mudar o tamanho da área. Num conjunto com imagens largas e em pé, a imagem em pé fica menor, dentro da área larga. No celular, a área usa toda a largura disponível, descontado só o espaçamento da ampliação. (confirmado pela PO (Rika); imagem em pé menor e largura toda no celular: confirmado pela designer (Helena))
+- RN-03: A caixa inteira (área da imagem, espaço da legenda e contador) nunca passa da área visível da tela, em largura e em altura, inclusive numa tela de 320 pixels de largura e com a barra do navegador do celular aparecendo: a área da imagem encolhe, mantendo a proporção, para caber. (confirmado pela PO (Rika); barra do navegador: revisão da designer (Helena))
+- RN-03a: A área da imagem tem uma altura mínima (piso), para não ser esmagada quando a tela é baixa, como num celular deitado, e a maior legenda é longa. Proposta, a confirmar com a Helena: o piso é um token de espaçamento já existente, escolhido na implementação; quando a caixa não cabe acima do piso, a legenda cede primeiro passando para o tamanho de texto menor do kit, só nessa situação. Cortar linhas da legenda contraria a RN-05 e só entra com decisão da PO e da Helena (ver Dúvidas). (revisão da designer (Helena), proposta a confirmar)
+- RN-04: Com a reserva ligada e ao menos uma legenda no conjunto, o espaço da legenda é o da maior legenda do conjunto: todas as legendas ocupam a mesma área e só a da imagem atual aparece. As outras ficam invisíveis, fora do que o leitor de tela lê e fora do alcance do foco; só a legenda atual é lida e anunciada na troca de imagem. Se nenhuma imagem tem legenda, nenhum espaço de legenda é reservado. A legenda atual fica alinhada ao topo do espaço reservado, junto da imagem, e a sobra transparente fica embaixo, antes do contador. Quando a imagem atual não tem legenda, o espaço reservado fica todo transparente, sem faixa de fundo; a faixa de fundo elevado da legenda atual cobre só o texto dela, com a cor de texto de corpo de hoje. (confirmado pela PO (Rika); espaço transparente, faixa só no texto e alinhamento ao topo: confirmado pela designer (Helena))
 - RN-05: Legenda longa, inclusive com palavra muito comprida sem espaços, quebra em várias linhas dentro da largura da caixa, sem ser cortada e sem criar rolagem lateral, inclusive numa tela de 320 pixels de largura. O texto da legenda continua vindo só de quem usa o kit, sem texto padrão. (confirmado pela PO (Rika))
-- RN-06: Enquanto a imagem não carrega, ou se ela falhar, a área reservada já tem o tamanho final e aparece com o fundo neutro do kit usado para imagem que ainda não apareceu. Se a imagem falhar, a área continua do mesmo tamanho, com o fundo neutro, e o texto alternativo continua disponível para o leitor de tela; a ampliação continua usando a imagem simples de hoje, sem imagem substituta. Depois que a imagem carrega, a sobra da área em volta de uma imagem mais estreita continua com o fundo neutro. (confirmado pela PO (Rika); fundo neutro depois da carga: recomendação adotada, o usuário pediu seguir o recomendado)
+- RN-06: Enquanto a imagem não carrega, ou se ela falhar, a área reservada já tem o tamanho final e aparece com o fundo neutro do kit usado para imagem que ainda não apareceu. Se a imagem falhar, a área continua do mesmo tamanho, com o fundo neutro, e o texto alternativo continua disponível para o leitor de tela; a ampliação continua usando a imagem simples de hoje, sem imagem substituta. Depois que a imagem carrega, a sobra da área em volta de uma imagem mais estreita continua com o fundo neutro. No modo de cores forçadas do sistema, onde o fundo neutro some, a área ganha um contorno na cor de texto do sistema, sem mudar o tamanho dela. (confirmado pela PO (Rika); fundo neutro depois da carga e contorno em cores forçadas: confirmado pela designer (Helena))
 - RN-07: Todo o resto continua igual: foco preso dentro da ampliação, devolução do foco ao fechar, setas do teclado, Esc, clique no fundo, botões, contador, aviso ao leitor de tela na troca de imagem, trava da rolagem da página, e a ampliação continua saindo vazia quando a página é montada no servidor. (confirmado pela PO (Rika); issue #58)
 - RN-08: A proporção é uma propriedade nova e opcional de cada imagem. Quem já usa o kit não precisa mudar nada: o código de hoje continua aceito e se comporta como antes. A descrição de tipos publicada no pacote passa a mostrar a nova propriedade opcional. (issue #58 e PO (Rika); descrição de tipos: decisão técnica, a confirmar na revisão)
 - RN-09: O kit não escreve texto próprio na ampliação e não cria dependência nova. (regras já entregues na issue #16; padrão de segurança)
@@ -40,7 +41,9 @@ Reserva da imagem:
 - CA-04: QUANDO a imagem atual é mais estreita ou mais alta que a área reservada ENTÃO o sistema DEVE mostrá-la inteira, centralizada, sem corte e sem deformar. (RN-02)
 - CA-05: QUANDO a imagem ainda não carregou (imagem lenta) ENTÃO o sistema DEVE mostrar a área reservada no tamanho final, com o fundo neutro do kit. (RN-06)
 - CA-06: QUANDO a imagem falha ao carregar ENTÃO o sistema DEVE manter a área reservada no mesmo tamanho, com o fundo neutro, e a imagem continuar anunciada ao leitor de tela pelo texto alternativo, sem imagem substituta. (RN-06)
-- CA-07: QUANDO a caixa com a área reservada, a legenda e o contador não cabe na tela, em largura ou em altura, inclusive numa tela de 320 pixels de largura e num celular deitado ENTÃO o sistema DEVE encolher a área da imagem mantendo a proporção, até a caixa inteira caber na área visível. (RN-03)
+- CA-07: QUANDO a caixa com a área reservada, a legenda e o contador não cabe na tela, em largura ou em altura, inclusive numa tela de 320 pixels de largura e num celular deitado ENTÃO o sistema DEVE encolher a área da imagem mantendo a proporção, até a caixa inteira caber na área visível, contando a barra do navegador do celular. (RN-03)
+- CA-07a: QUANDO a tela é baixa (celular deitado) e a maior legenda do conjunto é longa ENTÃO o sistema DEVE manter a área da imagem com pelo menos a altura mínima definida, e a legenda DEVE ceder primeiro, como decidido na RN-03a, sem rolagem lateral. (RN-03a)
+- CA-07b: QUANDO o navegador não entende a medida pelo tamanho do contêiner ENTÃO o sistema DEVE ainda assim manter a área reservada sem passar da largura da tela e com altura limitada à tela visível, mesmo que o encaixe fique menos preciso. (RN-03)
 - CA-08: QUANDO todas as proporções do conjunto são inválidas (zero, negativa ou que não é número finito) ENTÃO o sistema DEVE se comportar como se nenhuma proporção tivesse sido informada; QUANDO só algumas são inválidas ENTÃO o sistema DEVE ignorá-las no cálculo da maior. (RN-01)
 
 Reserva da legenda:
@@ -49,6 +52,7 @@ Reserva da legenda:
 - CA-10: QUANDO a reserva está ligada ENTÃO o sistema DEVE mostrar só a legenda da imagem atual e deixar as outras invisíveis e fora do que o leitor de tela lê. (RN-04)
 - CA-11: QUANDO a pessoa percorre a ampliação com Tab e Shift+Tab ENTÃO o sistema DEVE não levar o foco a nenhuma legenda reservada; QUANDO a imagem troca ENTÃO o aviso ao leitor de tela DEVE trazer só o contador e a legenda da imagem atual. (RN-04, RN-07)
 - CA-12: QUANDO a reserva está ligada e a imagem atual não tem legenda, mas outras têm ENTÃO o sistema DEVE manter o espaço da legenda reservado e transparente, sem texto e sem faixa de fundo. (RN-04)
+- CA-12a: QUANDO a legenda atual é menor que o espaço reservado ENTÃO o sistema DEVE mostrá-la alinhada ao topo, junto da imagem, com a faixa de fundo elevado só no texto e a cor de texto de corpo de hoje, e a sobra transparente embaixo, antes do contador. (RN-04)
 - CA-13: QUANDO a reserva está ligada e nenhuma imagem do conjunto tem legenda ENTÃO o sistema DEVE não reservar espaço de legenda. (RN-04)
 - CA-14: QUANDO a legenda é longa ou tem uma palavra muito comprida sem espaços ENTÃO o sistema DEVE quebrá-la em várias linhas dentro da largura da caixa, sem cortar texto, com a faixa de fundo cobrindo só o texto. (RN-04, RN-05)
 - CA-15: QUANDO quem usa o kit não passa legenda ENTÃO o sistema DEVE não escrever texto nenhum no lugar. (RN-05, RN-09)
@@ -56,6 +60,8 @@ Reserva da legenda:
 Celular e computador:
 
 - CA-16: QUANDO a ampliação com reserva é aberta numa tela de 320 pixels de largura, com legenda longa ENTÃO o sistema DEVE caber na tela, sem rolagem lateral, com a imagem, a legenda, o contador e os botões visíveis e utilizáveis. (RN-03, RN-05)
+- CA-16a: QUANDO a ampliação com reserva é aberta num celular ENTÃO o sistema DEVE usar toda a largura disponível para a área da imagem, descontado só o espaçamento da ampliação. (RN-02)
+- CA-16b: QUANDO o sistema está em modo de cores forçadas ENTÃO a área reservada DEVE aparecer com um contorno na cor de texto do sistema, sem mudar de tamanho. (RN-06)
 - CA-17: QUANDO a ampliação é usada sem proporção em nenhuma imagem, em tela de computador ou de celular ENTÃO o sistema DEVE ter a mesma aparência e o mesmo comportamento de antes desta entrega. (RN-01, RN-08)
 
 Sem regressão:
@@ -96,8 +102,17 @@ Catálogo e wiki:
 
 - Componente: lê as proporções das imagens, descarta as inválidas e, se sobrar ao menos uma, liga a reserva. Calcula a maior das proporções informadas e a entrega ao estilo por uma variável de estilo (por exemplo, `--uk-lightbox-ratio`); desenha uma moldura em volta da imagem e a área de legendas empilhadas. Imagens sem proporção usam a mesma moldura. Sem nenhuma proporção válida, desenha exatamente a estrutura de hoje.
 - Estilo da moldura: `aspect-ratio` com a variável; a imagem preenche a moldura com `object-fit: contain`, o que a mantém inteira e centralizada. O fundo da moldura é o token de imagem que ainda não apareceu (`--bg-placeholder`, o mesmo do `FallbackImage`), sem acompanhar a carga da imagem (só estilo).
-- Caber na tela (RN-03): a caixa inteira (moldura, espaço da legenda e contador) cabe na área visível. Como a altura da legenda reservada só é conhecida pelo navegador, a moldura não pode usar só `90vh`. Caminho candidato: a figura com reserva ocupa a altura livre da área da ampliação (descontado o contador), em grade com a linha da imagem `minmax(0, 1fr)` e a da legenda `auto`; a linha da imagem vira um contêiner de tamanho e a moldura usa `width: min(100cqw, calc(100cqh * var(--uk-lightbox-ratio)))` com `aspect-ratio`. A técnica final é decisão do Marcos, a confirmar na revisão e com a Helena, que confere também se a distância entre imagem e legenda fica boa num celular em pé.
-- Legendas: um único `figcaption`, último filho da `figure` (o HTML só permite um), em grade de uma célula. Todas as legendas do conjunto ficam empilhadas nessa mesma célula (`grid-area: 1 / 1`), e a maior define a altura. As que não são a atual recebem uma classe modificadora com `visibility: hidden` (que também tira do foco e da leitura) e `aria-hidden="true"`. A faixa de fundo fica só na legenda atual, do tamanho do texto. A legenda quebra com `overflow-wrap: anywhere` e largura mínima zero, como no ajuste da palavra longa (issue #22), e fica limitada à largura da moldura.
+- Caber na tela (RN-03, revisão da Helena): a caixa inteira (moldura, espaço da legenda e contador) cabe na área visível. Como a altura da legenda reservada só é conhecida pelo navegador, a moldura não pode usar só uma fração fixa da altura da tela.
+  - A figura com reserva precisa de altura definida (ocupa a altura livre da área da ampliação, descontado o contador); sem isso, a medida pela altura do contêiner (`cqh`) vale zero.
+  - Medidas de altura da tela usam `dvh`, não `vh`, para respeitar a barra do navegador do celular.
+  - A figura é uma grade com a linha da imagem `minmax(<piso>, 1fr)` e a da legenda `auto`; a linha da imagem é um contêiner de tamanho e a moldura usa `width: min(100cqw, calc(100cqh * var(--uk-lightbox-ratio)))` com `aspect-ratio`.
+  - Antes dessa declaração, uma declaração de reserva para navegador sem medida por contêiner: `max-width: 100%` e altura limitada pela tela visível (`dvh`), para que nada passe da tela mesmo com encaixe menos preciso.
+  - Dentro da moldura, a regra atual de `.uk-lightbox__image` (altura máxima de 90% da tela) é neutralizada: a imagem ocupa largura e altura 100% da moldura, com `object-fit: contain`. A regra atual continua igual para a ampliação sem reserva.
+  - Piso e o que cede (RN-03a, proposta a confirmar com a Helena): o piso da linha da imagem é um token de espaçamento já existente, escolhido na implementação; numa tela baixa, a legenda reservada passa para `--font-size-body-sm` só nessa situação (por exemplo, por consulta de altura da tela). Corte de linhas não entra sem decisão (ver Dúvidas).
+  - A técnica final é decisão do Marcos, a confirmar na revisão e com a Helena.
+- Celular: a moldura usa toda a largura disponível, descontado só o espaçamento da ampliação (sem margem extra).
+- Cores forçadas: dentro do bloco `@media (forced-colors: active)`, a moldura ganha `outline: var(--border-width) solid CanvasText` (contorno, que não muda o tamanho).
+- Legendas: um único `figcaption`, último filho da `figure` (o HTML só permite um), em grade de uma célula. Todas as legendas do conjunto ficam empilhadas nessa mesma célula (`grid-area: 1 / 1`), e a maior define a altura. As que não são a atual recebem uma classe modificadora com `visibility: hidden` (que também tira do foco e da leitura) e `aria-hidden="true"`. A legenda atual fica alinhada ao topo da célula (`align-self: start`), junto da imagem, e a sobra transparente fica embaixo, antes do contador. A faixa de fundo (`--bg-raised`, com `--text-body` como hoje) fica só na legenda atual, do tamanho do texto. A legenda quebra com `overflow-wrap: anywhere` e largura mínima zero, como no ajuste da palavra longa (issue #22), e fica limitada à largura da moldura.
 - Servidor: a ampliação continua devolvendo nada no servidor (só aparece depois que a página carrega). A variável de estilo é aplicada pelo navegador ao montar, não vai em HTML do servidor.
 
 ### Contratos (proposta, nomes finais na implementação)
@@ -111,8 +126,8 @@ Catálogo e wiki:
 O ambiente de teste dos componentes não calcula tamanhos nem carrega o `components.css`. Por isso a reserva é provada em duas metades:
 
 - Testes do componente: presença da moldura antes de qualquer evento de carga (imagem lenta); o valor da variável igual à maior proporção informada e igual em todas as posições; conjunto misto (variável igual à maior das informadas, imagem sem proporção dentro da mesma moldura); proporções inválidas ignoradas; estrutura das legendas (todas presentes, só a atual sem `aria-hidden` e sem a classe de escondida, um único `figcaption`); nenhum elemento alcançável pelo Tab dentro das legendas escondidas; aviso ao leitor de tela só com a atual; imagem com o texto alternativo depois de um evento de falha; estrutura de hoje sem proporção; verificação de acessibilidade; checagem de tipos.
-- Testes de estilo (Node, lendo o `components.css`, como `lightboxStyle.test.ts` e `longWord.test.ts`): `aspect-ratio` com a variável, limite de largura e altura, `object-fit: contain` da imagem na moldura, fundo `--bg-placeholder`, legendas na mesma célula, `visibility: hidden` na legenda que não é a atual, quebra de palavra longa, nenhuma cor solta.
-- Conferência no navegador de verdade (QA e Helena): a caixa não pula ao trocar de imagem nem quando a imagem chega com a rede limitada; a caixa inteira cabe na tela em 320 pixels, num celular deitado e no computador, sem rolagem lateral, com legenda longa; imagem em pé e imagem sem proporção dentro da área larga; aparência sem proporção igual à de antes no computador e no celular; modo de cores forçadas e alto contraste com a área reservada; leitor de tela lendo e anunciando só a legenda atual.
+- Testes de estilo (Node, lendo o `components.css`, como `lightboxStyle.test.ts` e `longWord.test.ts`): `aspect-ratio` com a variável; altura definida na figura com reserva; medidas de altura da tela em `dvh` e nenhum `vh` nas regras novas; declaração de reserva com `max-width: 100%` antes da medida por contêiner; imagem com largura e altura 100% e `object-fit: contain` dentro da moldura; piso da linha da imagem com token; fundo `--bg-placeholder`; legendas na mesma célula, legenda atual alinhada ao topo, `visibility: hidden` na que não é a atual; quebra de palavra longa; contorno `var(--border-width) solid CanvasText` na moldura dentro do bloco de cores forçadas; regra atual de `.uk-lightbox__image` sem mudança; nenhuma cor solta.
+- Conferência no navegador de verdade (QA e Helena), lista mínima: 320 pixels em pé e deitado; legenda longa (também deitado, conferindo o piso da imagem e a legenda que cede); imagem em pé dentro da área larga; imagem sem proporção; sem proporção nenhuma, igual a antes no computador e no celular; sem pulo ao trocar de imagem nem quando a imagem chega com a rede limitada; cores forçadas com o contorno; leitor de tela lendo e anunciando só a legenda atual.
 
 ## Plano de execução
 
@@ -154,15 +169,16 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
 - **Dev:** Marcos
 - **Depende de:** T1
 - **Reaproveita:** o token `--bg-placeholder` e o modelo do `FallbackImage` (só o fundo; o componente não entra); `findRules` e `removeMediaBlocks` dos testes de estilo; `runAxe`.
-- **Atende:** RN-01, RN-02, RN-03, RN-06, RN-07; CA-01 a CA-08, CA-18, CA-20
+- **Atende:** RN-01, RN-02, RN-03, RN-03a, RN-06, RN-07; CA-01 a CA-08 (com CA-07a e CA-07b), CA-16a, CA-16b, CA-18, CA-20
 - **Pronto quando:**
   - A moldura existe antes de qualquer evento de carga da imagem e a variável de proporção vale a maior do conjunto.
   - Conjunto misto: a variável vale a maior das informadas e a imagem sem proporção aparece dentro da mesma moldura, com a mesma variável.
   - Proporções inválidas são ignoradas; todas inválidas dão a estrutura de hoje.
   - A variável é a mesma na primeira, numa do meio e na última imagem.
   - Depois de um evento de falha, a moldura continua e a imagem continua encontrada pelo texto alternativo, sem imagem substituta.
-  - O estilo da moldura tem `aspect-ratio` com a variável, limite de largura e de altura que faz a caixa inteira caber na tela, e fundo `var(--bg-placeholder)`; a imagem dentro dela ocupa a moldura com `object-fit: contain`.
-  - As regras de hoje de `.uk-lightbox__image` não mudam; nenhuma cor solta.
+  - O estilo segue o Desenho: figura com altura definida; medidas em `dvh`, sem `vh` nas regras novas; declaração de reserva com `max-width: 100%` e altura limitada antes da medida por contêiner; moldura com `aspect-ratio` e `width: min(100cqw, calc(100cqh * var(...)))`; piso da linha da imagem com token existente; largura toda no celular; fundo `var(--bg-placeholder)`; imagem com largura e altura 100% e `object-fit: contain` dentro da moldura; contorno `var(--border-width) solid CanvasText` em cores forçadas.
+  - Numa tela baixa, a legenda reservada passa para `--font-size-body-sm`, como proposto na RN-03a (ajustar se a Helena decidir outra coisa).
+  - As regras de hoje de `.uk-lightbox__image` não mudam; nenhuma cor solta fora do `CanvasText` de cores forçadas.
   - `runAxe` sem violação na primeira, numa do meio e na última imagem.
   - Gate verde.
 - **Teste:** unitário e de estilo. Deve falhar primeiro: "com proporção, a moldura da imagem já existe antes de a imagem carregar, com a maior proporção do conjunto".
@@ -177,7 +193,7 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
 - **Dev:** Marcos
 - **Depende de:** T2
 - **Reaproveita:** o padrão de quebra de palavra longa do `longWord.test.ts` (issue #22); os testes de Tab e Shift+Tab que já existem como modelo; `runAxe`.
-- **Atende:** RN-04, RN-05, RN-07, RN-09; CA-09 a CA-16, CA-18, CA-20
+- **Atende:** RN-04, RN-05, RN-07, RN-09; CA-09 a CA-16 (com CA-12a), CA-18, CA-20
 - **Pronto quando:**
   - Há um único `figcaption`, último filho da `figure`, com todas as legendas do conjunto.
   - Só a legenda atual fica sem `aria-hidden` e sem a classe de escondida; as outras têm as duas.
@@ -185,7 +201,7 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
   - O aviso ao leitor de tela traz só o contador e a legenda atual, como hoje.
   - Imagem atual sem legenda num conjunto com legendas: espaço presente, nenhuma legenda visível, nenhum texto escrito pelo kit.
   - Conjunto sem nenhuma legenda: nenhum `figcaption`.
-  - Estilo: legendas na mesma célula da grade, `visibility: hidden` na escondida, faixa de fundo só na atual e do tamanho do texto, `overflow-wrap: anywhere`, largura mínima zero e limite na largura da moldura.
+  - Estilo: legendas na mesma célula da grade, legenda atual alinhada ao topo com a sobra transparente embaixo, `visibility: hidden` na escondida, faixa de fundo `--bg-raised` com `--text-body` só na atual e do tamanho do texto, `overflow-wrap: anywhere`, largura mínima zero e limite na largura da moldura.
   - `runAxe` sem violação; testes de foco, setas, Esc, clique no fundo e servidor passam sem alteração.
   - Gate verde.
 - **Teste:** unitário e de estilo. Deve falhar primeiro: "com proporção, todas as legendas ocupam a mesma área e só a da imagem atual é lida".
@@ -254,13 +270,16 @@ O projeto não tem lint nem formatador configurados (nem no `package.json` nem n
 - D-01: A reserva da legenda só liga quando ao menos uma imagem traz proporção. (PO (Rika), como recomendado; RN-01 e RN-04)
 - D-02: Conjunto misto: a área segue a maior das proporções informadas e as imagens sem proporção cabem dentro dela sem mudar o tamanho; sem nenhuma proporção, comportamento de hoje. A caixa nunca passa da área visível da tela, também em 320 pixels. (PO (Rika); RN-01, RN-02 e RN-03)
 - D-03: Proporção inválida conta como não informada. (recomendação adotada, o usuário pediu seguir o recomendado; RN-01)
-- D-04: Num conjunto com imagens largas e em pé, a área segue a mais larga e a imagem em pé fica menor. (recomendação adotada, o usuário pediu seguir o recomendado; RN-02)
-- D-05: O espaço da legenda de uma imagem sem legenda fica transparente, e a faixa de fundo cobre só o texto da legenda atual. (recomendação adotada, o usuário pediu seguir o recomendado; RN-04)
-- D-06: Depois que a imagem carrega, a sobra em volta de uma imagem mais estreita continua com fundo neutro. (recomendação adotada, o usuário pediu seguir o recomendado; RN-06)
+- D-04: Num conjunto com imagens largas e em pé, a área segue a mais larga e a imagem em pé fica menor; no celular, a área usa toda a largura disponível. (confirmado pela designer (Helena); RN-02)
+- D-05: O espaço da legenda de uma imagem sem legenda fica transparente; a legenda atual alinha ao topo, junto da imagem, com a sobra embaixo; a faixa de fundo cobre só o texto. (confirmado pela designer (Helena); RN-04)
+- D-06: Depois que a imagem carrega, a sobra em volta de uma imagem mais estreita continua com `--bg-placeholder`; em cores forçadas, a área ganha contorno. (confirmado pela designer (Helena); RN-06)
 - D-07: No catálogo, a imagem lenta não é simulada; aparece uma imagem que não carrega, e a lentidão fica para o teste automático e a conferência com a rede limitada. (recomendação adotada, o usuário pediu seguir o recomendado; RN-10)
 - Imagem que falha: a ampliação continua com a imagem simples de hoje, sem o `FallbackImage`. (PO (Rika); RN-06)
 - Legendas reservadas fora de vista ficam fora da leitura e do foco; só a atual é lida e anunciada. (PO (Rika); RN-04)
 
 ### Em aberto
 
-Nenhuma.
+Para a designer (Helena):
+
+- D-08: Qual token de espaçamento existente é o piso da altura da área da imagem numa tela baixa (RN-03a)? Proposta: escolhido na implementação e mostrado à Helena com o celular deitado.
+- D-09: O que cede quando a caixa não cabe acima do piso? Proposta: a legenda reservada passa para o tamanho de texto menor do kit só nessa situação. Se ainda não couber, cortar linhas da legenda contraria a RN-05 (confirmada pela PO, "sem cortar"); essa opção só entra com decisão da Helena e da PO (Rika).
