@@ -274,3 +274,15 @@ describe("pesos e espaçamentos dos papéis de texto", () => {
         }
     })
 })
+
+describe("chip", () => {
+    it("o chip tem o texto em 0,75rem", () => {
+        assert.ok(rootBlock.includes(declaration("font-size-chip", "0.75rem")))
+    })
+
+    it("o chip mantém a altura de linha, o peso e o espaçamento de letra de antes", () => {
+        assert.ok(rootBlock.includes(declaration("line-height-chip", "1.5")))
+        assert.ok(rootBlock.includes(declaration("font-weight-chip", "500")))
+        assert.ok(rootBlock.includes(declaration("letter-spacing-chip", "0.08em")))
+    })
+})
