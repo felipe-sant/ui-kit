@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { ComponentProps } from "react"
 import { describe, it, expect, expectTypeOf, vi } from "vitest"
 import { fireEvent, render, screen } from "@testing-library/react"
@@ -25,6 +26,11 @@ const radioAt = (index: number, scope: HTMLElement = document.body): HTMLInputEl
         throw new Error(`Opção ${index} não encontrada`)
     }
     return radio
+}
+
+const ControlledOptionalGroup = ({ initial }: { initial: string | undefined }) => {
+    const [value, setValue] = useState(initial)
+    return <RadioChipGroup legend="Idioma" options={options} allowNone value={value} onChange={setValue} />
 }
 
 describe("RadioChipGroup", () => {
@@ -148,6 +154,30 @@ describe("RadioChipGroup", () => {
             fireEvent.click(radio)
 
             expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined)
+        })
+
+        it("com o valor guardado em estado de verdade, o Espaço desmarca e um clique tardio não marca de novo", () => {
+            render(<ControlledOptionalGroup initial="en" />)
+            const radio = radioAt(1)
+            expect(radio.checked).toBe(true)
+
+            pressSpace(radio)
+            expect(radios().every((option) => !option.checked)).toBe(true)
+
+            fireEvent.click(radio)
+            expect(radios().every((option) => !option.checked)).toBe(true)
+        })
+
+        it("com o valor guardado em estado, depois da proteção um clique de mouse volta a marcar e desmarcar", async () => {
+            render(<ControlledOptionalGroup initial="en" />)
+
+            pressSpace(radioAt(1))
+            await new Promise((resolve) => setTimeout(resolve, 0))
+            fireEvent.click(radioAt(1))
+            expect(radioAt(1).checked).toBe(true)
+
+            fireEvent.click(radioAt(1))
+            expect(radioAt(1).checked).toBe(false)
         })
 
         it("o clique do mouse feito depois do Espaço ainda desmarca", async () => {

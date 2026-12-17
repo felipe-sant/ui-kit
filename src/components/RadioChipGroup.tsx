@@ -28,12 +28,14 @@ function RadioChipGroup<Value extends string>(props: RadioChipGroupProps<Value>)
     const spaceHandledRef = useRef(false)
 
     function select(next: Value): void {
+        if (spaceHandledRef.current) {
+            return
+        }
         props.onChange(next)
     }
 
     function clearIfSelected(optionValue: Value): void {
         if (spaceHandledRef.current) {
-            spaceHandledRef.current = false
             return
         }
         if (props.allowNone && optionValue === value) {
