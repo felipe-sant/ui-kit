@@ -1,6 +1,6 @@
 # Garantir que o kit renderiza no servidor e na geração prévia de páginas
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/18-renderizacao-no-servidor
