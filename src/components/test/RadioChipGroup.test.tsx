@@ -108,6 +108,96 @@ describe("RadioChipGroup", () => {
         expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined)
     })
 
+    describe("Espaço na opção marcada, como o Chrome faz: teclas sem nenhum clique", () => {
+        const pressSpace = (radio: HTMLInputElement) => {
+            fireEvent.keyDown(radio, { key: " ", code: "Space" })
+            fireEvent.keyUp(radio, { key: " ", code: "Space" })
+        }
+
+        it("com nenhuma permitida, Espaço na opção marcada avisa sem valor", () => {
+            const onChange = vi.fn()
+            renderGroup({ allowNone: true, value: "en", onChange })
+
+            pressSpace(radioAt(1))
+
+            expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined)
+        })
+
+        it("segurar o Espaço, com várias repetições da tecla, desmarca uma só vez", () => {
+            const onChange = vi.fn()
+            renderGroup({ allowNone: true, value: "en", onChange })
+            const radio = radioAt(1)
+
+            fireEvent.keyDown(radio, { key: " ", code: "Space" })
+            fireEvent.keyDown(radio, { key: " ", code: "Space", repeat: true })
+            fireEvent.keyDown(radio, { key: " ", code: "Space", repeat: true })
+            fireEvent.keyUp(radio, { key: " ", code: "Space" })
+
+            expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined)
+        })
+
+        it("se o navegador ainda gerar o clique depois do Espaço, desmarca uma só vez", () => {
+            const onChange = vi.fn()
+            renderGroup({ allowNone: true, value: "en", onChange })
+            const radio = radioAt(1)
+
+            pressSpace(radio)
+            fireEvent.click(radio)
+
+            expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined)
+        })
+
+        it("o clique do mouse feito depois do Espaço ainda desmarca", async () => {
+            const onChange = vi.fn()
+            renderGroup({ allowNone: true, value: "en", onChange })
+            const radio = radioAt(1)
+
+            pressSpace(radio)
+            await new Promise((resolve) => setTimeout(resolve, 0))
+            fireEvent.click(radio)
+
+            expect(onChange).toHaveBeenCalledTimes(2)
+        })
+
+        it("impede a ação nativa do Espaço na opção marcada, para o navegador não repetir a desmarcação", () => {
+            renderGroup({ allowNone: true, value: "en", onChange: vi.fn() })
+
+            const notCancelled = fireEvent.keyUp(radioAt(1), { key: " ", code: "Space" })
+
+            expect(notCancelled).toBe(false)
+        })
+
+        it("no padrão, Espaço na opção marcada não avisa nada e não muda a ação nativa", () => {
+            const onChange = vi.fn()
+            renderGroup({ value: "en", onChange })
+
+            fireEvent.keyDown(radioAt(1), { key: " ", code: "Space" })
+            const notCancelled = fireEvent.keyUp(radioAt(1), { key: " ", code: "Space" })
+
+            expect(onChange).not.toHaveBeenCalled()
+            expect(notCancelled).toBe(true)
+        })
+
+        it("com nenhuma permitida, Espaço numa opção não marcada não desmarca nem avisa por conta própria", () => {
+            const onChange = vi.fn()
+            renderGroup({ allowNone: true, value: "en", onChange })
+
+            pressSpace(radioAt(0))
+
+            expect(onChange).not.toHaveBeenCalled()
+        })
+
+        it("outras teclas na opção marcada não desmarcam", () => {
+            const onChange = vi.fn()
+            renderGroup({ allowNone: true, value: "en", onChange })
+
+            fireEvent.keyUp(radioAt(1), { key: "Enter" })
+            fireEvent.keyUp(radioAt(1), { key: "ArrowRight" })
+
+            expect(onChange).not.toHaveBeenCalled()
+        })
+    })
+
     it("com nenhuma permitida, clicar noutra opção avisa o valor dela", () => {
         const onChange = vi.fn()
         renderGroup({ allowNone: true, value: "en", onChange })

@@ -1,10 +1,11 @@
-import { useId } from "react"
-import type { ReactElement } from "react"
+import { useId, useRef } from "react"
+import type { KeyboardEvent, ReactElement } from "react"
 import Icon from "./Icon.tsx"
 import type IconSize from "./icon/IconSize.ts"
 import type Option from "./option/Option.ts"
 
 const CHECK_ICON_SIZE: IconSize = 14
+const SPACE_KEY = " "
 
 type RadioChipGroupBaseProps<Value extends string> = {
     legend: string
@@ -24,15 +25,32 @@ function RadioChipGroup<Value extends string>(props: RadioChipGroupProps<Value>)
     const { legend, options, name, disabled = false, className, value } = props
     const generatedName = useId()
     const classes = ["uk-radio-chip-group", className].filter(Boolean).join(" ")
+    const spaceHandledRef = useRef(false)
 
     function select(next: Value): void {
         props.onChange(next)
     }
 
     function clearIfSelected(optionValue: Value): void {
+        if (spaceHandledRef.current) {
+            spaceHandledRef.current = false
+            return
+        }
         if (props.allowNone && optionValue === value) {
             props.onChange(undefined)
         }
+    }
+
+    function clearSelectedOnSpace(event: KeyboardEvent<HTMLInputElement>, optionValue: Value): void {
+        if (event.key !== SPACE_KEY || !props.allowNone || optionValue !== value) {
+            return
+        }
+        event.preventDefault()
+        spaceHandledRef.current = true
+        setTimeout(() => {
+            spaceHandledRef.current = false
+        }, 0)
+        props.onChange(undefined)
     }
 
     return (
@@ -52,6 +70,7 @@ function RadioChipGroup<Value extends string>(props: RadioChipGroupProps<Value>)
                                 disabled={disabled}
                                 onChange={() => select(option.value)}
                                 onClick={() => clearIfSelected(option.value)}
+                                onKeyUp={(event) => clearSelectedOnSpace(event, option.value)}
                             />
                             {checked && <Icon name="check" size={CHECK_ICON_SIZE} />}
                             <span className="uk-radio-chip-group__text">{option.label}</span>
