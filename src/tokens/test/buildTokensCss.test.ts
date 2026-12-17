@@ -156,6 +156,46 @@ describe("buildTokensCss", () => {
         assert.throws(() => buildTokensCss(tokens), /space-1/)
     })
 
+    it("escreve os tokens soltos de peso, espaçamento de letra e altura de linha na raiz", () => {
+        const tokens = createTokens({
+            fontWeight: { tokens: [{ name: "font-weight-semibold", value: "600" }] },
+            letterSpacing: { tokens: [{ name: "letter-spacing-wide", value: "0.1em" }] },
+            lineHeight: { tokens: [{ name: "line-height-tight", value: "1.5" }] }
+        })
+
+        const root = blockOf(buildTokensCss(tokens), ":root")
+
+        assert.match(root, /--font-weight-semibold: 600;/)
+        assert.match(root, /--letter-spacing-wide: 0\.1em;/)
+        assert.match(root, /--line-height-tight: 1\.5;/)
+    })
+
+    it("escreve os tokens soltos depois dos papéis de texto", () => {
+        const tokens = createTokens({ fontWeight: { tokens: [{ name: "font-weight-bold", value: "700" }] } })
+
+        const root = blockOf(buildTokensCss(tokens), ":root")
+
+        assert.ok(root.indexOf("--line-height-h4") < root.indexOf("--font-weight-bold"))
+    })
+
+    it("não repete os tokens soltos no tema escuro", () => {
+        const tokens = createTokens({
+            fontWeight: { tokens: [{ name: "font-weight-semibold", value: "600" }] },
+            letterSpacing: { tokens: [{ name: "letter-spacing-wide", value: "0.1em" }] },
+            lineHeight: { tokens: [{ name: "line-height-tight", value: "1.5" }] }
+        })
+        const css = buildTokensCss(tokens)
+
+        assert.doesNotMatch(blockOf(css, ':root[data-theme="dark"]'), /font-weight-semibold|letter-spacing-wide|line-height-tight/)
+        assert.doesNotMatch(css.slice(css.indexOf("@media (prefers-color-scheme: dark)")), /font-weight-semibold|letter-spacing-wide|line-height-tight/)
+    })
+
+    it("falha quando um token solto repete o nome de um token de papel de texto", () => {
+        const tokens = createTokens({ fontWeight: { tokens: [{ name: "font-weight-h1", value: "700" }] } })
+
+        assert.throws(() => buildTokensCss(tokens), /font-weight-h1.*repetido/)
+    })
+
     it("não gera bloco escuro quando nenhum token muda de tema", () => {
         const tokens = createTokens({
             color: { tokens: [{ name: "brand-primary", value: { light: "#ffcc00", dark: "#ffcc00" } }] },
@@ -277,11 +317,13 @@ describe("tokens.json do design system", () => {
         }
     })
 
-    it("guarda todos os tamanhos de texto em rem", () => {
+    it("guarda todos os tamanhos de texto em rem, os fluidos com mínimo e máximo em rem", () => {
         const sizes = tokens.type.groups.flatMap((group) => group.styles.map((style) => style.fontSize))
+        const fixedSize = /^\d+(\.\d+)?rem$/
+        const fluidSize = /^clamp\(\d+(\.\d+)?rem, \d+(\.\d+)?vw, \d+(\.\d+)?rem\)$/
 
         for (const size of sizes) {
-            assert.match(size, /rem$/)
+            assert.ok(fixedSize.test(size) || fluidSize.test(size), size)
         }
     })
 

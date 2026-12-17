@@ -11,6 +11,8 @@ import THEME_OPTIONS from "./catalogThemeOptions.ts"
 import initThemeSwitcher from "./initThemeSwitcher.ts"
 
 const SAMPLE_TEXT = "Desenvolvedor full stack em TypeScript"
+const SAMPLE_LABEL_TEXT = "Rótulo em caixa alta"
+const SAMPLE_PARAGRAPH_TEXT = "Um texto compacto ocupa várias linhas, e a altura de linha define o espaço entre elas, mesmo quando a frase é longa o bastante para quebrar."
 
 const THEME_SCRIPT = `(${initThemeSwitcher.toString()})(document, ${JSON.stringify(THEME_OPTIONS)})`
 
@@ -60,6 +62,24 @@ const renderSpecimens = (groups: TextStyleGroup[]): string =>
 
 const renderTypography = (groups: TextStyleGroup[]): string =>
     groups.length === 0 ? "" : `<section id="tipografia"><h2 class="catalog-section-title">Tipografia</h2>${renderSpecimens(groups)}</section>`
+
+const renderLooseToken = (token: PlainToken, property: string, sample: string): string => {
+    const name = escapeHtml(token.name)
+    return `<div class="catalog-specimen">
+    <p class="catalog-specimen-meta">--${name} · ${escapeHtml(token.value)}</p>
+    <p class="catalog-specimen-sample" style="${property}: var(--${name})">${sample}</p>
+    <p class="catalog-token-usage">${escapeHtml(token.usage ?? "")}</p>
+</div>`
+}
+
+const renderTextScale = (tokens: DesignTokens): string => {
+    const rows = [
+        ...(tokens.fontWeight?.tokens ?? []).map((token) => renderLooseToken(token, "font-weight", SAMPLE_TEXT)),
+        ...(tokens.letterSpacing?.tokens ?? []).map((token) => renderLooseToken(token, "letter-spacing", SAMPLE_LABEL_TEXT)),
+        ...(tokens.lineHeight?.tokens ?? []).map((token) => renderLooseToken(token, "line-height", SAMPLE_PARAGRAPH_TEXT))
+    ]
+    return rows.length === 0 ? "" : `<section id="escala-de-texto"><h2 class="catalog-section-title">Escala de texto</h2>${rows.join("\n")}</section>`
+}
 
 const renderSpacing = (tokens: PlainToken[]): string => {
     if (tokens.length === 0) {
@@ -158,6 +178,7 @@ const buildCatalogHtml = (
 <main class="catalog-page">
 ${renderColors(tokens.color?.tokens ?? [])}
 ${renderTypography(tokens.type?.groups ?? [])}
+${renderTextScale(tokens)}
 ${renderSpacing(tokens.spacing?.tokens ?? [])}
 ${renderRadius(tokens.radius?.tokens ?? [])}
 ${renderShadows(tokens.shadow?.tokens ?? [])}

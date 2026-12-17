@@ -200,3 +200,199 @@ describe("cores de código", () => {
         assert.ok(darkBlock.includes("--code-comment: #8e8981;"))
     })
 })
+
+describe("tokens soltos de peso, espaçamento de letra e altura de linha", () => {
+    const expectedLooseTokens = {
+        "font-weight-regular": "400",
+        "font-weight-medium": "500",
+        "font-weight-semibold": "600",
+        "font-weight-bold": "700",
+        "letter-spacing-wide": "0.1em",
+        "line-height-tight": "1.5"
+    }
+
+    for (const [name, value] of Object.entries(expectedLooseTokens)) {
+        it(`o token ${name} vale ${value}`, () => {
+            assert.ok(rootBlock.includes(declaration(name, value)))
+        })
+    }
+
+    it("não entra token para o peso 800 solto nem para o fundo do rodapé", () => {
+        assert.doesNotMatch(css, /--font-weight-black|--font-weight-extrabold|footer/)
+    })
+
+    it("os tokens soltos não mudam no tema escuro", () => {
+        const darkBlock = blockOf(css, ':root[data-theme="dark"]')
+
+        assert.doesNotMatch(darkBlock, /font-weight-(regular|medium|semibold|bold)|letter-spacing-wide|line-height-tight/)
+    })
+
+    it("cada token solto tem um texto de uso", () => {
+        const looseTokens = [
+            ...(designSystemTokens.fontWeight?.tokens ?? []),
+            ...(designSystemTokens.letterSpacing?.tokens ?? []),
+            ...(designSystemTokens.lineHeight?.tokens ?? [])
+        ]
+
+        assert.equal(looseTokens.length, Object.keys(expectedLooseTokens).length)
+        for (const token of looseTokens) {
+            assert.ok(token.usage && token.usage.trim() !== "", token.name)
+        }
+    })
+})
+
+describe("pesos e espaçamentos dos papéis de texto", () => {
+    const expectedRoleWeights = {
+        display: "800",
+        h1: "700",
+        h2: "700",
+        h3: "700",
+        h4: "700",
+        "body-lg": "400",
+        body: "400",
+        "body-sm": "400",
+        caption: "400",
+        label: "500",
+        chip: "500"
+    }
+
+    for (const [role, weight] of Object.entries(expectedRoleWeights)) {
+        it(`o papel ${role} mantém o peso ${weight}`, () => {
+            assert.ok(rootBlock.includes(declaration(`font-weight-${role}`, weight)))
+        })
+    }
+
+    it("o espaçamento do rótulo continua 0,08em", () => {
+        assert.ok(rootBlock.includes(declaration("letter-spacing-label", "0.08em")))
+    })
+
+    it("a altura de linha de cada papel de texto continua como antes", () => {
+        const expectedLineHeights = { "body-sm": "1.5", caption: "1.5", label: "1.5", chip: "1.5", body: "1.65" }
+
+        for (const [role, lineHeight] of Object.entries(expectedLineHeights)) {
+            assert.ok(rootBlock.includes(declaration(`line-height-${role}`, lineHeight)), role)
+        }
+    })
+})
+
+describe("chip", () => {
+    it("o chip tem o texto em 0,75rem", () => {
+        assert.ok(rootBlock.includes(declaration("font-size-chip", "0.75rem")))
+    })
+
+    it("o chip mantém a altura de linha, o peso e o espaçamento de letra de antes", () => {
+        assert.ok(rootBlock.includes(declaration("line-height-chip", "1.5")))
+        assert.ok(rootBlock.includes(declaration("font-weight-chip", "500")))
+        assert.ok(rootBlock.includes(declaration("letter-spacing-chip", "0.08em")))
+    })
+})
+
+describe("títulos fluidos", () => {
+    const PIXELS_PER_REM = 16
+    const SIZE_TOLERANCE_PIXELS = 0.05
+    const MAXIMUM_TO_MINIMUM_RATIO = 2.5
+
+    const expectedTitles = {
+        display: {
+            declaration: "clamp(2.5rem, 6vw, 3.5rem)",
+            minimum: 40,
+            maximum: 56,
+            points: [
+                [320, 40],
+                [360, 40],
+                [666.67, 40],
+                [800, 48],
+                [933.33, 56],
+                [1200, 56],
+                [1920, 56]
+            ]
+        },
+        h1: {
+            declaration: "clamp(1.875rem, 4vw, 2.5rem)",
+            minimum: 30,
+            maximum: 40,
+            points: [
+                [320, 30],
+                [360, 30],
+                [750, 30],
+                [875, 35],
+                [1000, 40],
+                [1200, 40],
+                [1920, 40]
+            ]
+        },
+        h2: {
+            declaration: "clamp(1.5rem, 3vw, 1.75rem)",
+            minimum: 24,
+            maximum: 28,
+            points: [
+                [320, 24],
+                [360, 24],
+                [800, 24],
+                [866.67, 26],
+                [933.33, 28],
+                [1200, 28],
+                [1920, 28]
+            ]
+        }
+    }
+
+    const generatedValueOf = (title: string): string => {
+        const match = new RegExp(`--font-size-${title}: ([^;]+);`).exec(rootBlock)
+        assert.ok(match?.[1], `--font-size-${title} não encontrado`)
+        return match[1]
+    }
+
+    const maximumToMinimumRatio = (declarationValue: string): number => {
+        const parts = /^clamp\(([\d.]+)rem, ([\d.]+)vw, ([\d.]+)rem\)$/.exec(declarationValue)
+        assert.ok(parts, declarationValue)
+        return Number(parts[3]) / Number(parts[1])
+    }
+
+    const sizeAt = (declarationValue: string, viewportWidth: number): number => {
+        const parts = /^clamp\(([\d.]+)rem, ([\d.]+)vw, ([\d.]+)rem\)$/.exec(declarationValue)
+        assert.ok(parts, declarationValue)
+        const [minimum, slope, maximum] = parts.slice(1).map(Number)
+        assert.ok(minimum !== undefined && slope !== undefined && maximum !== undefined)
+        return Math.min(maximum * PIXELS_PER_REM, Math.max(minimum * PIXELS_PER_REM, (slope / 100) * viewportWidth))
+    }
+
+    for (const [title, expected] of Object.entries(expectedTitles)) {
+        it(`o título ${title} varia de ${expected.minimum}px a ${expected.maximum}px com a largura da tela`, () => {
+            assert.ok(rootBlock.includes(declaration(`font-size-${title}`, expected.declaration)))
+        })
+
+        it(`o título ${title} fica no mínimo, cresce e para no máximo nos pontos certos`, () => {
+            for (const [viewportWidth, size] of expected.points) {
+                assert.ok(viewportWidth !== undefined && size !== undefined)
+                const actual = sizeAt(generatedValueOf(title), viewportWidth)
+                assert.ok(Math.abs(actual - size) <= SIZE_TOLERANCE_PIXELS, `${title} em ${viewportWidth}px: ${actual}px, esperado ${size}px`)
+            }
+        })
+
+        it(`o máximo do título ${title} é no máximo 2,5 vezes o mínimo`, () => {
+            assert.ok(maximumToMinimumRatio(generatedValueOf(title)) <= MAXIMUM_TO_MINIMUM_RATIO)
+        })
+    }
+
+    it("a razão entre máximo e mínimo é lida do valor gerado e recusa razão maior que 2,5", () => {
+        assert.ok(maximumToMinimumRatio("clamp(1rem, 5vw, 2.5rem)") <= MAXIMUM_TO_MINIMUM_RATIO)
+        assert.ok(maximumToMinimumRatio("clamp(1rem, 5vw, 2.6rem)") > MAXIMUM_TO_MINIMUM_RATIO)
+    })
+
+    it("o título h3 e o corpo de texto não ficam fluidos", () => {
+        assert.ok(rootBlock.includes(declaration("font-size-h3", "1.25rem")))
+        assert.ok(rootBlock.includes(declaration("font-size-body", "1rem")))
+    })
+
+    it("a altura de linha, o peso e o espaçamento dos três títulos continuam como antes", () => {
+        const expectedStyles = { display: ["1.02", "800", "-0.03em"], h1: ["1.1", "700", "-0.025em"], h2: ["1.2", "700", "-0.02em"] }
+
+        for (const [title, [lineHeight, weight, spacing]] of Object.entries(expectedStyles)) {
+            assert.ok(lineHeight !== undefined && weight !== undefined && spacing !== undefined)
+            assert.ok(rootBlock.includes(declaration(`line-height-${title}`, lineHeight)), title)
+            assert.ok(rootBlock.includes(declaration(`font-weight-${title}`, weight)), title)
+            assert.ok(rootBlock.includes(declaration(`letter-spacing-${title}`, spacing)), title)
+        }
+    })
+})
