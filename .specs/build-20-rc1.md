@@ -157,7 +157,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Teste: integração. Deve falhar primeiro porque o guia e o histórico não existem e a lista exata não os tem; depois de criados, o teste de ordem dos estilos deve falhar ao trocar duas importações de lugar (conferir uma vez à mão e não commitar a troca).
 - Gate: `npm run typecheck` e `node --test scripts/test/packageContents.test.ts scripts/test/packageDocs.test.ts`.
 - Modelo: padrao
-- Status: feita (commit f6ffc58; vermelho antes na lista exata sem README.md e CHANGELOG.md e no teste do guia sem README; pacote com 74 arquivos e 328.044 bytes descompactados)
+- Status: feita (commit f6ffc58; vermelho antes na lista exata sem README.md e CHANGELOG.md e no teste do guia sem README; pacote com 74 arquivos e 328.044 bytes descompactados; medido de novo em 268f89f, depois dos ajustes do guia: 74 arquivos e 330.261 bytes descompactados)
 
 ### T3 - Prova do projeto limpo
 
@@ -272,6 +272,14 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Gate: `npm run typecheck` e `node --test scripts/test/packageContents.test.ts`.
 - Modelo: economico
 - Status: pendente
+
+## Notas e riscos
+
+- Gate em 268f89f: `npx tsc`, `npm test` (804 testes de Node e 900 de componentes) e `npm run catalog`, todos verdes. Pacote com 74 arquivos e 330.261 bytes descompactados, dentro do limite de 400.000.
+- B1 (resolvido em 268f89f): o teste confere que o autor não tem `@`, `<` nem `>`; o vermelho foi provado por mutação.
+- S1: a prova do projeto limpo com o Vite não cobre o caso de `sideEffects` igual a `false` (que afeta o webpack); quem protege os estilos contra descarte é o teste do manifesto, que exige `["*.css"]`.
+- S2: o teste do guia passou a conferir, na seção Requisitos, a frase de que não há suporte a `require` (268f89f).
+- S3: o teste do projeto limpo depende da rede do registro do npm quando o cache está frio no CI; o cache do npm do CI, guardado a partir do arquivo de travamento, reduz esse risco.
 
 ## Dúvidas
 
