@@ -43,6 +43,7 @@ Entrada ao rolar (Reveal):
 
 - RN-13: O conteúdo anima só na primeira vez que entra na tela. Sair e voltar à tela não anima de novo. (usuário e product-owner)
 - RN-13a: Só anima o que está abaixo da área visível quando a página carrega. O que já está visível ao carregar aparece direto e nunca fica escondido. (product-owner, Rika, D-B03)
+- RN-13d: Quando o conteúdo está dentro de uma caixa com rolagem vertical, a Reveal considera também a parte visível dessa caixa: o que está abaixo da parte visível da caixa anima ao aparecer, mesmo estando dentro da janela. Na página inteira, sem caixa com rolagem, nada muda. (product-owner, Rika, D-B24)
 - RN-13b: A entrada aparece (opacidade de 0 a 1) e sobe um pouco, só na vertical, sempre na mesma direção, sem direção por propriedade. Dura `dur-base` (180 ms), com a curva padrão. É exceção justificada à RN-07: o `dur-fast` vale para movimento de controle (botões, chips, menu), e a entrada de conteúdo é decisão da designer; o `dur-base` também zera com movimento reduzido pelos tokens. O reviewer (Fábio) e a QA (Gabi) devem ser avisados da exceção. (product-owner, Rika, D-B02; Helena; exceção registrada a pedido do dev, Tiago, C-01)
 - RN-13c: Quem usa pode atrasar a entrada por um passo opcional, um número de 0 a 5, padrão 0. O atraso é o passo vezes o token `stagger`. Passo fora da faixa vira o limite mais próximo. Com movimento reduzido não há atraso. (product-owner, Rika, D-B01; Helena; C-02)
 - RN-14: Com movimento reduzido, o conteúdo aparece direto, sem animação e sem ficar escondido antes; se a preferência passa a reduzido com a página aberta, o que estava escondido aparece direto. (usuário e product-owner, D-B05)
@@ -102,6 +103,7 @@ Entrada ao rolar (Reveal):
 
 - CA-14: QUANDO o conteúdo está abaixo da área visível ao carregar, com movimento normal e o navegador capaz de observar a rolagem, ENTÃO ele DEVE ficar no estado escondido; QUANDO entra na tela ENTÃO DEVE passar ao estado visível, aparecendo e subindo um pouco. (RN-13, RN-13b)
 - CA-14a: QUANDO o conteúdo já está na área visível ao carregar ENTÃO ele DEVE aparecer direto, sem passar pelo estado escondido. (RN-13a)
+- CA-14b: QUANDO o conteúdo está dentro de uma caixa com rolagem vertical, abaixo da parte visível da caixa, mesmo estando dentro da janela, ENTÃO ele DEVE ficar escondido e animar ao aparecer na caixa; QUANDO já está na parte visível da caixa ao carregar ENTÃO DEVE aparecer direto; QUANDO não há caixa com rolagem (página inteira) ENTÃO o comportamento DEVE ser o mesmo de CA-14 e CA-14a. (RN-13a, RN-13d)
 - CA-15: QUANDO o conteúdo já entrou uma vez, sai da tela e volta ENTÃO NÃO DEVE voltar ao estado escondido nem animar de novo, e o sistema DEVE parar de observar a rolagem dele depois da primeira entrada. (RN-13)
 - CA-15a: QUANDO quem usa passa o passo 0, 3 ou 5 ENTÃO a entrada DEVE atrasar 0, 3 ou 5 vezes o token `stagger`; QUANDO passa um número abaixo de 0 ou acima de 5 ENTÃO DEVE valer 0 ou 5; QUANDO não passa ENTÃO DEVE valer 0. (RN-13c)
 - CA-16: QUANDO a página pede movimento reduzido, ou o sistema pede e a página não escolheu outro modo, ENTÃO o conteúdo DEVE aparecer visível desde o início, sem animação, sem atraso e sem passar pelo estado escondido. (RN-12c, RN-14)
@@ -162,7 +164,7 @@ Cartão de estado (StateCard):
 
 - O aviso de falha (LoadError) e o ChipsSkeleton em si: são do lote B da issue #15 (Livia). Esta entrega só reaproveita o LoadError.
 - O cartão de estado do portfólio (StatusCard, que mostra "trabalhando" ou "estudando"): é de domínio do site.
-- Um ícone de informação (`info`) no kit: o usuário decide depois, fora deste lote (D-B23).
+- Um ícone de informação (`info`) no kit: fica para depois da v1.0 (D-B23).
 - Outros estados do cartão além de vazio, erro e informação.
 - Tamanhos alternativos dos componentes (RN-12b).
 - Na Section: tom do título, largura máxima por propriedade e entrada ao rolar embutida (RN-18b).
@@ -362,7 +364,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Dev:** Tiago (executor)
 - **Depende de:** nada
 - **Reaproveita:** o `useReveal` do portfólio como referência (critério de abaixo da dobra, observação até a primeira entrada, desligar ao desmontar), sem copiar duração nem distância; `runAxe`; o padrão de testes de `Skeleton.test.tsx` e o bloco de `expectTypeOf` de `IconButton.test.tsx`.
-- **Atende:** RN-01 a RN-04, RN-08, RN-12c, RN-13, RN-13a, RN-13c, RN-14, RN-15, RN-16b; CA-02, CA-03 (Reveal), CA-14, CA-14a, CA-15, CA-15a, CA-16, CA-16a, CA-17, CA-19, CA-20, CA-21
+- **Atende:** RN-01 a RN-04, RN-08, RN-12c, RN-13, RN-13a, RN-13c, RN-13d, RN-14, RN-15, RN-16b; CA-02, CA-03 (Reveal), CA-14, CA-14a, CA-14b, CA-15, CA-15a, CA-16, CA-16a, CA-17, CA-19, CA-20, CA-21
 - **Pronto quando:**
   - Abaixo da área visível, com movimento normal e observação: escondido até o dublê avisar a entrada; então visível. Já na área visível: nunca escondido.
   - Depois da primeira entrada, a observação é desligada; sair e voltar não esconde de novo.
@@ -376,7 +378,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário (Vitest + Testing Library, com dublês da observação de rolagem, da preferência do sistema e da posição). Deve falhar primeiro: "abaixo da área visível, com movimento normal, o conteúdo fica escondido até entrar na tela".
 - **Gate:** `npx tsc` e `npx vitest run src/components/test/Reveal.test.tsx`.
 - **Modelo:** padrao
-- **Status:** feita. Commits 29230f2 (componente), 9751666 (caixa com rolagem, D-B24) e 4d22dc5 (testes de limpeza). Vermelho visto: o teste rodou sem o arquivo do componente e falhou com "Failed to resolve import" (módulo inexistente). Os testes de limpeza (desligar o observador do atributo, o ouvinte de foco e o da preferência do sistema) foram escritos depois do código; a prova foi por mutação: tirar cada um desses desligamentos faz 2 testes falharem. Gate de fase ok (ver T11).
+- **Status:** feita. Commits 29230f2 (componente), 9751666 (caixa com rolagem, D-B24) e 4d22dc5 (testes de limpeza). Vermelho visto: o teste rodou sem o arquivo do componente e falhou com "Failed to resolve import" (módulo inexistente). Os testes de limpeza (desligar o observador do atributo, o ouvinte de foco e o da preferência do sistema) foram escritos depois do código; a prova foi por mutação: tirar cada um desses desligamentos faz 2 testes falharem. Gate de fase ok (ver T11). CA-14b coberto em `src/components/test/Reveal.test.tsx` por "dentro de uma caixa com rolagem, o que está abaixo da parte visível da caixa fica escondido mesmo estando dentro da janela" e "dentro de uma caixa com rolagem, o que já está na parte visível da caixa nunca fica escondido"; a página inteira sem caixa, por "abaixo da área visível, com movimento normal, o conteúdo fica escondido até entrar na tela" e "já na área visível ao carregar, nunca fica escondido nem observa a rolagem".
 
 ### T2 [P] Section: seção com título, dica e título focável
 
@@ -676,7 +678,7 @@ Conflitos entre as respostas, fechados em 2026-12-17 (relatados pelo dev, Tiago)
 
 Divergências do Desenho na implementação, em 2026-12-17 (relatadas pelo dev, Tiago):
 
-- **D-B24:** a Reveal decide o que está "abaixo da área visível" também pela parte visível da caixa com rolagem vertical que a envolve, e não só pela janela, para o exemplo do catálogo (caixa de 16rem) animar (commit 9751666). A product-owner (Rika) precisa dar ciência (ver "Dúvidas em aberto").
+- **D-B24:** a Reveal decide o que está "abaixo da área visível" também pela parte visível da caixa com rolagem vertical que a envolve, e não só pela janela, para o exemplo do catálogo (caixa de 16rem) animar (commit 9751666). A product-owner (Rika) deu ciência e aceitou em 2026-12-17, com a regra RN-13d e o critério CA-14b.
 - **D-B25:** o passo da Reveal chega ao CSS pelas classes `uk-reveal--step-0` a `uk-reveal--step-5`, em vez de uma variável CSS.
 - **D-B26:** as regras de passo usam o seletor `.uk-reveal.uk-reveal--step-N`, porque a regra do estado visível, com o atalho `transition`, zerava o atraso (commit 6229879).
 - **D-B27:** o SkeletonSwap remove o esqueleto na hora (a troca remonta o conteúdo por estado, com `key={status}`), e o esmaecimento em `dur-fast` é na entrada do conteúdo novo (erro ou dados), reaproveitando a animação `uk-appear` que já existe no kit. Consequência para o AsyncSection registrada na T12 (S3).
@@ -686,13 +688,12 @@ Divergências do Desenho na implementação, em 2026-12-17 (relatadas pelo dev, 
 Usuário, em 2026-12-17 (relatado pelo dev, Tiago):
 
 - **D-B30 Desvio de TDD (RN-02), aceito pelo usuário, em 2026-12-17:** no StateCard (T4) e no commit dos exemplos do catálogo (T10), o teste e o código foram rodados juntos, sem ver o vermelho antes. No T4, a prova foi por mutação (4 mutações fizeram testes falharem); no T10, 8 testes falharam antes por falta do arquivo de amostras, mas o do SkeletonSwap não teve o vermelho visto pelo motivo certo. Os testes de limpeza da Reveal (T1) também vieram depois do código, provados por mutação. O usuário aceitou assim, sem pedir nada a mais.
+- **D-B23 Ícone de informação no kit, decidida pelo usuário em 2026-12-17 ("seguir o recomendado"):** o StateCard não tem ícone padrão no kit; o ícone continua opcional, por propriedade; um ícone `info` no kit fica para depois da v1.0.
+
+Product-owner (Rika), em 2026-12-17 (relatado pelo dev, Tiago):
+
+- **D-B24 Ciência dada:** a Rika deu ciência e aceitou que a Reveal considere a caixa com rolagem, pedindo o registro da regra e do critério (RN-13d, CA-14b).
 
 ### Dúvidas em aberto
 
-Product-owner (Rika):
-
-- **D-B24 Ciência:** a Reveal passou a considerar a caixa com rolagem ao decidir o que está abaixo da área visível (RN-13a). Falta a ciência da Rika.
-
-Só o usuário responde:
-
-- **D-B23 Ícone de informação no kit:** se o kit ganha um ícone `info`. Fica fora deste lote; o usuário decide depois.
+Nenhuma.
