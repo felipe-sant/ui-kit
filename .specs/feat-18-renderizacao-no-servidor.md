@@ -173,7 +173,7 @@ Não há linter, formatador nem CI no projeto. O typecheck é rápido (menos de 
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "aponta o arquivo que usa a janela ao ser carregado" (a função ainda não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit ab76e55; vermelho primeiro: ERR_MODULE_NOT_FOUND, porque findKitModules e loadModulesOnServer ainda não existiam; gate verde ao fim da fase: tsc ok, npm test com 565 testes node:test e 576 vitest e 0 falhas, build ok, test:node em cerca de 5 s (antes cerca de 9 s); a contagem é do conjunto, não por tarefa)
 
 ### T2 [P] Conferência das amostras e do desenho no servidor
 
@@ -198,7 +198,7 @@ Não há linter, formatador nem CI no projeto. O typecheck é rápido (menos de 
 - **Teste:** unitário (`node:test`). Deve falhar primeiro: "aponta o componente oferecido sem amostra" (a função ainda não existe).
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit 0158d4a; vermelho primeiro: ERR_MODULE_NOT_FOUND, porque checkExportsOnServer ainda não existia; gate verde ao fim da fase: tsc ok, npm test com 565 testes node:test e 576 vitest e 0 falhas, build ok, test:node em cerca de 5 s (antes cerca de 9 s); a contagem é do conjunto, não por tarefa)
 
 ### T3 Amostras do kit e teste geral
 
@@ -218,7 +218,7 @@ Não há linter, formatador nem CI no projeto. O typecheck é rápido (menos de 
 - **Teste:** integração (`node:test`). Deve falhar primeiro: o teste geral com os mapas vazios, falhando com `sem amostra: ...` para cada componente. Depois, as amostras fazem o teste passar.
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit 2365135; desvio de TDD: os mapas de amostras foram escritos antes de ver o teste geral falhar. A prova veio depois: sem a amostra do Chip, o tsc falhou com "Property 'Chip' is missing" e o teste com "sem amostra: Chip"; com a amostra de volta, ficou verde. Nenhum componente falhou no servidor, então a D1 não foi acionada; gate verde ao fim da fase: tsc ok, npm test com 565 testes node:test e 576 vitest e 0 falhas, build ok, test:node em cerca de 5 s (antes cerca de 9 s); a contagem é do conjunto, não por tarefa)
 
 ### T4 Amostras dos componentes do lote B (condicional)
 
@@ -236,7 +236,7 @@ Não há linter, formatador nem CI no projeto. O typecheck é rápido (menos de 
 - **Teste:** integração, o teste geral da T3.
 - **Gate:** `npx tsc`, `npm test` e `npm run build`.
 - **Modelo:** economico
-- **Status:** pendente (só se aplica se algum lote B chegar à `main` antes do PR desta branch)
+- **Status:** dispensada (nenhum lote B chegou à `main` antes do PR; cada lote dá as suas amostras ao se atualizar com a `main`, como decidido na D2)
 
 ### T5 Wiki: renderização no servidor
 
@@ -253,7 +253,7 @@ Não há linter, formatador nem CI no projeto. O typecheck é rápido (menos de 
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura da seção e `git show --stat HEAD` no clone. Sem typecheck: não muda código.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit local 4fe5e33 no clone da wiki, sem push; releitura feita. O envio fica para depois do merge)
 
 ## Dúvidas
 
