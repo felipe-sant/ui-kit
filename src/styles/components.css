@@ -816,3 +816,57 @@ textarea.uk-text-field__control {
     opacity: 1;
     transform: none;
 }
+
+.uk-section {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--pad-page);
+}
+
+.uk-section + .uk-section {
+    margin-top: var(--space-12);
+}
+
+.uk-section__title {
+    margin: 0;
+    color: var(--text-strong);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-h2);
+    line-height: var(--line-height-h2);
+    overflow-wrap: anywhere;
+}
+
+h3.uk-section__title {
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-h3);
+    line-height: var(--line-height-h3);
+}
+
+h4.uk-section__title,
+h5.uk-section__title,
+h6.uk-section__title {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-h4);
+    line-height: var(--line-height-h4);
+}
+
+.uk-section__hint {
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--font-size-body-sm);
+    line-height: var(--line-height-body-sm);
+    overflow-wrap: anywhere;
+}
+
+.uk-section__title + * {
+    margin-top: var(--space-6);
+}
+
+.uk-section__title + .uk-section__hint {
+    margin-top: var(--space-2);
+}
+
+.uk-section__hint + * {
+    margin-top: var(--space-6);
+}
