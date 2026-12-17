@@ -1,6 +1,6 @@
 # Verificação automática (CI) a cada pull request
 
-> Status: em-revisao
+> Status: em-andamento
 > Tipo: funcionalidade
 > Tamanho: media
 > Branch: ci/46-integracao-continua
@@ -50,7 +50,7 @@ Hoje nada confere sozinho se uma mudança quebra o projeto: a checagem de tipos,
 
 - O pull request desta tarefa mostra a verificação aprovada numa execução real, em poucos minutos.
 - Um pull request descartável com um erro de tipo de propósito mostra a verificação reprovada.
-- Depois que o dono marca a verificação como obrigatória, esse mesmo pull request descartável aparece com a mesclagem bloqueada.
+- Depois que o dono marca a verificação como obrigatória, o próximo pull request com a verificação reprovada aparece com a mesclagem bloqueada.
 - Quem lê a wiki consegue repetir na própria máquina exatamente o que a verificação roda.
 
 ## Fora do escopo
@@ -72,7 +72,7 @@ Nenhuma tarefa mexe nas fontes do conteúdo sincronizado (`agents/`, `rules/`, `
 - Fase 1 (paralelo): T1 [P] e T3 [P]
 - Fase 2 (sequencial): T2
 - Fase 3 (sequencial): T4 → T5
-- Fase 4 (dono): T6, depois a conferência final do bloqueio no pull request da T5
+- Fase 4 (dono): T6; o bloqueio é conferido no próximo pull request com a verificação reprovada
 - Gate de fase: a própria verificação aprovada no pull request da tarefa e, localmente na worktree, `npm ci && npm run typecheck && npm run build && npm test && npm run catalog`. O projeto não tem lint nem formatador. A checagem de tipos é rápida, então "Typecheck lento" não se aplica.
 
 Antes de começar: rode `npm ci` na worktree, se ainda não tiver as dependências.
@@ -193,7 +193,7 @@ Commits: o fluxo usa `Build :rocket: [#46] ...`, porque a tabela de tipos não t
   - O commit descartável muda só uma linha para causar um erro de tipo.
   - A verificação do pull request em rascunho termina reprovada no passo da checagem de tipos, e o registro mostra o erro.
   - Antes da T6, o pull request mostra a verificação reprovada, sem bloqueio de mesclagem (CA-13).
-  - O pull request fica aberto em rascunho até a conferência final da T6; depois é fechado e a branch apagada (local e remota). Se o dono não fizer a T6 logo, feche e apague mesmo assim e relate que o bloqueio será conferido no próximo pull request reprovado.
+  - Logo depois de a verificação mostrar a falha, o pull request é fechado e a branch apagada (local e remota), por decisão do usuário. O bloqueio é conferido depois da T6, no próximo pull request reprovado.
   - Relato com o link da execução reprovada.
 - Teste: a própria execução real reprovada.
 - Gate: a verificação reprovada no pull request descartável.
@@ -210,8 +210,8 @@ Commits: o fluxo usa `Build :rocket: [#46] ...`, porque a tabela de tipos não t
 - Atende: RN-07, RN-10; CA-14
 - Pronto quando:
   - O ruleset passa a ter "Require status checks to pass" com o check `verificacao`.
-  - O pull request descartável da T5 aparece com a mesclagem bloqueada, e o pull request da tarefa, aprovado, aparece liberado.
-  - Depois disso, a T5 fecha o pull request descartável e apaga a branch.
+  - O pull request da tarefa, aprovado, aparece liberado para mesclagem.
+  - O próximo pull request com a verificação reprovada aparece com a mesclagem bloqueada (o da T5 já terá sido fechado).
 - Teste: conferência manual no GitHub.
 - Gate: a conferência acima.
 - Modelo: padrao
@@ -223,6 +223,4 @@ Product-owner:
 - Nenhuma.
 
 Usuário:
-- Versão do Node: a especificação prende só a linha 22 (sempre a mais nova da 22). Prefere prender uma versão exata (por exemplo, 22.22.2, o mínimo declarado), com o custo de atualizar à mão?
-- Nome do check: a especificação fixa `verificacao`. Se preferir outro nome (por exemplo, em inglês), precisa ser decidido antes da T2, porque é o nome que o ruleset vai exigir.
-- A T5 deixa o pull request descartável aberto até o dono fazer a T6, para provar o bloqueio. Prefere fechar logo e conferir o bloqueio só no próximo pull request reprovado?
+- Nenhuma. Resolvidas pelo usuário: Node preso só na linha 22, sempre a mais nova; check chamado `verificacao`; o pull request descartável da T5 é fechado logo depois de mostrar a falha.
