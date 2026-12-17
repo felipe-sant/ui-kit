@@ -245,7 +245,8 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
   - Formato com texto mostra ícone e nome; formato só ícone mostra só o ícone, com o nome como nome acessível. Nenhum texto do kit.
   - Checagem de tipos recusa a falta de `value`, `onChange`, `label`, `lightLabel`, `darkLabel` ou `systemLabel`, e valor fora da lista.
   - `runAxe` sem violação nos dois formatos e com cada valor selecionado.
-  - O teste de servidor confirma que não há janela, desenha os dois formatos com cada valor, com a opção certa selecionada; a ativação com o dublê dizendo "sistema escuro" não dá aviso de diferença.
+  - O teste de servidor (node:test) confirma que não há janela e desenha os dois formatos com cada valor, com a opção certa selecionada.
+  - No teste de componente (Vitest), desenhar no servidor e ativar no navegador simulado, com o dublê dizendo "sistema escuro", não dá aviso de diferença, como em `hydrateComponentSamples.test.tsx`.
   - Gate verde.
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "o grupo anuncia três opções com a do valor recebido selecionada".
 - **Gate:** `npx tsc` e `npm test`.
@@ -267,7 +268,8 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
   - Formato com texto mostra o ícone e o nome; formato só ícone mostra só o ícone, com o nome como nome acessível. Nenhum texto do kit.
   - Checagem de tipos recusa a falta de `value`, `onChange` ou `label`, e valor fora da lista.
   - `runAxe` sem violação nos dois formatos, pressionado e não pressionado.
-  - O teste de servidor desenha os dois formatos com cada valor; a ativação com o dublê dizendo "movimento reduzido" não dá aviso de diferença e o botão fica pressionado logo depois.
+  - O teste de servidor (node:test) confirma que não há janela e desenha os dois formatos com cada valor.
+  - No teste de componente (Vitest), desenhar no servidor e ativar no navegador simulado, com o dublê dizendo "movimento reduzido", não dá aviso de diferença e o botão fica pressionado logo depois.
   - Gate verde.
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "sem escolha e com o sistema pedindo movimento reduzido, o botão aparece pressionado".
 - **Gate:** `npx tsc` e `npm test`.
@@ -325,7 +327,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 ### T7 Wiki: páginas, script de exemplo e listas
 
 - **O quê:** criar uma página para cada controle, com exemplo de uso e de persistência fora do kit, documentar o script de exemplo que aplica tema e movimento antes de pintar, e atualizar as listas e os fundamentos.
-- **Onde:** no clone `/home/felipe/pessoal/ui-kit.wiki-clone` (branch `master`): páginas novas `Componente-ThemeToggle.md` e `Componente-MotionToggle.md`; linhas novas em `Componentes.md` (tabela e contagem), `_Sidebar.md` (bloco Componentes); em `Componentes-que-faltam.md`, o bloco "Tema e movimento" sai, ou é marcado como já no kit, como foi feito na #16; `Roadmap-do-pacote-npm.md` (a pergunta "Quem controla a troca" vira decisão: o kit oferece os controles, a persistência é de quem usa); `Fundamentos-Temas-e-Icones.md` (onde diz que a decisão está aberta) e, se couber, `Fundamentos-Movimento-e-Estados.md` com o link para o controle.
+- **Onde:** no clone `/home/felipe/pessoal/ui-kit.wiki-clone` (branch `master`): páginas novas `Componente-ThemeToggle.md` e `Componente-MotionToggle.md`; linhas novas em `Componentes.md` (tabela e contagem), `_Sidebar.md` (bloco Componentes); em `Componentes-que-faltam.md`, o bloco "Tema e movimento" sai inteiro (título, as duas linhas e a frase sobre o Roadmap), e a contagem da página é corrigida; `Roadmap-do-pacote-npm.md` (a pergunta "Quem controla a troca" vira decisão: o kit oferece os controles, a persistência é de quem usa); `Fundamentos-Temas-e-Icones.md` (onde diz que a decisão está aberta) e, se couber, `Fundamentos-Movimento-e-Estados.md` com o link para o controle.
 - **Dev:** Tiago
 - **Depende de:** T6
 - **Reaproveita:** o roteiro de `Componente-IconButton.md` e de `Componente-DropdownMenu.md` (quando usar, quando não usar, propriedades, exemplo, aparência, acessibilidade).
@@ -377,9 +379,9 @@ Usuário:
 - **D-07 (com a Helena): ícone da opção sistema.** O kit não tem ícone de tela ou de computador; os que existem são os 23 do portfólio. Acrescentar um ícone novo muda o contrato de ícones (a contagem de 23 nos testes e na wiki) e quebra o teste que exige que o kit tenha exatamente os ícones do portfólio, que teria de ser ajustado para aceitar ícones só do kit. **Recomendação:** reaproveitar `settings` (engrenagem, "automático") nesta entrega, sem mexer no contrato; se a Helena preferir um ícone de tela, ele entra pela T1b, com a mudança dos testes justificada.
 - **D-08: o que o portfólio faz hoje e fica com quem usa o kit.** Atualizar a cor da barra do navegador e sincronizar a escolha entre abas ficam fora do kit, feitos por quem usa na ação de mudança, e a wiki mostra como. **Recomendação:** confirmar como fora do escopo.
 
-Designer (Helena):
+Designer (Helena), com ciência do usuário na D-04:
 
-- **D-04: o controle de tema mostra o tema que o sistema está usando?** Com a opção sistema selecionada, o controle pode só mostrar "sistema" ou também indicar se o resultado é claro ou escuro (por exemplo, trocando o ícone da opção). **Recomendação:** não indicar; a opção sistema fica selecionada e a página já mostra o tema (CA-27).
+- **D-04: o controle de tema mostra o tema que o sistema está usando?** Com a opção sistema selecionada, o controle pode só mostrar "sistema" ou também indicar se o resultado é claro ou escuro (por exemplo, trocando o ícone da opção). **Recomendação:** não indicar; a opção sistema fica selecionada e a página já mostra o tema (CA-27). Atenção, usuário: com essa recomendação, o critério da issue "acompanha a mudança de preferência do sistema" vale no controle de tema só porque nada nele muda (a seleção continua "sistema" e a raiz continua sem atributo); no controle de movimento ele muda o estado visível (CA-32).
 - **D-05: formato só ícone do controle de tema.** **Recomendação:** três botões de ícone lado a lado (sol, lua e o ícone de D-07), com o selecionado destacado, mantendo o padrão de rádio. A alternativa, um único botão que gira entre as três opções, esconde quais opções existem e qual está escolhida, e foi descartada. A forma final é da Helena.
 - **D-06: orientação visual completa** (selecionado e pressionado, formato com texto, celular e alto contraste), a registrar em "Orientação visual" no Desenho antes de T5. **Recomendação:** a proposta de partida do Desenho, com indicação do selecionado que não dependa só de cor e contraste de 3:1, sem repetir o 2,27:1 do botão do catálogo registrado em "Pontos a revisar".
 
