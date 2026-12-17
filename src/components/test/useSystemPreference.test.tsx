@@ -42,4 +42,13 @@ describe("useSystemPreference", () => {
         const { result } = renderHook(() => useSystemPreference(QUERY))
         expect(result.current).toBe(false)
     })
+
+    it("não se inscreve de novo a cada desenho com a mesma consulta", () => {
+        const { rerender } = renderHook(() => useSystemPreference(QUERY))
+
+        rerender()
+        rerender()
+
+        expect(matchMedia.subscriptionCount(QUERY)).toBe(1)
+    })
 })

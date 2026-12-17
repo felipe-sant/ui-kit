@@ -1,6 +1,7 @@
 type MatchMediaMock = {
     setMatches: (query: string, matches: boolean) => void
     listenerCount: (query: string) => number
+    subscriptionCount: (query: string) => number
     restore: () => void
 }
 
@@ -9,6 +10,7 @@ class MockMediaQueryList extends EventTarget implements MediaQueryList {
     onchange: MediaQueryList["onchange"] = null
     matches: boolean
     listeners = new Set<EventListenerOrEventListenerObject>()
+    subscriptions = 0
 
     constructor(media: string, matches: boolean) {
         super()
@@ -20,6 +22,7 @@ class MockMediaQueryList extends EventTarget implements MediaQueryList {
         const [, listener] = args
         if (listener) {
             this.listeners.add(listener)
+            this.subscriptions += 1
         }
         super.addEventListener(...args)
     }
@@ -60,6 +63,7 @@ const installMatchMedia = (initial: Record<string, boolean> = {}): MatchMediaMoc
             list.dispatchEvent(new Event("change"))
         },
         listenerCount: (query) => listOf(query).listeners.size,
+        subscriptionCount: (query) => listOf(query).subscriptions,
         restore: () => {
             window.matchMedia = original
         }
