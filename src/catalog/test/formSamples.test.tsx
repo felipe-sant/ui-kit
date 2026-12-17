@@ -10,7 +10,6 @@ const sampleNames = [
     "filter-group",
     "filter-group-single",
     "filter-group-single-optional",
-    "filter-group-scroll",
     "radio-chip-group",
     "radio-chip-group-optional",
     "load-error",
@@ -113,15 +112,6 @@ describe("amostras interativas dos formulários e estados do catálogo", () => {
 
             fireEvent.click(second)
             expect(pressed()).toEqual([])
-        })
-    })
-
-    describe("grupo de filtros que rola", () => {
-        it("tem a classe do formato que rola e opções de sobra para passar da largura de um celular", async () => {
-            await hydrateSample("filter-group-scroll")
-
-            expect(screen.getByRole("group").classList.contains("uk-filter-group--scroll")).toBe(true)
-            expect(screen.getAllByRole("button").length).toBeGreaterThanOrEqual(8)
         })
     })
 

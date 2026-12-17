@@ -15,19 +15,6 @@ const areaOptions = [
     { value: "design", label: "Design" }
 ]
 
-const technologyOptions = [
-    { value: "react", label: "React" },
-    { value: "typescript", label: "TypeScript" },
-    { value: "node", label: "Node.js" },
-    { value: "css", label: "CSS" },
-    { value: "html", label: "HTML" },
-    { value: "postgres", label: "PostgreSQL" },
-    { value: "docker", label: "Docker" },
-    { value: "git", label: "Git" },
-    { value: "testing", label: "Testes automatizados" },
-    { value: "accessibility", label: "Acessibilidade" }
-]
-
 const languageOptions = [
     { value: "pt", label: "Português" },
     { value: "en", label: "Inglês" },
@@ -59,12 +46,6 @@ const OptionalSingleFilterGroupExample = (): ReactElement => {
             onChange={setActive}
         />
     )
-}
-
-const ScrollingFilterGroupExample = (): ReactElement => {
-    const [active, setActive] = useState<string[]>([])
-
-    return <FilterGroup label="Filtrar por tecnologia, em uma linha" options={technologyOptions} layout="scroll" value={active} onChange={setActive} />
 }
 
 const RadioChipGroupExample = (): ReactElement => {
@@ -138,12 +119,6 @@ const formSamples: ComponentSample[] = [
         title: "FilterGroup, escolha única com nenhum permitido",
         legend: "Começa sem filtro ativo. Só um fica ativo por vez, e clicar no ativo o desliga.",
         render: () => <OptionalSingleFilterGroupExample />
-    },
-    {
-        name: "filter-group-scroll",
-        title: "FilterGroup, em uma linha que rola",
-        legend: "Os filtros ficam em uma linha só. Estreite a janela e role para os lados, ou use a tecla Tab para ver o filtro focado aparecer.",
-        render: () => <ScrollingFilterGroupExample />
     },
     {
         name: "radio-chip-group",
