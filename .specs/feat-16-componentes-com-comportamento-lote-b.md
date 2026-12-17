@@ -435,7 +435,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário. Deve falhar primeiro: "no estado vazio, mostra o texto principal e o ícone recebidos".
 - **Gate:** `npx tsc` e `npx vitest run src/components/test/StateCard.test.tsx`.
 - **Modelo:** padrao
-- **Status:** feita. Commit 3425ac0. Desvio de TDD (RN-02): o teste e o código foram rodados juntos, sem ver o vermelho antes. A prova foi por mutação: 4 mutações no componente fizeram testes falharem. Levar ao usuário (ver "Dúvidas em aberto").
+- **Status:** feita. Commit 3425ac0. Desvio de TDD (RN-02): o teste e o código foram rodados juntos, sem ver o vermelho antes. A prova foi por mutação: 4 mutações no componente fizeram testes falharem. Aceito pelo usuário em 2026-12-17 (D-B30).
 
 ### T5 Exportações e carregamento sem janela dos quatro componentes
 
@@ -527,7 +527,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário (Vitest, montando os exemplos). Deve falhar primeiro: "o exemplo do SkeletonSwap mostra os dados ao escolher o estado de dados".
 - **Gate:** `npx tsc`, `npx vitest run src/catalog/test/` e `npm run catalog`.
 - **Modelo:** padrao
-- **Status:** feita. Commits 2f36d80 (exemplos em `src/catalog/behaviorSamples.tsx`, D-B28), 2712a16 (caixa de rolagem do exemplo da Reveal focável e com nome) e fd05ce8 (erro do exemplo do SkeletonSwap anunciado como alerta, sugestão S4 do reviewer). Desvio de TDD (RN-02): no commit dos exemplos, teste e código foram rodados juntos; parte dos testes falhou antes por não existir o arquivo de amostras (8 falhas), mas o vermelho do teste do SkeletonSwap não foi visto pelo motivo certo, só um erro de digitação no texto corrigido depois. Levar ao usuário (ver "Dúvidas em aberto"). Nas correções, o vermelho foi visto: "a caixa com rolagem é uma região com nome e recebe foco pelo teclado" e "ao escolher o erro, o cartão de erro é anunciado como alerta" falharam antes do código.
+- **Status:** feita. Commits 2f36d80 (exemplos em `src/catalog/behaviorSamples.tsx`, D-B28), 2712a16 (caixa de rolagem do exemplo da Reveal focável e com nome) e fd05ce8 (erro do exemplo do SkeletonSwap anunciado como alerta, sugestão S4 do reviewer). Desvio de TDD (RN-02): no commit dos exemplos, teste e código foram rodados juntos; parte dos testes falhou antes por não existir o arquivo de amostras (8 falhas), mas o vermelho do teste do SkeletonSwap não foi visto pelo motivo certo, só um erro de digitação no texto corrigido depois. Aceito pelo usuário em 2026-12-17 (D-B30). Nas correções, o vermelho foi visto: "a caixa com rolagem é uma região com nome e recebe foco pelo teclado" e "ao escolher o erro, o cartão de erro é anunciado como alerta" falharam antes do código.
 
 ### T11 Wiki: páginas e listas dos quatro componentes
 
@@ -683,6 +683,10 @@ Divergências do Desenho na implementação, em 2026-12-17 (relatadas pelo dev, 
 - **D-B28:** o catálogo ganhou um arquivo de amostras próprio (`src/catalog/behaviorSamples.tsx`); no exemplo do SkeletonSwap o erro é anunciado como alerta, e nos StateCard da grade o anúncio fica desligado.
 - **D-B29:** a lista de componentes exportados do teste do build ganhou os quatro nomes novos (T5).
 
+Usuário, em 2026-12-17 (relatado pelo dev, Tiago):
+
+- **D-B30 Desvio de TDD (RN-02), aceito pelo usuário, em 2026-12-17:** no StateCard (T4) e no commit dos exemplos do catálogo (T10), o teste e o código foram rodados juntos, sem ver o vermelho antes. No T4, a prova foi por mutação (4 mutações fizeram testes falharem); no T10, 8 testes falharam antes por falta do arquivo de amostras, mas o do SkeletonSwap não teve o vermelho visto pelo motivo certo. Os testes de limpeza da Reveal (T1) também vieram depois do código, provados por mutação. O usuário aceitou assim, sem pedir nada a mais.
+
 ### Dúvidas em aberto
 
 Product-owner (Rika):
@@ -692,4 +696,3 @@ Product-owner (Rika):
 Só o usuário responde:
 
 - **D-B23 Ícone de informação no kit:** se o kit ganha um ícone `info`. Fica fora deste lote; o usuário decide depois.
-- **D-B30 Desvio de TDD (RN-02):** no StateCard (T4) e no commit dos exemplos do catálogo (T10), o teste e o código foram rodados juntos, sem ver o vermelho antes. No T4, a prova foi por mutação (4 mutações fizeram testes falharem); no T10, 8 testes falharam antes por falta do arquivo de amostras, mas o do SkeletonSwap não teve o vermelho visto pelo motivo certo. Os testes de limpeza da Reveal (T1) também vieram depois do código, provados por mutação. O usuário decide se aceita assim ou se pede algo a mais.
