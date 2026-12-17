@@ -234,7 +234,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
   1. Conferir que a conta do npm tem a verificação em duas etapas ligada para publicação e entrar com ela (`npm login`).
   2. Conferir se o escopo `@felipe-sant` existe no npm e criá-lo se faltar.
   3. Na branch principal atualizada, no commit que veio da T8, conferir que o CI (`verificacao`) está verde.
-  4. Gerar o pacote (`npm run build`) e rodar `npm publish --tag next` (o npm pede o código da verificação em duas etapas).
+  4. Gerar o pacote (`npm run build`) e rodar `npm publish --tag next`, sempre com `--tag next` explícito (o npm pede o código da verificação em duas etapas). O ensaio sem `--tag` mostra "latest" na mensagem, mas a publicação real aplica a etiqueta do `publishConfig`; o `--tag next` explícito evita depender disso.
   5. Rodar `npm view @felipe-sant/ui-kit dist-tags`. Se `latest` apontar para `1.1.0-rc.1`, rodar `npm dist-tag rm @felipe-sant/ui-kit latest` e conferir de novo.
   6. Criar a etiqueta git `v1.1.0-rc.1` nesse commit e enviá-la ao repositório remoto.
 - Teste: nenhum (passo manual do dono).
@@ -251,7 +251,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Reaproveita: o roteiro da T3, trocando o arquivo gerado por `@felipe-sant/ui-kit@next`.
 - Atende: RN-01, RN-14; CA-06, CA-08
 - Pronto quando:
-  - `npm view @felipe-sant/ui-kit dist-tags` mostra `next` em `1.1.0-rc.1` e `latest` não aponta para a rc. Se apontar, o dev não corrige: avisa o dono para rodar o passo 5 da T6 e confere de novo depois.
+  - `npm view @felipe-sant/ui-kit dist-tags` e `npm dist-tag ls @felipe-sant/ui-kit` mostram `next` em `1.1.0-rc.1` e `latest` não aponta para a rc. Se apontar, o dev não corrige: avisa o dono para rodar o passo 5 da T6 e confere de novo depois.
   - A prova de CA-02 a CA-05 passa com o pacote do npm.
   - A etiqueta `v1.1.0-rc.1` existe no repositório remoto e aponta para um commit com CI verde.
   - Nenhum login nem credencial é usado.
@@ -278,11 +278,11 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Teste: integração. Falha primeiro na exigência da etiqueta `next` e na ausência de `private`.
 - Gate: `npm run typecheck` e `node --test scripts/test/packageContents.test.ts`.
 - Modelo: economico
-- Status: pendente
+- Status: feita (commit 897dec0; vermelho antes em "não está marcado como privado", "publica só com a etiqueta next, nunca como latest" e "publica o pacote com escopo como público"; o `publishConfig` ficou com `tag` igual a `next` e `access` igual a `public`, e o teste foi reforçado em 113421a para exigir exatamente esses dois campos, com mutação de um `registry` a mais provada; gate verde com 805 testes de Node e 900 de componentes; pacote com 74 arquivos, mesma lista, e 330.310 bytes descompactados)
 
 ## Notas e riscos
 
-- Gate em 268f89f: `npx tsc`, `npm test` (804 testes de Node e 900 de componentes) e `npm run catalog`, todos verdes. Pacote com 74 arquivos e 330.261 bytes descompactados, dentro do limite de 400.000.
+- Gate em 113421a: `npx tsc`, `npm test` (805 testes de Node e 900 de componentes) e `npm run catalog`, todos verdes. Pacote com 74 arquivos e 330.310 bytes descompactados, dentro do limite de 400.000. Em 268f89f eram 804 testes de Node e 330.261 bytes.
 - B1 (resolvido em 268f89f): o teste confere que o autor não tem `@`, `<` nem `>`; o vermelho foi provado por mutação.
 - S1: a prova do projeto limpo com o Vite não cobre o caso de `sideEffects` igual a `false` (que afeta o webpack); quem protege os estilos contra descarte é o teste do manifesto, que exige `["*.css"]`.
 - S2: o teste do guia passou a conferir, na seção Requisitos, a frase de que não há suporte a `require` (268f89f).
