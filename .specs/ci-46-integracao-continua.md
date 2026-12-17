@@ -105,14 +105,14 @@ Commits: o fluxo usa `Build :rocket: [#46] ...`, porque a tabela de tipos não t
 - Teste: nenhum (consulta).
 - Gate: nenhum comando do projeto; o relato completo acima.
 - Modelo: padrao
-- Status: pendente
+- Status: feita (checkout v7.0.1 e setup-node v7.2.0, ambas mantidas, sem avisos de segurança, runtime node24; ver tabela abaixo)
 
-#### Resultado da T1 (a preencher pelo sdd com o relato do dev)
+#### Resultado da T1
 
 | Ação | Versão | Hash do commit | Data da versão | Mantida | Avisos | Compatível |
 | --- | --- | --- | --- | --- | --- | --- |
-| actions/checkout | a preencher | a preencher | a preencher | a preencher | a preencher | a preencher |
-| actions/setup-node | a preencher | a preencher | a preencher | a preencher | a preencher | a preencher |
+| actions/checkout | v7.0.1 | 3d3c42e5aac5ba805825da76410c181273ba90b1 | 2026-07-20 | sim (não arquivada, último envio em 2026-12-04) | 0 | sim, runs.using node24 |
+| actions/setup-node | v7.2.0 | 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce | 2026-12-02 | sim (último envio em 2026-12-10) | 0 | sim, runs.using node24; aceita node-version 22 e cache npm (confirmado em execução real) |
 
 ### T2 - Fluxo de verificação
 
@@ -138,7 +138,7 @@ Commits: o fluxo usa `Build :rocket: [#46] ...`, porque a tabela de tipos não t
 - Gate: `npm run typecheck`, `npm test` e o `actionlint` acima, quando possível. O projeto não tem lint nem formatador.
 - Commit: `Build :rocket: [#46] Adiciona a verificação automática a cada pull request e envio na main`
 - Modelo: padrao
-- Status: pendente
+- Status: feita (commit 039bf3f)
 
 ### T3 [P] - Documentação da verificação na wiki
 
@@ -159,7 +159,7 @@ Commits: o fluxo usa `Build :rocket: [#46] ...`, porque a tabela de tipos não t
 - Teste: nenhum (documentação).
 - Gate: conferir que os links da barra lateral e da página abrem as âncoras e páginas certas (leitura do markdown).
 - Modelo: economico
-- Status: pendente
+- Status: feita (commit c80bf34 no clone local da wiki, sem envio)
 
 ### T4 - Primeira execução real
 
@@ -179,7 +179,7 @@ Commits: o fluxo usa `Build :rocket: [#46] ...`, porque a tabela de tipos não t
 - Teste: a própria execução real.
 - Gate: a verificação aprovada no pull request.
 - Modelo: economico
-- Status: pendente
+- Status: feita (PR #48: check verificacao aprovado em 27 s, Node v22.23.5, cache do npm salvo; CA-09 conferido com dois envios vazios seguidos, o primeiro cancelado e o segundo aprovado)
 
 ### T5 - Provar que a verificação detecta falha
 
@@ -198,7 +198,7 @@ Commits: o fluxo usa `Build :rocket: [#46] ...`, porque a tabela de tipos não t
 - Teste: a própria execução real reprovada.
 - Gate: a verificação reprovada no pull request descartável.
 - Modelo: economico
-- Status: pendente
+- Status: feita (PR descartável #49 reprovado no passo da checagem de tipos, fechado e branch apagada)
 
 ### T6 - Exigir a verificação na regra de proteção (dono do repositório)
 
