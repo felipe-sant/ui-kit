@@ -252,6 +252,7 @@ As tarefas marcadas como PROPOSTA só começam depois da resposta da designer em
 - **Reaproveita:** o molde das amostras `FilterGroupExample` e `OptionalRadioChipGroupExample`, a lista `areaOptions` e a função `hydrateSample` do teste. Para o formato que rola, opções suficientes para passar da largura de um celular.
 - **Atende:** RN-22; CA-29, CA-30, CA-31.
 - **Pronto quando:**
+  - Valores iniciais (U-01): a amostra do modo único sem "permitir nenhum" começa com um filtro ativo, de valor fixo; a amostra com "permitir nenhum" começa sem nenhum ativo. Testes conferem esse estado inicial.
   - Os nomes das amostras novas são acrescentados à lista `sampleNames` (só acréscimo) e cada uma hidrata sem aviso de diferença.
   - Testes novos: no modo único, clicar em outro filtro troca o ativo e só um fica ativo; sem "permitir nenhum", clicar no ativo o mantém; com "permitir nenhum", clicar no ativo deixa o grupo sem ativo; a amostra que rola tem a classe `uk-filter-group--scroll`.
   - A amostra `filter-group` e o teste dela não mudam.
@@ -276,7 +277,7 @@ As tarefas marcadas como PROPOSTA só começam depois da resposta da designer em
   - "Propriedades" ganha a seleção, o "permitir nenhum" e o formato, com o tipo de `value` e de `onChange` em cada modo.
   - "Aparência" deixa de dizer "sem rolagem lateral" sem ressalva e descreve o formato que rola e a classe `uk-filter-group--scroll`.
   - "Acessibilidade" diz que no modo único só um botão é anunciado como ativo e que, no formato que rola, o botão focado é trazido para a parte visível, também com movimento reduzido.
-  - "Exemplo" ganha um exemplo do modo único com o formato que rola.
+  - "Exemplo" ganha um exemplo do modo único com o formato que rola, começando com um filtro ativo de valor fixo, e um exemplo com "permitir nenhum" começando sem nenhum ativo (U-01).
   - Antes de editar, `git pull --rebase` e `git diff HEAD -- Componente-FilterGroup.md` no clone. Commit local só do arquivo, `git commit -m "Docs :bulb: [#55] ..." -- Componente-FilterGroup.md`, sem envio.
   - `git show --stat HEAD` no clone mostra só `Componente-FilterGroup.md`.
 - **Teste:** nenhum (só documentação).
@@ -302,4 +303,8 @@ Para o product-owner
 
 Só o usuário responde
 
-- **U-01** O portfólio precisa que um filtro de um grupo seja escolhido ao abrir a página (por exemplo, um "Todos" já ativo), ou começa sem nenhum? Isso só muda a amostra do catálogo e o exemplo da wiki, e ajuda a responder D-02.
+- Nenhuma.
+
+Decididas
+
+- **U-01** (decidida pela instrução do usuário de seguir o recomendado) A amostra do modo único sem "permitir nenhum" começa com um filtro ativo, de valor inicial fixo; a amostra com "permitir nenhum" começa sem nenhum ativo. O exemplo da wiki segue o mesmo. Isso vale para o catálogo e a wiki e não decide a D-02, que continua com a designer.
