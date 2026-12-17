@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react"
-import { assert, describe, it, expect, expectTypeOf, vi } from "vitest"
+import { assert, beforeEach, describe, it, expect, expectTypeOf, vi } from "vitest"
 import { act } from "react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
@@ -561,5 +561,32 @@ describe("Lightbox: comportamento de camada", () => {
         expect(screen.getByRole("dialog", { name: "Galeria ampliada" })).toBeTruthy()
         expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fechar galeria" }))
         expect(document.body.classList.contains(lockClass)).toBe(true)
+    })
+})
+
+describe("Lightbox: proporção opcional da imagem", () => {
+    beforeEach(() => {
+        document.body.replaceChildren()
+        document.body.className = ""
+    })
+
+    it("aceita a proporção opcional como número e recusa texto pela checagem de tipos", () => {
+        type Image = LightboxProps["images"][number]
+
+        expectTypeOf<{ src: string; alt: string; aspectRatio: number }>().toExtend<Image>()
+        expectTypeOf<{ src: string; alt: string; caption: string; aspectRatio: number }>().toExtend<Image>()
+        expectTypeOf<{ src: string; alt: string }>().toExtend<Image>()
+        expectTypeOf<{ src: string; alt: string; aspectRatio: string }>().not.toExtend<Image>()
+    })
+
+    it("sem proporção em nenhuma imagem, mantém a estrutura de hoje, sem moldura nem legendas empilhadas", () => {
+        renderLightbox()
+        const overlay = getOverlay()
+
+        expect(overlay.querySelector("[style*='--uk-lightbox-ratio']")).toBeNull()
+        expect(overlay.querySelectorAll(".uk-lightbox__caption").length).toBe(1)
+        expect(overlay.querySelectorAll(".uk-lightbox__frame").length).toBe(0)
+        expect(overlay.querySelector(".uk-lightbox__figure")?.getAttribute("tabindex")).toBeNull()
+        expect(overlay.querySelector(".uk-lightbox__image")?.parentElement?.className).toBe("uk-lightbox__figure")
     })
 })

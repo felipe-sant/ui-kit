@@ -10,6 +10,7 @@ type LightboxImage = {
     src: string
     alt: string
     caption?: string
+    aspectRatio?: number
 }
 
 type LightboxProps = {
