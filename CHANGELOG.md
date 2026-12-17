@@ -3,7 +3,7 @@
 ## Não publicado
 
 - O grupo de filtros ganha o modo de escolha única, com a opção de permitir nenhum filtro ativo.
-- O grupo de filtros ganha o formato de uma linha que rola para os lados e traz o filtro focado para a parte visível.
+- O grupo de filtros traz o filtro focado para a parte visível.
 
 ## 1.1.0-rc.1 - 2026-12-17
 
