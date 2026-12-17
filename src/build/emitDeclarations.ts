@@ -24,7 +24,7 @@ const rewriteEmittedDeclarations = (outputFolder: string): void => {
     }
 }
 
-const emitDeclarations = (tsconfigPath: string, entry: string, outputFolder: string): void => {
+const emitDeclarations = (tsconfigPath: string, entry: string | string[], outputFolder: string): void => {
     removeStaleDeclarations(outputFolder)
     const typescriptBinary = join(packageRoot, "node_modules", ".bin", "tsc")
     const entryConfigFolder = mkdtempSync(join(tmpdir(), "ui-kit-entry-"))
@@ -32,7 +32,7 @@ const emitDeclarations = (tsconfigPath: string, entry: string, outputFolder: str
     writeFileSync(entryConfigPath, JSON.stringify({
             extends: resolve(tsconfigPath),
             compilerOptions: { typeRoots: [join(dirname(resolve(tsconfigPath)), "node_modules", "@types")] },
-            files: [resolve(entry)]
+            files: [entry].flat().map((file) => resolve(file))
         }))
     try {
         execFileSync(typescriptBinary, ["-p", entryConfigPath, "--outDir", outputFolder], { stdio: "inherit" })

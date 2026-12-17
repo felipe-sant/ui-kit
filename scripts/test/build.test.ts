@@ -67,6 +67,42 @@ describe("comando build", () => {
         }
     })
 
+    it("gera a entrada do módulo de Markdown, os tipos dela e os estilos", () => {
+        for (const file of ["markdown.js", "markdown.d.ts", "markdown.css"]) {
+            assert.ok(existsSync(join(outputFolder, file)), file)
+        }
+    })
+
+    it("não leva nada do módulo de Markdown para a biblioteca principal nem para os tipos dela", () => {
+        const bundle = readFileSync(join(outputFolder, "index.js"), "utf8")
+        const declaration = readFileSync(join(outputFolder, "index.d.ts"), "utf8")
+
+        for (const mention of [/react-markdown/i, /remark/i, /rehype/i, /micromark/i, /lowlight/i, /uk-markdown/, /Markdown/]) {
+            assert.doesNotMatch(bundle, mention)
+            assert.doesNotMatch(declaration, mention)
+        }
+    })
+
+    it("chama as bibliotecas de Markdown de fora, sem copiar o código delas", () => {
+        const bundle = readFileSync(join(outputFolder, "markdown.js"), "utf8")
+
+        for (const library of ["react-markdown", "remark-gfm", "rehype-slug", "rehype-autolink-headings", "rehype-highlight"]) {
+            assert.match(bundle, new RegExp(`from\\s*["']${library}["']`), library)
+        }
+        assert.doesNotMatch(bundle, /micromark|lowlight|highlight\.js/)
+    })
+
+    it("gera só dois arquivos de código, um por entrada, sem arquivo compartilhado", () => {
+        const scripts = readdirSync(outputFolder, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".js"))
+
+        assert.deepEqual(scripts.sort(), ["index.js", "markdown.js"])
+    })
+
+    it("entrega os estilos do módulo de Markdown só com classes do kit", () => {
+        assert.match(readFileSync(join(outputFolder, "markdown.css"), "utf8"), /\.uk-markdown/)
+        assert.deepEqual(findUnprefixedClasses(readFileSync(join(outputFolder, "markdown.css"), "utf8")), [])
+    })
+
     it("não cita o componente de exemplo na biblioteca nem nos tipos", () => {
         const bundle = readFileSync(join(outputFolder, "index.js"), "utf8")
         const declaration = readFileSync(join(outputFolder, "index.d.ts"), "utf8")
@@ -113,6 +149,23 @@ describe("pacote visto por um consumidor", () => {
         assert.ok(resolveFromConsumer(`${packageJson.name}/components.css`).endsWith("components.css"))
     })
 
+    it("resolve o arquivo de estilos do módulo de Markdown pelo caminho público", () => {
+        const resolveFromConsumer = createRequire(join(consumerFolder, "index.js")).resolve
+
+        assert.ok(resolveFromConsumer(`${packageJson.name}/markdown.css`).endsWith(join("dist", "markdown.css")))
+    })
+
+    it("resolve a entrada do módulo de Markdown pelo caminho público e traz os tipos dela", () => {
+        const resolved = execFileSync(
+            "node",
+            ["--input-type=module", "-e", `process.stdout.write(import.meta.resolve("${packageJson.name}/markdown"))`],
+            { cwd: consumerFolder, encoding: "utf8" }
+        )
+
+        assert.ok(resolved.endsWith("/dist/markdown.js"), resolved)
+        assert.ok(existsSync(join(installedPackage, "dist", "markdown.d.ts")))
+    })
+
     it("instala só o que o pacote publica: sem o catálogo", () => {
         assert.ok(existsSync(join(installedPackage, "dist", "index.js")))
         assert.equal(existsSync(join(installedPackage, "dist", "catalog")), false)
@@ -138,6 +191,28 @@ describe("pacote visto por um consumidor", () => {
         )
 
         checkTypes("index.ts")
+    })
+
+    it("passa na checagem de tipos usando o componente do módulo de Markdown", () => {
+        writeFileSync(
+            join(consumerFolder, "markdownUsage.ts"),
+            [
+                `import { Markdown } from "${packageJson.name}/markdown"`,
+                `export default Markdown({ content: "# Título" })`,
+                ""
+            ].join("\n")
+        )
+
+        checkTypes("markdownUsage.ts")
+    })
+
+    it("recusa o módulo de Markdown sem o texto", () => {
+        writeFileSync(
+            join(consumerFolder, "markdownInvalid.ts"),
+            [`import { Markdown } from "${packageJson.name}/markdown"`, `export default Markdown({})`, ""].join("\n")
+        )
+
+        assert.throws(() => checkTypes("markdownInvalid.ts"))
     })
 
     it("recusa nome e tamanho de ícone inválidos", () => {
