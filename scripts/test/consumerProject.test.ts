@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, before, describe, it } from "node:test"
@@ -16,6 +16,8 @@ const typeCheckSettings = [
     { name: "empacotador", module: "esnext", moduleResolution: "bundler" },
 ]
 
+const publishedEntries = ["package.json", "LICENSE", "README.md", "CHANGELOG.md", "fonts"]
+
 const lockedPackages: Record<string, { version: string }> = JSON.parse(readFileSync(join(repositoryRoot, "package-lock.json"), "utf8")).packages
 
 function lockedSpecifier(name: string): string {
@@ -30,6 +32,17 @@ function run(command: string, args: string[], cwd: string): string {
 
 function npmInstall(cwd: string, specifiers: string[]): void {
     run("npm", ["install", "--prefer-offline", "--no-audit", "--no-fund", "--save-exact", ...specifiers], cwd)
+}
+
+function packIsolatedCopy(packageFolder: string, packFolder: string): string {
+    mkdirSync(packageFolder)
+    for (const entry of publishedEntries) {
+        cpSync(join(repositoryRoot, entry), join(packageFolder, entry), { recursive: true })
+    }
+    run("node", ["scripts/build.ts", join(packageFolder, "dist")], repositoryRoot)
+    const [packed] = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", packFolder], packageFolder)) as { filename: string }[]
+    assert.ok(packed, "o npm não devolveu o arquivo do pacote")
+    return join(packFolder, packed.filename)
 }
 
 function writeProjectFile(projectFolder: string, name: string, content: string): void {
@@ -49,6 +62,7 @@ function libraryUsage(importSpecifiers: string[]): string {
 
 describe("projeto limpo que instala o pacote gerado", { timeout: 600000 }, () => {
     const workFolder = mkdtempSync(join(tmpdir(), "ui-kit-consumer-"))
+    const packageFolder = join(workFolder, "package")
     const packFolder = join(workFolder, "pack")
     const projectFolder = join(workFolder, "project")
     let tarballPath = ""
@@ -56,10 +70,7 @@ describe("projeto limpo que instala o pacote gerado", { timeout: 600000 }, () =>
     before(() => {
         mkdirSync(packFolder)
         mkdirSync(projectFolder)
-        run("node", ["scripts/build.ts"], repositoryRoot)
-        const [packed] = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", packFolder], repositoryRoot)) as { filename: string }[]
-        assert.ok(packed, "o npm não devolveu o arquivo do pacote")
-        tarballPath = join(packFolder, packed.filename)
+        tarballPath = packIsolatedCopy(packageFolder, packFolder)
         writeProjectFile(projectFolder, "package.json", JSON.stringify({ name: "consumer", private: true, type: "module" }))
         npmInstall(projectFolder, [tarballPath, ...consumerTools.map(lockedSpecifier)])
     })
