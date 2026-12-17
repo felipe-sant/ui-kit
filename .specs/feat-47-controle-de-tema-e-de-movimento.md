@@ -233,7 +233,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** unitário (Vitest) e de servidor (node:test). Deve falhar primeiro: "aplicar sistema tira o atributo de tema da raiz".
 - **Gate:** `npx tsc` e `npm test`.
 - **Modelo:** padrao
-- **Status:** feita, commit 41af647, com a correção O1 da QA em c057381. Vermelho: módulo inexistente nos testes de aplicação de tema e de movimento e do leitor da preferência do sistema; no O1, os testes "aplicar o valor que já está na raiz não escreve de novo no atributo" (tema e movimento) falharam antes da correção. Gate verde no gate final (T8).
+- **Status:** feita, commit 41af647, com a correção O1 da QA em c057381 e a S2 em 7e1729e. Vermelho: módulo inexistente nos testes de aplicação de tema e de movimento e do leitor da preferência do sistema; no O1, os testes "aplicar o valor que já está na raiz não escreve de novo no atributo" (tema e movimento) falharam antes da correção. Gate verde no gate final (T8).
 
 ### T1b Ícone de sistema (dispensada)
 
@@ -273,7 +273,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "o grupo anuncia três opções com a do valor recebido selecionada".
 - **Gate:** `npx tsc` e `npm test`.
 - **Modelo:** padrao
-- **Status:** feita, commit b971fa1. Vermelho: módulo do controle de tema inexistente. Um teste de setas estava errado no próprio teste (não respeitava o valor controlado) e foi corrigido antes do commit. Gate verde no gate final (T8).
+- **Status:** feita, commit b971fa1. Vermelho: módulo do controle de tema inexistente. Um teste de setas estava errado no próprio teste (não respeitava o valor controlado) e foi corrigido antes do commit. Testes da B1 (Enter e Espaço, preferência do sistema) em ed9736d. Gate verde no gate final (T8).
 
 ### T3 [P] Controle de movimento: botão pressionado, estado do sistema, servidor e ativação
 
@@ -297,7 +297,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "sem escolha e com o sistema pedindo movimento reduzido, o botão aparece pressionado".
 - **Gate:** `npx tsc` e `npm test`.
 - **Modelo:** padrao
-- **Status:** feita, commit 9346a8d. Vermelho: módulo do controle de movimento inexistente. Gate verde no gate final (T8).
+- **Status:** feita, commit 9346a8d. Vermelho: módulo do controle de movimento inexistente. Testes da B1 (Enter e Espaço) em ed9736d. Gate verde no gate final (T8).
 
 ### T4 Exportações do kit
 
@@ -345,7 +345,7 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 - **Teste:** unitário (Vitest, montando as amostras). Deve falhar primeiro: "a amostra do controle de tema escolhe escuro e a página fica com o tema escuro".
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** padrao
-- **Status:** feita, commit 456bb50. Vermelho: módulo das amostras de preferência inexistente. Gate verde no gate final (T8).
+- **Status:** feita, commit 456bb50. Vermelho: módulo das amostras de preferência inexistente. Correções depois da revisão e da QA: O3 em 5e4559f e 4aed3b6 (link de pular antes do controle de tema) e S3 em cfa379f (script de tema do catálogo sem o código dos botões antigos). Gate verde no gate final (T8).
 
 ### T6b Catálogo: cabeçalho usa o controle de tema do kit
 
@@ -403,6 +403,11 @@ O projeto não tem linter nem formatador; lint e formatação não se aplicam. A
 ## Achados da revisão e da QA
 
 - **O1 (QA, Gabi): as funções que aplicam tema e movimento reescreviam o atributo da raiz mesmo quando ele já tinha o valor pedido.** Corrigido em c057381: com o valor já presente, nada é escrito. Testes escritos antes e vistos falhando ("aplicar o valor que já está na raiz não escreve de novo no atributo"). Registrado em RN-03, CA-08b e T1.
+- **O3 (QA): no catálogo, o link de pular ficava depois do controle de tema.** Corrigido em 5e4559f (o link de pular passa a vir antes do controle de tema) e 4aed3b6 (o link fica dentro do cabeçalho, para a verificação automática de acessibilidade aceitar). Registrado na T6.
+- **B1 (revisão, bloqueia): faltavam testes de Enter e Espaço e da preferência do sistema com sistema selecionado.** Testes acrescentados em ed9736d; a mutação que tirava o cancelamento do comportamento padrão da tecla passou a ser pega por eles. Registrado na T2 e na T3.
+- **S2 (revisão, sugestão): a leitura da preferência do sistema se reinscrevia a cada desenho.** Corrigido em 7e1729e, com teste que falhou antes da correção. Registrado na T1.
+- **S3 (revisão, sugestão): o script de tema do catálogo ainda tinha o código dos botões antigos.** Tirado em cfa379f; os testes desse script foram reduzidos de propósito, para cobrir só o que ficou (aplicar o tema antes de pintar), pela D-03. Registrado na T6.
+- **S1 (revisão, sugestão): unificar o simulador de cascata dos testes de estilo com o cálculo de especificidade que já está na `main`.** Fica para depois da v1.0.
 
 ## Dúvidas
 
@@ -417,6 +422,8 @@ Usuário, antes da especificação:
 - Regras gerais: nenhum texto padrão, servidor sem diferença, acessibilidade, teclado com setas no grupo, alvo de toque, duração curta, só tokens e prefixo `uk-`, catálogo interativo e wiki (RN-01, RN-06 a RN-14).
 
 Usuário, ao aprovar a especificação (2026-12-17):
+
+Registro de ordem: a aprovação do usuário veio antes do início da implementação (T1, commit 41af647, às 10:15:46). O commit que registra a aprovação (5e11bbd, às 10:16:26) é que saiu cerca de 40 segundos depois do T1.
 
 - **D-01:** com o sistema pedindo movimento reduzido, escolher normal escreve na raiz o valor de movimento normal; nos outros casos, normal tira o atributo. Por dentro, três valores; o botão continua de dois estados (RN-32, CA-35, CA-35b).
 - **D-02:** o controle só escreve na raiz quando a pessoa escolhe ou quando o valor recebido muda; nunca ao aparecer, e não lê a raiz para descobrir o valor inicial (RN-05, CA-07, CA-28).
