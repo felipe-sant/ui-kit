@@ -1,11 +1,12 @@
 # Tamanho do chip, títulos fluidos e tokens de texto do portfólio
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/59-chip-e-tokens-de-titulo
 > Criada em: 2026-12-17
 > Aprovação: aprovada pela orchestrator, pela instrução do usuário de seguir o recomendado (2026-12-17)
+> Implementação: aprovada pelo reviewer Fábio, sem achado em aberto, com o QA da Gabi e a revisão visual da Helena; mesclada na main pelo PR #62 (merge f6363f1)
 
 Issue: #59
 
@@ -364,7 +365,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Teste:** nenhum novo.
 - **Gate:** `npm run typecheck`, `npm run build`, `npm run test:node`, `npm run test:components` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** feita (gate final no HEAD bcacd96: gate verde (typecheck, 851 testes node, 900 testes vitest, build, catálogo e conferência do pacote)).
+- **Status:** feita (gate final no HEAD bcacd96: gate verde (typecheck, 852 testes node, 900 testes vitest, build, catálogo e conferência do pacote)).
 
 ## Dúvidas
 
