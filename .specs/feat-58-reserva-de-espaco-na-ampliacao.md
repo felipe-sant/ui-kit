@@ -1,0 +1,266 @@
+# Reservar o espaço da imagem e da legenda na ampliação de imagem
+
+> Status: em-revisao
+> Tipo: funcionalidade
+> Tamanho: grande
+> Branch: feat/58-reserva-de-espaco-na-ampliacao
+> Criada em: 2026-12-17
+
+Issue: #58
+
+## Objetivo
+
+Fazer a ampliação de imagens (`Lightbox`) reservar, antes de a imagem carregar, o espaço que a imagem e a legenda vão ocupar, para que a caixa não mude de largura nem de altura quando a imagem chega ou quando a legenda troca. O portfólio já tem uma ampliação cuja caixa não pula; sem essa reserva, a migração dele para o kit teria saltos visíveis e quebraria o critério "visual igual antes e depois". A entrega entra na próxima versão de teste (rc.2).
+
+Hoje a caixa se ajusta ao que chega: enquanto a imagem não carrega, ela não ocupa espaço; quando carrega, a caixa cresce. Como a imagem, a legenda e o contador ficam numa coluna centralizada na altura da tela, uma legenda de outro tamanho também empurra a imagem e o contador para cima ou para baixo. Os botões de fechar, anterior e próxima não se mexem hoje, porque são presos às bordas da tela e não à caixa. A imagem é uma imagem simples, sem o componente de imagem com substituta do kit (evidência: leitura do componente e dos estilos atuais).
+
+## Regras
+
+Fonte das regras RN-01 a RN-06: confirmado pela PO (Rika). Onde a regra também traz uma recomendação que não foi perguntada à PO item a item, a fonte diz "recomendação adotada, o usuário pediu seguir o recomendado". As demais regras trazem a fonte ao lado.
+
+- RN-01: Cada imagem pode trazer, de forma opcional, a sua proporção (largura dividida pela altura, um número; por exemplo, 16/9 para uma imagem larga e 3/4 para uma em pé). A reserva liga quando ao menos uma imagem do conjunto traz a proporção. Se nenhuma traz, a ampliação se comporta exatamente como hoje, sem reserva nenhuma, nem da imagem nem da legenda. Proporção inválida (zero, negativa ou que não é um número finito) conta como não informada. (confirmado pela PO (Rika); proporção inválida: recomendação adotada, o usuário pediu seguir o recomendado)
+- RN-02: Com a reserva ligada, a área da imagem tem o mesmo tamanho para todas as imagens do conjunto: a maior das proporções informadas (a imagem mais larga entre as que trouxeram proporção) define a área. Cada imagem, inclusive as que não trouxeram proporção, cabe inteira dentro dela, centralizada, sem corte, sem deformar e sem mudar o tamanho da área. Num conjunto com imagens largas e em pé, a imagem em pé fica menor, dentro da área larga. (confirmado pela PO (Rika); imagem em pé menor: recomendação adotada, o usuário pediu seguir o recomendado)
+- RN-03: A caixa inteira (área da imagem, espaço da legenda e contador) nunca passa da área visível da tela, em largura e em altura, inclusive numa tela de 320 pixels de largura: a área da imagem encolhe, mantendo a proporção, para caber. (confirmado pela PO (Rika))
+- RN-04: Com a reserva ligada e ao menos uma legenda no conjunto, o espaço da legenda é o da maior legenda do conjunto: todas as legendas ocupam a mesma área e só a da imagem atual aparece. As outras ficam invisíveis, fora do que o leitor de tela lê e fora do alcance do foco; só a legenda atual é lida e anunciada na troca de imagem. Se nenhuma imagem tem legenda, nenhum espaço de legenda é reservado. Quando a imagem atual não tem legenda, o espaço reservado fica transparente, sem faixa de fundo; a faixa de fundo da legenda atual cobre só o texto dela, não toda a altura reservada. (confirmado pela PO (Rika); espaço transparente e faixa só no texto: recomendação adotada, o usuário pediu seguir o recomendado)
+- RN-05: Legenda longa, inclusive com palavra muito comprida sem espaços, quebra em várias linhas dentro da largura da caixa, sem ser cortada e sem criar rolagem lateral, inclusive numa tela de 320 pixels de largura. O texto da legenda continua vindo só de quem usa o kit, sem texto padrão. (confirmado pela PO (Rika))
+- RN-06: Enquanto a imagem não carrega, ou se ela falhar, a área reservada já tem o tamanho final e aparece com o fundo neutro do kit usado para imagem que ainda não apareceu. Se a imagem falhar, a área continua do mesmo tamanho, com o fundo neutro, e o texto alternativo continua disponível para o leitor de tela; a ampliação continua usando a imagem simples de hoje, sem imagem substituta. Depois que a imagem carrega, a sobra da área em volta de uma imagem mais estreita continua com o fundo neutro. (confirmado pela PO (Rika); fundo neutro depois da carga: recomendação adotada, o usuário pediu seguir o recomendado)
+- RN-07: Todo o resto continua igual: foco preso dentro da ampliação, devolução do foco ao fechar, setas do teclado, Esc, clique no fundo, botões, contador, aviso ao leitor de tela na troca de imagem, trava da rolagem da página, e a ampliação continua saindo vazia quando a página é montada no servidor. (confirmado pela PO (Rika); issue #58)
+- RN-08: A proporção é uma propriedade nova e opcional de cada imagem. Quem já usa o kit não precisa mudar nada: o código de hoje continua aceito e se comporta como antes. A descrição de tipos publicada no pacote passa a mostrar a nova propriedade opcional. (issue #58 e PO (Rika); descrição de tipos: decisão técnica, a confirmar na revisão)
+- RN-09: O kit não escreve texto próprio na ampliação e não cria dependência nova. (regras já entregues na issue #16; padrão de segurança)
+- RN-10: O catálogo mostra o caso da reserva de espaço, com imagens de proporções diferentes, uma imagem sem proporção (conjunto misto), legendas de tamanhos diferentes, uma imagem sem legenda e uma imagem que não carrega. A imagem lenta não é simulada no catálogo (sem atraso artificial nem rede): ela é coberta pelo teste automático e pela conferência no navegador com a rede limitada. (issue #58 e PO (Rika); imagem lenta: recomendação adotada, o usuário pediu seguir o recomendado)
+- RN-11: A página da ampliação na wiki descreve a nova propriedade e o comportamento da reserva. A wiki é um repositório à parte: a alteração fica num registro local separado e só é enviada depois do merge. (usuário, como nas issues #16 e #18)
+
+## Critérios de aceite
+
+Reserva da imagem:
+
+- CA-01: QUANDO a ampliação abre com imagens que trazem a proporção ENTÃO o sistema DEVE desenhar a área da imagem com o tamanho dado pela maior proporção informada, antes de qualquer imagem carregar. (RN-01, RN-02)
+- CA-02: QUANDO só algumas imagens do conjunto trazem a proporção ENTÃO o sistema DEVE usar a maior das proporções informadas para a área e mostrar as imagens sem proporção dentro dessa mesma área, inteiras e centralizadas, sem mudar o tamanho dela. (RN-01, RN-02)
+- CA-03: QUANDO a pessoa passa para a imagem seguinte ou anterior, com proporções diferentes no conjunto ou com imagens sem proporção ENTÃO o sistema DEVE manter a mesma área da imagem, sem mudar a largura nem a altura da caixa. (RN-02)
+- CA-04: QUANDO a imagem atual é mais estreita ou mais alta que a área reservada ENTÃO o sistema DEVE mostrá-la inteira, centralizada, sem corte e sem deformar. (RN-02)
+- CA-05: QUANDO a imagem ainda não carregou (imagem lenta) ENTÃO o sistema DEVE mostrar a área reservada no tamanho final, com o fundo neutro do kit. (RN-06)
+- CA-06: QUANDO a imagem falha ao carregar ENTÃO o sistema DEVE manter a área reservada no mesmo tamanho, com o fundo neutro, e a imagem continuar anunciada ao leitor de tela pelo texto alternativo, sem imagem substituta. (RN-06)
+- CA-07: QUANDO a caixa com a área reservada, a legenda e o contador não cabe na tela, em largura ou em altura, inclusive numa tela de 320 pixels de largura e num celular deitado ENTÃO o sistema DEVE encolher a área da imagem mantendo a proporção, até a caixa inteira caber na área visível. (RN-03)
+- CA-08: QUANDO todas as proporções do conjunto são inválidas (zero, negativa ou que não é número finito) ENTÃO o sistema DEVE se comportar como se nenhuma proporção tivesse sido informada; QUANDO só algumas são inválidas ENTÃO o sistema DEVE ignorá-las no cálculo da maior. (RN-01)
+
+Reserva da legenda:
+
+- CA-09: QUANDO a reserva está ligada e o conjunto tem legendas de tamanhos diferentes ENTÃO o sistema DEVE reservar para todas as imagens a altura da maior legenda, de modo que trocar de imagem não mude o tamanho da caixa nem a posição da imagem, do contador e dos botões. (RN-04)
+- CA-10: QUANDO a reserva está ligada ENTÃO o sistema DEVE mostrar só a legenda da imagem atual e deixar as outras invisíveis e fora do que o leitor de tela lê. (RN-04)
+- CA-11: QUANDO a pessoa percorre a ampliação com Tab e Shift+Tab ENTÃO o sistema DEVE não levar o foco a nenhuma legenda reservada; QUANDO a imagem troca ENTÃO o aviso ao leitor de tela DEVE trazer só o contador e a legenda da imagem atual. (RN-04, RN-07)
+- CA-12: QUANDO a reserva está ligada e a imagem atual não tem legenda, mas outras têm ENTÃO o sistema DEVE manter o espaço da legenda reservado e transparente, sem texto e sem faixa de fundo. (RN-04)
+- CA-13: QUANDO a reserva está ligada e nenhuma imagem do conjunto tem legenda ENTÃO o sistema DEVE não reservar espaço de legenda. (RN-04)
+- CA-14: QUANDO a legenda é longa ou tem uma palavra muito comprida sem espaços ENTÃO o sistema DEVE quebrá-la em várias linhas dentro da largura da caixa, sem cortar texto, com a faixa de fundo cobrindo só o texto. (RN-04, RN-05)
+- CA-15: QUANDO quem usa o kit não passa legenda ENTÃO o sistema DEVE não escrever texto nenhum no lugar. (RN-05, RN-09)
+
+Celular e computador:
+
+- CA-16: QUANDO a ampliação com reserva é aberta numa tela de 320 pixels de largura, com legenda longa ENTÃO o sistema DEVE caber na tela, sem rolagem lateral, com a imagem, a legenda, o contador e os botões visíveis e utilizáveis. (RN-03, RN-05)
+- CA-17: QUANDO a ampliação é usada sem proporção em nenhuma imagem, em tela de computador ou de celular ENTÃO o sistema DEVE ter a mesma aparência e o mesmo comportamento de antes desta entrega. (RN-01, RN-08)
+
+Sem regressão:
+
+- CA-18: QUANDO a suíte completa roda ENTÃO o sistema DEVE manter todos os testes que já existem da ampliação passando sem nenhuma alteração, incluindo foco preso, devolução do foco, Esc, setas, clique no fundo, contador, aviso ao leitor de tela, trava da rolagem, os testes de estilo e o teste de servidor; em especial os testes "mostra a legenda da imagem atual" e "sem legenda, não mostra nada no lugar", que usam imagens sem proporção. (RN-01, RN-07)
+- CA-19: QUANDO a página é montada no servidor ENTÃO o sistema DEVE continuar saindo vazio para a ampliação, aberta ou fechada, sem mudança na amostra de servidor. (RN-07)
+- CA-20: QUANDO a ampliação com reserva está aberta na primeira, numa do meio e na última imagem ENTÃO o sistema DEVE passar na verificação automática de acessibilidade sem violação. (RN-04, RN-07)
+- CA-21: QUANDO quem usa o kit passa uma proporção que não é número ENTÃO a checagem de tipos DEVE recusar; QUANDO não passa proporção nenhuma ENTÃO a checagem DEVE aceitar, como hoje. (RN-08)
+- CA-22: QUANDO o pacote é gerado ENTÃO o sistema DEVE incluir a nova propriedade opcional na descrição de tipos publicada, sem mudar mais nada no que é publicado. (RN-08)
+
+Catálogo e wiki:
+
+- CA-23: QUANDO alguém abre o catálogo ENTÃO DEVE encontrar, além do exemplo atual, um exemplo da ampliação com reserva que tem uma imagem larga e uma em pé, uma imagem sem proporção, uma legenda curta, uma longa, uma imagem sem legenda e uma imagem que não carrega, e a caixa não pula ao navegar entre elas, no computador e no celular. (RN-10)
+- CA-24: QUANDO alguém lê a página da ampliação na wiki ENTÃO DEVE encontrar a nova propriedade, que ela é opcional por imagem, como a reserva funciona com proporções diferentes, conjunto misto e legendas diferentes, e um exemplo. (RN-11)
+
+## Critérios de sucesso
+
+- Os cinco critérios da issue #58 estão cobertos: (a) por CA-01, CA-02, CA-05 e CA-09; (b) por CA-03 e CA-09; (c) por CA-07 e CA-16; (d) por CA-11 e CA-18 a CA-20; (e) por CA-23 e pelos testes de imagem lenta (CA-05), legenda longa (CA-14), legenda ausente (CA-12 e CA-13) e conjunto misto (CA-02).
+- Na conferência no navegador de verdade (QA e Helena), trocar de imagem num conjunto com reserva não muda o tamanho da caixa nem a posição de nada, a caixa sempre cabe na tela, e quem não usa a proporção não vê diferença.
+- A suíte completa, a geração do pacote e a do catálogo passam, sem teste antigo alterado.
+- O portfólio consegue migrar a ampliação dele para o kit sem saltos visíveis, passando só a proporção das imagens.
+
+## Fora do escopo
+
+- Descobrir a proporção sozinha, lendo a imagem: só quem usa o kit sabe a proporção antes de a imagem carregar, e é isso que evita o salto.
+- Indicador de carregamento animado (giro ou brilho) na área reservada: a regra pede só o fundo neutro.
+- Usar o componente de imagem com substituta do kit (`FallbackImage`) ou mostrar mensagem própria quando a imagem falha: a ampliação continua com a imagem simples de hoje, e a área com fundo neutro e o texto alternativo bastam (RN-06, decisão da PO). O kit também não escreve texto (RN-09).
+- Cortar ou preencher a área com a imagem (corte ao estilo "cobrir"): a regra pede a imagem inteira.
+- Mudar a posição dos botões, o contador, o fundo escurecido ou a animação de abertura.
+- Mudar o tamanho máximo da imagem sem reserva (até a largura da tela e 90% da altura): é o comportamento de hoje e continua igual quando nenhuma imagem traz proporção.
+- Atraso artificial ou imagem vinda da internet no catálogo para simular a imagem lenta (RN-10).
+- Subir o número da versão, a entrada no histórico de mudanças e a publicação da rc.2: ficam com a tarefa de publicação da versão, como na rc.1.
+- Enviar a wiki antes do merge.
+
+## Desenho
+
+### Como as partes se encaixam
+
+- Componente: lê as proporções das imagens, descarta as inválidas e, se sobrar ao menos uma, liga a reserva. Calcula a maior das proporções informadas e a entrega ao estilo por uma variável de estilo (por exemplo, `--uk-lightbox-ratio`); desenha uma moldura em volta da imagem e a área de legendas empilhadas. Imagens sem proporção usam a mesma moldura. Sem nenhuma proporção válida, desenha exatamente a estrutura de hoje.
+- Estilo da moldura: `aspect-ratio` com a variável; a imagem preenche a moldura com `object-fit: contain`, o que a mantém inteira e centralizada. O fundo da moldura é o token de imagem que ainda não apareceu (`--bg-placeholder`, o mesmo do `FallbackImage`), sem acompanhar a carga da imagem (só estilo).
+- Caber na tela (RN-03): a caixa inteira (moldura, espaço da legenda e contador) cabe na área visível. Como a altura da legenda reservada só é conhecida pelo navegador, a moldura não pode usar só `90vh`. Caminho candidato: a figura com reserva ocupa a altura livre da área da ampliação (descontado o contador), em grade com a linha da imagem `minmax(0, 1fr)` e a da legenda `auto`; a linha da imagem vira um contêiner de tamanho e a moldura usa `width: min(100cqw, calc(100cqh * var(--uk-lightbox-ratio)))` com `aspect-ratio`. A técnica final é decisão do Marcos, a confirmar na revisão e com a Helena, que confere também se a distância entre imagem e legenda fica boa num celular em pé.
+- Legendas: um único `figcaption`, último filho da `figure` (o HTML só permite um), em grade de uma célula. Todas as legendas do conjunto ficam empilhadas nessa mesma célula (`grid-area: 1 / 1`), e a maior define a altura. As que não são a atual recebem uma classe modificadora com `visibility: hidden` (que também tira do foco e da leitura) e `aria-hidden="true"`. A faixa de fundo fica só na legenda atual, do tamanho do texto. A legenda quebra com `overflow-wrap: anywhere` e largura mínima zero, como no ajuste da palavra longa (issue #22), e fica limitada à largura da moldura.
+- Servidor: a ampliação continua devolvendo nada no servidor (só aparece depois que a página carrega). A variável de estilo é aplicada pelo navegador ao montar, não vai em HTML do servidor.
+
+### Contratos (proposta, nomes finais na implementação)
+
+- Imagem: `{ src: string; alt: string; caption?: string; aspectRatio?: number }`. As demais propriedades da ampliação não mudam.
+- O tipo da imagem não é exportado com nome, mas a descrição de tipos gerada para o pacote inclui o campo novo como opcional. A mudança só soma: não quebra quem usa.
+- Classes novas, todas com o prefixo `uk-`: uma para a figura com reserva, uma para a moldura, uma para cada legenda empilhada e um modificador para a legenda que não é a atual. As regras de hoje de `.uk-lightbox__image` (largura máxima 100%, altura máxima 90vh, `object-fit: contain`) e de `.uk-lightbox__caption` (cor de texto de corpo e fundo elevado) ficam como estão; a reserva entra em regras novas, para que os testes de estilo atuais não mudem.
+
+### O que o teste automático cobre e o que fica para o navegador
+
+O ambiente de teste dos componentes não calcula tamanhos nem carrega o `components.css`. Por isso a reserva é provada em duas metades:
+
+- Testes do componente: presença da moldura antes de qualquer evento de carga (imagem lenta); o valor da variável igual à maior proporção informada e igual em todas as posições; conjunto misto (variável igual à maior das informadas, imagem sem proporção dentro da mesma moldura); proporções inválidas ignoradas; estrutura das legendas (todas presentes, só a atual sem `aria-hidden` e sem a classe de escondida, um único `figcaption`); nenhum elemento alcançável pelo Tab dentro das legendas escondidas; aviso ao leitor de tela só com a atual; imagem com o texto alternativo depois de um evento de falha; estrutura de hoje sem proporção; verificação de acessibilidade; checagem de tipos.
+- Testes de estilo (Node, lendo o `components.css`, como `lightboxStyle.test.ts` e `longWord.test.ts`): `aspect-ratio` com a variável, limite de largura e altura, `object-fit: contain` da imagem na moldura, fundo `--bg-placeholder`, legendas na mesma célula, `visibility: hidden` na legenda que não é a atual, quebra de palavra longa, nenhuma cor solta.
+- Conferência no navegador de verdade (QA e Helena): a caixa não pula ao trocar de imagem nem quando a imagem chega com a rede limitada; a caixa inteira cabe na tela em 320 pixels, num celular deitado e no computador, sem rolagem lateral, com legenda longa; imagem em pé e imagem sem proporção dentro da área larga; aparência sem proporção igual à de antes no computador e no celular; modo de cores forçadas e alto contraste com a área reservada; leitor de tela lendo e anunciando só a legenda atual.
+
+## Plano de execução
+
+- Fase 1 (sequencial): T1.
+  - Gate de fase: `npm run typecheck`, `npm run build`, `npm run test:node`, `npm run test:components` e `npm run catalog`.
+- Fase 2 (paralelo): T2, depois T3 (mesmos arquivos, em sequência) | T4 [P] | T5 [P].
+  - T4 e T5 só dependem do contrato fixado em T1 e não tocam nos arquivos de T2 e T3. T5 é em outro repositório (o clone da wiki).
+  - Gate de fase: o mesmo da fase 1, mais abrir o catálogo gerado em tela de computador e em 320 pixels de largura e navegar pelos dois exemplos da ampliação com mouse e teclado.
+- Fase 3: T6.
+  - Gate de fase: o mesmo, mais a conferência da QA e da Helena descrita no Desenho.
+
+O projeto não tem lint nem formatador configurados (nem no `package.json` nem no CI), então os gates não incluem essas checagens. O typecheck leva menos de um segundo (medido em 2026-12-17), então fica em todo gate de tarefa.
+
+## Tarefas
+
+### T1 Contrato da proporção opcional
+
+- **O quê:** aceitar a proporção opcional em cada imagem e provar que, sem ela, a ampliação desenha exatamente a estrutura de hoje.
+- **Onde:** `src/components/Lightbox.tsx` (tipo da imagem) e `src/components/test/Lightbox.test.tsx` (bloco novo; testes antigos intocados).
+- **Dev:** Marcos
+- **Depende de:** nada
+- **Reaproveita:** o bloco de `expectTypeOf` que já existe no teste da ampliação.
+- **Atende:** RN-01, RN-08; CA-17, CA-18, CA-21, CA-22
+- **Pronto quando:**
+  - A checagem de tipos aceita imagem com `aspectRatio` numérico e sem `aspectRatio`, e recusa `aspectRatio` de texto.
+  - Um teste confirma que, sem proporção, não há moldura, nem variável de proporção, nem legendas empilhadas.
+  - A descrição de tipos gerada pelo build mostra o campo opcional.
+  - Nenhum teste antigo alterado.
+  - Gate verde.
+- **Teste:** unitário. Deve falhar primeiro: "aceita a proporção opcional como número e recusa texto pela checagem de tipos".
+- **Gate:** `npm run typecheck`, `npm run test:components` e `npm run build`.
+- **Modelo:** economico
+- **Status:** pendente
+
+### T2 Moldura reservada da imagem
+
+- **O quê:** com a reserva ligada, desenhar a moldura da imagem no tamanho da maior proporção informada, com o fundo neutro, cabendo na tela, com cada imagem (inclusive as sem proporção) inteira e centralizada dentro dela e o mesmo tamanho em todas as posições.
+- **Onde:** `src/components/Lightbox.tsx`, `src/styles/components.css` (regras novas logo depois das da ampliação), `src/components/test/Lightbox.test.tsx` e `src/styles/test/lightboxStyle.test.ts` (testes novos; antigos intocados).
+- **Dev:** Marcos
+- **Depende de:** T1
+- **Reaproveita:** o token `--bg-placeholder` e o modelo do `FallbackImage` (só o fundo; o componente não entra); `findRules` e `removeMediaBlocks` dos testes de estilo; `runAxe`.
+- **Atende:** RN-01, RN-02, RN-03, RN-06, RN-07; CA-01 a CA-08, CA-18, CA-20
+- **Pronto quando:**
+  - A moldura existe antes de qualquer evento de carga da imagem e a variável de proporção vale a maior do conjunto.
+  - Conjunto misto: a variável vale a maior das informadas e a imagem sem proporção aparece dentro da mesma moldura, com a mesma variável.
+  - Proporções inválidas são ignoradas; todas inválidas dão a estrutura de hoje.
+  - A variável é a mesma na primeira, numa do meio e na última imagem.
+  - Depois de um evento de falha, a moldura continua e a imagem continua encontrada pelo texto alternativo, sem imagem substituta.
+  - O estilo da moldura tem `aspect-ratio` com a variável, limite de largura e de altura que faz a caixa inteira caber na tela, e fundo `var(--bg-placeholder)`; a imagem dentro dela ocupa a moldura com `object-fit: contain`.
+  - As regras de hoje de `.uk-lightbox__image` não mudam; nenhuma cor solta.
+  - `runAxe` sem violação na primeira, numa do meio e na última imagem.
+  - Gate verde.
+- **Teste:** unitário e de estilo. Deve falhar primeiro: "com proporção, a moldura da imagem já existe antes de a imagem carregar, com a maior proporção do conjunto".
+- **Gate:** `npm run typecheck`, `npm run test:node`, `npm run test:components` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T3 Legendas empilhadas com o espaço da maior
+
+- **O quê:** com a reserva ligada e alguma legenda no conjunto, desenhar todas as legendas empilhadas na mesma célula dentro de um único `figcaption`, com só a atual visível, lida e anunciada, as outras fora do foco, e a quebra de linha da legenda longa.
+- **Onde:** `src/components/Lightbox.tsx`, `src/styles/components.css`, `src/components/test/Lightbox.test.tsx` e `src/styles/test/lightboxStyle.test.ts`.
+- **Dev:** Marcos
+- **Depende de:** T2
+- **Reaproveita:** o padrão de quebra de palavra longa do `longWord.test.ts` (issue #22); os testes de Tab e Shift+Tab que já existem como modelo; `runAxe`.
+- **Atende:** RN-04, RN-05, RN-07, RN-09; CA-09 a CA-16, CA-18, CA-20
+- **Pronto quando:**
+  - Há um único `figcaption`, último filho da `figure`, com todas as legendas do conjunto.
+  - Só a legenda atual fica sem `aria-hidden` e sem a classe de escondida; as outras têm as duas.
+  - Nenhum elemento alcançável pelo Tab dentro das legendas escondidas; Tab e Shift+Tab percorrem só os controles, como hoje.
+  - O aviso ao leitor de tela traz só o contador e a legenda atual, como hoje.
+  - Imagem atual sem legenda num conjunto com legendas: espaço presente, nenhuma legenda visível, nenhum texto escrito pelo kit.
+  - Conjunto sem nenhuma legenda: nenhum `figcaption`.
+  - Estilo: legendas na mesma célula da grade, `visibility: hidden` na escondida, faixa de fundo só na atual e do tamanho do texto, `overflow-wrap: anywhere`, largura mínima zero e limite na largura da moldura.
+  - `runAxe` sem violação; testes de foco, setas, Esc, clique no fundo e servidor passam sem alteração.
+  - Gate verde.
+- **Teste:** unitário e de estilo. Deve falhar primeiro: "com proporção, todas as legendas ocupam a mesma área e só a da imagem atual é lida".
+- **Gate:** `npm run typecheck`, `npm run test:node`, `npm run test:components` e `npm run build`.
+- **Modelo:** padrao
+- **Status:** pendente
+
+### T4 [P] Catálogo: exemplo com reserva de espaço
+
+- **O quê:** acrescentar ao catálogo um segundo exemplo da ampliação, com reserva, mantendo o exemplo atual como está.
+- **Onde:** `src/catalog/overlaySamples.tsx`.
+- **Dev:** Marcos
+- **Depende de:** T1
+- **Reaproveita:** o `LightboxExample` e o gerador de retângulos de exemplo do próprio arquivo (com largura e altura variáveis).
+- **Atende:** RN-09, RN-10; CA-23
+- **Pronto quando:**
+  - O exemplo novo tem uma imagem larga e uma em pé com proporção, uma imagem sem proporção, uma legenda curta, uma longa com palavra comprida, uma imagem sem legenda e uma imagem cujo endereço não carrega.
+  - Nenhum atraso artificial nem imagem vinda da rede.
+  - Os textos do exemplo vêm do catálogo, não do kit.
+  - A amostra de servidor do kit não muda.
+  - `npm run catalog` gera o catálogo sem erro.
+  - Gate verde.
+- **Teste:** nenhum automático novo (é exemplo de catálogo); conferência no gate de fase.
+- **Gate:** `npm run typecheck` e `npm run catalog`.
+- **Modelo:** economico
+- **Status:** pendente
+
+### T5 [P] Wiki: página da ampliação
+
+- **O quê:** documentar a nova propriedade e a reserva de espaço na página da ampliação da wiki, num registro local separado no clone da wiki.
+- **Onde:** `Componente-Lightbox.md` no clone da wiki (`/home/felipe/pessoal/ui-kit.wiki-clone`).
+- **Dev:** Marcos (o envio, depois do merge, é do Bruno)
+- **Depende de:** T1
+- **Reaproveita:** a tabela de propriedades e o exemplo que já estão na página.
+- **Atende:** RN-11; CA-24
+- **Pronto quando:**
+  - A tabela mostra que cada imagem aceita a proporção opcional, com o que acontece com e sem ela.
+  - Há um parágrafo sobre a maior proporção, o conjunto misto, a caixa que sempre cabe na tela, a maior legenda, a imagem sem legenda e a imagem que falha, e um exemplo com a proporção.
+  - O registro local foi feito no clone, sem envio.
+- **Teste:** nenhum; releitura da página.
+- **Gate:** releitura e `git show --stat HEAD` no clone.
+- **Modelo:** economico
+- **Status:** pendente
+
+### T6 Gate final e conferência no navegador
+
+- **O quê:** rodar o gate completo e entregar à QA e à Helena a lista de conferência no navegador.
+- **Onde:** todo o projeto.
+- **Dev:** Marcos
+- **Depende de:** T3, T4, T5
+- **Reaproveita:** o comando de geração do catálogo.
+- **Atende:** CA-07, CA-16, CA-17, CA-18, CA-19, CA-22, CA-23
+- **Pronto quando:**
+  - Typecheck, build, testes de lógica, testes de componentes e catálogo passam.
+  - `git diff main --stat` não mostra teste antigo alterado nem mudança na amostra de servidor.
+  - A lista de conferência do Desenho foi entregue à QA e à Helena.
+- **Teste:** suíte completa.
+- **Gate:** `npm run typecheck`, `npm run build`, `npm run test:node`, `npm run test:components` e `npm run catalog`.
+- **Modelo:** economico
+- **Status:** pendente
+
+## Dúvidas
+
+### Decididas
+
+- D-01: A reserva da legenda só liga quando ao menos uma imagem traz proporção. (PO (Rika), como recomendado; RN-01 e RN-04)
+- D-02: Conjunto misto: a área segue a maior das proporções informadas e as imagens sem proporção cabem dentro dela sem mudar o tamanho; sem nenhuma proporção, comportamento de hoje. A caixa nunca passa da área visível da tela, também em 320 pixels. (PO (Rika); RN-01, RN-02 e RN-03)
+- D-03: Proporção inválida conta como não informada. (recomendação adotada, o usuário pediu seguir o recomendado; RN-01)
+- D-04: Num conjunto com imagens largas e em pé, a área segue a mais larga e a imagem em pé fica menor. (recomendação adotada, o usuário pediu seguir o recomendado; RN-02)
+- D-05: O espaço da legenda de uma imagem sem legenda fica transparente, e a faixa de fundo cobre só o texto da legenda atual. (recomendação adotada, o usuário pediu seguir o recomendado; RN-04)
+- D-06: Depois que a imagem carrega, a sobra em volta de uma imagem mais estreita continua com fundo neutro. (recomendação adotada, o usuário pediu seguir o recomendado; RN-06)
+- D-07: No catálogo, a imagem lenta não é simulada; aparece uma imagem que não carrega, e a lentidão fica para o teste automático e a conferência com a rede limitada. (recomendação adotada, o usuário pediu seguir o recomendado; RN-10)
+- Imagem que falha: a ampliação continua com a imagem simples de hoje, sem o `FallbackImage`. (PO (Rika); RN-06)
+- Legendas reservadas fora de vista ficam fora da leitura e do foco; só a atual é lida e anunciada. (PO (Rika); RN-04)
+
+### Em aberto
+
+Nenhuma.
