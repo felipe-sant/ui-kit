@@ -29,11 +29,17 @@ const { module: renderComponentSamplesModule } = await runnerImport<{
     default: (samples: ComponentSample[]) => RenderedComponentSample[]
 }>(join(projectRoot, "src", "catalog", "renderComponentSamples.tsx"))
 
+const { module: preferenceSamplesModule } = await runnerImport<{ catalogHeaderThemeSample: ComponentSample }>(
+    join(projectRoot, "src", "catalog", "preferenceSamples.tsx")
+)
+const [headerThemeSample] = renderComponentSamplesModule.default([preferenceSamplesModule.catalogHeaderThemeSample])
+
 mkdirSync(outputFolder, { recursive: true })
 writeFileSync(join(outputFolder, "index.html"), buildCatalogHtml(
         designTokens,
         iconSamplesModule.default(),
-        renderComponentSamplesModule.default(componentSamplesModule.default)
+        renderComponentSamplesModule.default(componentSamplesModule.default),
+        headerThemeSample?.markup
     ))
 writeFileSync(join(outputFolder, "fonts.css"), buildFontsCss(designTokens, CATALOG_FONTS_PATH))
 writeFileSync(join(outputFolder, "tokens.css"), buildTokensCss(designTokens))

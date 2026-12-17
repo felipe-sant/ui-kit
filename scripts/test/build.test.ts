@@ -14,7 +14,7 @@ const projectRoot = dirname(dirname(import.meta.dirname))
 const scriptPath = join(projectRoot, "scripts", "build.ts")
 const workFolder = mkdtempSync(join(tmpdir(), "ui-kit-build-"))
 const outputFolder = join(workFolder, "dist")
-const componentNames = ["AsyncSection", "Badge", "Button", "ButtonLink", "Chip", "ChipsSkeleton", "CopyButton", "DropdownMenu", "FallbackImage", "FilterGroup", "Icon", "IconButton", "Lightbox", "LoadError", "Modal", "RadioChipGroup", "Reveal", "SearchInput", "Section", "Skeleton", "SkeletonSwap", "SkipLink", "Spinner", "StateCard", "TextField", "VisuallyHidden"]
+const componentNames = ["AsyncSection", "Badge", "Button", "ButtonLink", "Chip", "ChipsSkeleton", "CopyButton", "DropdownMenu", "FallbackImage", "FilterGroup", "Icon", "IconButton", "Lightbox", "LoadError", "Modal", "MotionToggle", "RadioChipGroup", "Reveal", "SearchInput", "Section", "Skeleton", "SkeletonSwap", "SkipLink", "Spinner", "StateCard", "TextField", "ThemeToggle", "VisuallyHidden"]
 
 describe("comando build", () => {
     before(() => {
@@ -183,10 +183,12 @@ describe("pacote visto por um consumidor", () => {
             join(consumerFolder, "index.ts"),
             [
                 `import { ${componentNames.join(", ")} } from "${packageJson.name}"`,
-                `import type { IconName, IconSize } from "${packageJson.name}"`,
+                `import type { IconName, IconSize, MotionValue, ThemeValue } from "${packageJson.name}"`,
                 `const iconName: IconName = "close"`,
                 `const iconSize: IconSize = 24`,
-                `export default { ${componentNames.join(", ")}, iconName, iconSize }`,
+                `const themeValue: ThemeValue = "system"`,
+                `const motionValue: MotionValue = "full"`,
+                `export default { ${componentNames.join(", ")}, iconName, iconSize, themeValue, motionValue }`,
                 ""
             ].join("\n")
         )

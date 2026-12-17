@@ -68,6 +68,7 @@ const kitServerSamples = {
         },
         emptyOnServer: true
     },
+    MotionToggle: { props: { value: "system", onChange: () => {}, label: "Reduzir movimento" } },
     RadioChipGroup: { props: { legend: "Ordem", options: [{ value: "ts", label: "TypeScript" }, { value: "css", label: "CSS" }], value: "ts", onChange: () => {} } },
     Reveal: { props: { children: "Conteúdo que entra ao rolar" } },
     SearchInput: {
@@ -80,6 +81,16 @@ const kitServerSamples = {
     Spinner: { props: {} },
     StateCard: { props: { variant: "empty", title: "Nada por aqui" } },
     TextField: { props: { label: "Nome" } },
+    ThemeToggle: {
+        props: {
+            value: "system",
+            onChange: () => {},
+            label: "Tema",
+            lightLabel: "Claro",
+            darkLabel: "Escuro",
+            systemLabel: "Sistema"
+        }
+    },
     VisuallyHidden: { props: { children: "Texto só para leitor de tela" } }
 } satisfies Record<keyof typeof KitEntry, ServerSample>
 

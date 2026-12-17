@@ -7,32 +7,12 @@ import escapeHtml from "./escapeHtml.ts"
 import type IconSample from "./IconSample.ts"
 import type RenderedComponentSample from "./RenderedComponentSample.ts"
 import groupTokensByPrefix from "./groupTokensByPrefix.ts"
+import THEME_OPTIONS from "./catalogThemeOptions.ts"
 import initThemeSwitcher from "./initThemeSwitcher.ts"
-import type ThemeSwitcherOptions from "./ThemeSwitcherOptions.ts"
 
 const SAMPLE_TEXT = "Desenvolvedor full stack em TypeScript"
 
-const AUTOMATIC_THEME = "auto"
-
-const THEME_CHOICES = [
-    { value: AUTOMATIC_THEME, label: "Automático" },
-    { value: "light", label: "Claro" },
-    { value: "dark", label: "Escuro" }
-]
-
-const THEME_OPTIONS: ThemeSwitcherOptions = {
-    storageKey: "ui-kit-catalog-theme",
-    choices: THEME_CHOICES.map(({ value }) => value),
-    automaticChoice: AUTOMATIC_THEME
-}
-
 const THEME_SCRIPT = `(${initThemeSwitcher.toString()})(document, ${JSON.stringify(THEME_OPTIONS)})`
-
-const renderThemeToggle = (): string =>
-    THEME_CHOICES.map(
-        ({ value, label }) =>
-            `<button type="button" class="catalog-theme-button" data-theme-choice="${value}" aria-pressed="false">${label}</button>`
-    ).join("")
 
 const renderSwatch = (token: ThemedToken): string => {
     const name = escapeHtml(token.name)
@@ -155,7 +135,8 @@ const renderComponents = (samples: RenderedComponentSample[]): string => {
 const buildCatalogHtml = (
     tokens: DesignTokens,
     iconSamples: IconSample[] = [],
-    componentSamples: RenderedComponentSample[] = []
+    componentSamples: RenderedComponentSample[] = [],
+    headerThemeToggleMarkup = ""
 ): string => `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -170,8 +151,9 @@ const buildCatalogHtml = (
 </head>
 <body>
 <header class="catalog-header">
+    <a href="#componentes" class="uk-skip-link">Pular para os componentes</a>
     <h1 class="catalog-title">Catálogo do ui-kit</h1>
-    <div class="catalog-theme-toggle" role="group" aria-label="Tema">${renderThemeToggle()}</div>
+    <div class="catalog-theme-toggle" data-component-sample="catalog-header-theme">${headerThemeToggleMarkup}</div>
 </header>
 <main class="catalog-page">
 ${renderColors(tokens.color?.tokens ?? [])}

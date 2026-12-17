@@ -1,4 +1,5 @@
 import componentSamples from "./componentSamples.tsx"
 import hydrateComponentSamples from "./hydrateComponentSamples.tsx"
+import { catalogHeaderThemeSample } from "./preferenceSamples.tsx"
 
-hydrateComponentSamples(document, componentSamples)
+hydrateComponentSamples(document, [catalogHeaderThemeSample, ...componentSamples])

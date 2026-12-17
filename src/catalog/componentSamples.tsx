@@ -7,6 +7,7 @@ import VisuallyHidden from "../components/VisuallyHidden.tsx"
 import behaviorSamples from "./behaviorSamples.tsx"
 import formSamples from "./formSamples.tsx"
 import overlaySamples from "./overlaySamples.tsx"
+import preferenceSamples from "./preferenceSamples.tsx"
 
 const LOADED_IMAGE_SOURCE = `data:image/svg+xml,${encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><rect width="320" height="180" fill="#7a5af8"/></svg>'
@@ -88,7 +89,8 @@ const componentSamples: ComponentSample[] = [
     },
     ...overlaySamples,
     ...formSamples,
-    ...behaviorSamples
+    ...behaviorSamples,
+    ...preferenceSamples
 ]
 
 export default componentSamples
