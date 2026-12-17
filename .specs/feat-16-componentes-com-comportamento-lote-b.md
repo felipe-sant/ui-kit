@@ -189,7 +189,7 @@ Lido no código do portfólio, como referência de comportamento:
 - **Reveal**: envolve o conteúdo de quem usa o kit. Sai visível do servidor. No navegador, depois de aparecer na tela, só esconde quando há movimento normal, observação de rolagem e o conteúdo está abaixo da área visível. "Abaixo da área visível" considera a janela e também a parte visível da caixa com rolagem vertical mais próxima que o envolve (ancestral com `overflow-y` `auto` ou `scroll`), para que o conteúdo dentro de uma caixa assim também anime (decidido na implementação, D-B24). Observa a rolagem até a primeira entrada e então para. Também revela quando algo dentro dele recebe foco. Acompanha a troca da preferência de movimento (a do sistema e o atributo `data-motion` da raiz) e, se ela passa a reduzido, revela na hora. O estado escondido, a entrada e o atraso são feitos por classes, com regra no CSS do kit: o passo chega ao CSS pelas classes `uk-reveal--step-0` a `uk-reveal--step-5`, e não por variável CSS (D-B25), e as regras de atraso usam o seletor `.uk-reveal.uk-reveal--step-N`, para o atraso valer também no estado visível (D-B26). Nada disso é lido na importação nem na renderização.
 - **Section**: um elemento de seção ligado ao título (pelo id recebido) como nome; título no nível pedido, focável por código (sem entrar no Tab); dica opcional abaixo dele. Sem estado, sem efeitos.
 - **SkeletonSwap**: recebe um dos três estados e mostra só o conteúdo correspondente. Na troca, o esqueleto que sai não fica por cima: ele é removido na hora (a troca remonta o conteúdo a cada mudança de estado, com `key={status}`), e o conteúdo novo (erro ou dados) entra no mesmo lugar com esmaecimento de opacidade em `dur-fast`, reaproveitando a animação `uk-appear` que já existe no kit (D-B27). Por remontar, os filhos de um estado são desmontados ao trocar de estado (ver a observação em T12). Não sabe nada de seção nem do aviso de falha.
-- **AsyncSection**: compõe Section, SkeletonSwap e LoadError. Repassa ao SkeletonSwap o esqueleto; no estado erro, mostra o LoadError entre o título e o conteúdo e, se recebeu conteúdo de dados, mantém os dados abaixo dele. Guarda que a última ação foi "tentar de novo", para mover o foco ao título quando o estado volta a carregando e ao aviso (pela `ref` do LoadError) quando a nova tentativa falha. O título é focado pelo id recebido.
+- **AsyncSection**: compõe Section, SkeletonSwap e LoadError. No estado erro, mostra o LoadError entre o título (e a dica) e o SkeletonSwap e, se recebeu conteúdo de dados, mantém os dados abaixo dele, sem remontá-los (D-B31). Guarda uma marca interna de que "tentar de novo" foi acionado, para mover o foco ao título quando o estado volta a carregando e ao aviso (pela `ref` do LoadError) quando o estado seguinte é erro; a marca é zerada ao chegar a erro ou dados. O título é focado pelo id recebido.
 - **StateCard**: sem estado interno; estado, textos, ícone, ação e anúncio chegam por propriedade. Usa o Icon do kit, decorativo.
 
 ### Contrato do LoadError (combinado com a Livia, lote B da #15, D-04 da especificação dela)
@@ -252,7 +252,7 @@ AsyncSection:
 | `onRetry` | sim | Vai para `onRetry` do LoadError |
 | `children` | não | Conteúdo de dados. Quem usa continua passando os dados anteriores quando a nova tentativa falha |
 
-Composição com o SkeletonSwap: `loading` vira `loading`; `ready` vira `ready` com os dados; `error` vira `error`, e o conteúdo de erro passado ao SkeletonSwap é o LoadError seguido dos dados, quando houver. Assim o SkeletonSwap continua com três valores exclusivos, e o "aviso acima dos dados" é só do AsyncSection. Atenção: como o SkeletonSwap remonta o conteúdo a cada troca de estado (D-B27), passar de dados para erro desmontaria os dados anteriores; a T12 precisa resolver isso (observação S3 do reviewer, na T12).
+Composição com o SkeletonSwap (como implementado, D-B31, por causa da observação S3): o AsyncSection usa o SkeletonSwap só com `loading` ou `ready`. `loading` vira `loading`; `ready` e `error` viram os dois `ready`, com os dados como conteúdo, e por isso erro e dados compartilham o mesmo painel: ao passar de dados para erro, os dados anteriores não são remontados e o foco neles não se perde. Os dados nunca passam pelo espaço de erro do SkeletonSwap, que o AsyncSection preenche com `null`. O LoadError (com `ref` e a classe `uk-async-section__error`) fica fora do SkeletonSwap, entre o título (e a dica) e ele, e só aparece no estado erro. O SkeletonSwap continua com três valores exclusivos para quem o usa diretamente; o "aviso acima dos dados" é só do AsyncSection.
 
 StateCard:
 
@@ -566,11 +566,12 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - Checagem de tipos recusa sem `headingId`, `title`, `headingLevel`, `status`, `skeleton`, `errorTitle`, `retryLabel` ou `onRetry`; aceita sem `children`.
   - O teste de servidor renderiza os três estados, e o erro com dados, sem erro.
   - `runAxe` sem violação nos três estados e no erro com dados.
-  - Observação S3 do reviewer: o SkeletonSwap remonta os filhos a cada troca de estado (D-B27). No AsyncSection, ao passar de dados para erro, os dados anteriores dentro do espaço de erro seriam desmontados e o foco que estivesse neles cairia no corpo da página (contra CA-32a, CA-32b e RN-20c). A T12 precisa de um teste que prove que, ao passar de dados para erro, os dados anteriores continuam montados (o mesmo elemento) e o foco que estava neles não se perde.
+  - Observação S3 do reviewer: o SkeletonSwap remonta os filhos a cada troca de estado (D-B27). No AsyncSection, ao passar de dados para erro, os dados anteriores dentro do espaço de erro seriam desmontados e o foco que estivesse neles cairia no corpo da página (contra CA-32a, CA-32b e RN-20c). A T12 precisa de um teste que prove que, ao passar de dados para erro, os dados anteriores continuam montados (o mesmo elemento) e o foco que estava neles não se perde. Resolvido pela composição de D-B31 e provado pelo teste "os dados anteriores continuam montados, com o foco neles, quando o estado passa de dados para erro".
+  - Pendência: as amostras dos cinco componentes em `src/testing/serverSamples/kitServerSamples.ts` entram quando a #18 estiver na `main` (o arquivo ainda não existe nesta branch).
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "com erro e dados anteriores, mostra o aviso de falha acima dos dados".
 - **Gate:** `npx tsc`, `npx vitest run src/components/test/AsyncSection.test.tsx` e `node --test src/components/test/AsyncSection.server.test.ts`.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita. Commit 6d49850. Vermelho visto: o teste rodou sem o arquivo e falhou com "Failed to resolve import ../AsyncSection.tsx"; o teste de servidor falhou antes da exportação. Mutações que os testes mataram: mandar o `status` direto ao SkeletonSwap, em vez de `loading` ou `ready`, derruba "os dados anteriores continuam montados, com o foco neles, quando o estado passa de dados para erro"; tirar o foco do título derruba o teste de foco no título depois de "tentar de novo"; tirar o foco do aviso derruba "se a nova tentativa falha, o foco vai ao aviso de falha"; deixar a marca de "tentar de novo" sempre falsa derruba os dois de foco.
 
 ### T13 AsyncSection: visual
 
@@ -584,7 +585,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** de estilo (node:test). Deve falhar primeiro: "o aviso de falha do AsyncSection tem o espaço space-6 abaixo".
 - **Gate:** `npx tsc` e `node --test "src/styles/test/*.test.ts"`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita. Commit 8dda075. Vermelho visto: "o aviso de falha do AsyncSection tem o espaço space-6 abaixo" falhou antes por regra inexistente (3 falhas).
 
 ### T14 AsyncSection: catálogo
 
@@ -598,7 +599,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** unitário (Vitest). Deve falhar primeiro: "o exemplo do AsyncSection mostra o aviso de falha ao escolher o estado de erro".
 - **Gate:** `npx tsc`, `npx vitest run src/catalog/test/` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita. Commit b8dd441. Desvio de TDD (RN-02): o teste do catálogo foi escrito junto com o código, sem ver o vermelho antes. A prova foi por duas mutações: trocar o `onRetry` por uma função vazia e tratar o erro com dados como `ready`; cada uma derrubou 1 teste. O Tiago relata que o usuário já aceitou esse tipo de desvio nesta tarefa (D-B30), mas a D-B30 registra só T1, T4 e T10 (ver "Dúvidas em aberto").
 
 ### T15 AsyncSection: wiki
 
@@ -612,7 +613,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura da página e `git show --stat HEAD` no clone.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita. Commit local ae90ed5 no clone da wiki, sem push; a contagem chegou a 28 componentes.
 
 ### T16 Gate final
 
@@ -626,7 +627,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** nenhum novo.
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita. Depois da mesclagem com a `main` (commit 5f9b709): `npx tsc` ok; `npm test` ok, com 683 testes Node e 829 Vitest, 0 falhas; `npm run build` ok; `npm run catalog` ok. Nenhum teste existente foi alterado; a lista de nomes exportados do teste do build só ganhou os nomes novos.
 
 ## Dúvidas
 
@@ -684,6 +685,7 @@ Divergências do Desenho na implementação, em 2026-12-17 (relatadas pelo dev, 
 - **D-B27:** o SkeletonSwap remove o esqueleto na hora (a troca remonta o conteúdo por estado, com `key={status}`), e o esmaecimento em `dur-fast` é na entrada do conteúdo novo (erro ou dados), reaproveitando a animação `uk-appear` que já existe no kit. Consequência para o AsyncSection registrada na T12 (S3).
 - **D-B28:** o catálogo ganhou um arquivo de amostras próprio (`src/catalog/behaviorSamples.tsx`); no exemplo do SkeletonSwap o erro é anunciado como alerta, e nos StateCard da grade o anúncio fica desligado.
 - **D-B29:** a lista de componentes exportados do teste do build ganhou os quatro nomes novos (T5).
+- **D-B31:** por causa da observação S3, o AsyncSection usa o SkeletonSwap só com `loading` ou `ready`: erro e dados compartilham o mesmo painel `ready`, então os dados anteriores nunca são remontados e o foco neles não se perde. Os dados não passam pelo espaço de erro do SkeletonSwap, que recebe `null`. O LoadError, com `ref` e a classe `uk-async-section__error`, fica entre o título (e a dica) e o SkeletonSwap. Uma marca interna de "tentar de novo foi acionado" leva o foco ao título quando o estado volta a carregando e ao aviso quando o estado seguinte é erro, e é zerada ao chegar a erro ou dados (commit 6d49850).
 
 Usuário, em 2026-12-17 (relatado pelo dev, Tiago):
 
@@ -696,4 +698,6 @@ Product-owner (Rika), em 2026-12-17 (relatado pelo dev, Tiago):
 
 ### Dúvidas em aberto
 
-Nenhuma.
+Só o usuário responde:
+
+- **D-B32 Desvio de TDD na T14:** o teste do exemplo do AsyncSection no catálogo foi escrito junto com o código e provado por mutação. O Tiago relata que o usuário já aceitou esse tipo de desvio, mas a aceitação registrada (D-B30) cita só T1, T4 e T10. Falta o usuário confirmar que ela vale também para a T14.
