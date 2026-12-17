@@ -158,6 +158,12 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Gate: `npm run typecheck` e `node --test scripts/test/packageContents.test.ts scripts/test/packageDocs.test.ts`.
 - Modelo: padrao
 - Status: feita (commit f6ffc58; vermelho antes na lista exata sem README.md e CHANGELOG.md e no teste do guia sem README; pacote com 74 arquivos e 328.044 bytes descompactados; medido de novo em 268f89f, depois dos ajustes do guia: 74 arquivos e 330.261 bytes descompactados)
+- Ajustes do guia depois da revisão, todos em TDD com testes de conteúdo no teste do guia:
+  - 8f87e92 (pedido da product-owner): estilos essenciais são tokens, fontes e componentes; o de base é opcional e o de Markdown só vale com o módulo; os botões de tema e de movimento não guardam a escolha, e o tema sem piscar pede um script próprio; aviso do TS2882 com a declaração de módulo para `*.css`.
+  - 3d2d9e5 (pedido do QA): exemplo de uso com o botão de tema, conferido pela checagem de tipos no projeto limpo; onde ver as propriedades e link da wiki; aviso do Markdown sem os pacotes opcionais; `data-motion` com `reduced` e `full`; os tipos pedem `moduleResolution` `bundler` ou `nodenext`.
+  - c2143b9 (pedido do QA): o TS2882 aparece em `nodenext` ou em `bundler` sem os tipos do Vite; sem o estilo de base, a página fora dos componentes não usa a fonte e as cores do kit.
+  - 268f89f: autor sem e-mail e frase sobre a falta de suporte a `require`.
+  - Gate atual: `npx tsc`, `npm test` (804 testes de Node e 900 de componentes) e `npm run catalog`, verdes; PR #54 em rascunho com a verificação `verificacao` verde.
 
 ### T3 - Prova do projeto limpo
 
