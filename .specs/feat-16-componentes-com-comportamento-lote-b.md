@@ -1,6 +1,6 @@
 # Componentes com comportamento, lote B: entrada ao rolar, seção com título, troca entre esqueleto, erro e dados, e cartão de estado
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/16-componentes-com-comportamento-lote-b
@@ -567,7 +567,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - O teste de servidor renderiza os três estados, e o erro com dados, sem erro.
   - `runAxe` sem violação nos três estados e no erro com dados.
   - Observação S3 do reviewer: o SkeletonSwap remonta os filhos a cada troca de estado (D-B27). No AsyncSection, ao passar de dados para erro, os dados anteriores dentro do espaço de erro seriam desmontados e o foco que estivesse neles cairia no corpo da página (contra CA-32a, CA-32b e RN-20c). A T12 precisa de um teste que prove que, ao passar de dados para erro, os dados anteriores continuam montados (o mesmo elemento) e o foco que estava neles não se perde. Resolvido pela composição de D-B31 e provado pelo teste "os dados anteriores continuam montados, com o foco neles, quando o estado passa de dados para erro".
-  - Achados do reviewer (Fábio) no b99ba70, corrigidos no dc4e5ce, aguardando a reconferência dele:
+  - Achados do reviewer (Fábio) no b99ba70, corrigidos no dc4e5ce e aprovados por ele no HEAD 27ca3c1:
     - B1 (bloqueia): faltava teste da RN-20b depois de uma nova tentativa que dá certo. Agora coberto por "uma falha que ninguém pediu, depois de uma tentativa que deu certo, não tira o foco de onde está", provado por mutação (tirar o zeramento da marca de "tentar de novo" derruba o teste).
     - B2 (bloqueia): se, depois de "tentar de novo", o estado ia direto de erro para dados, o foco caía no corpo da página, contra a RN-20c. Agora, ao chegar a dados com a marca ligada, o foco vai ao título; o teste "depois de tentar de novo, se o estado vai direto de erro para dados, o foco vai ao título e não ao corpo da página" falhou antes da correção.
     - S1 (sugestão): teste "o aviso de falha recebe a classe do AsyncSection", provado por mutação (tirar a classe derruba o teste).
@@ -631,7 +631,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** nenhum novo.
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** feita. Depois da mesclagem com a `main` (commit 5f9b709): `npx tsc` ok; `npm test` ok, com 683 testes Node e 829 Vitest, 0 falhas; `npm run build` ok; `npm run catalog` ok. Nenhum teste existente foi alterado; a lista de nomes exportados do teste do build só ganhou os nomes novos. No HEAD de código a6cff82 (mesclagem com a `main` depois da #18, com as cinco amostras de servidor): `npx tsc` ok; `npm test` ok, com 705 testes Node e 829 Vitest, 0 falhas; `npm run build` ok; `npm run catalog` ok. No HEAD de código dc4e5ce (correções de B1, B2 e S1, ver T12): `npx tsc` ok; `npm test` ok, com 705 testes Node e 832 Vitest, 0 falhas; `npm run build` ok; `npm run catalog` ok. Revisões: a QA (Gabi) e a designer (Helena) aprovaram o b8dd441/b99ba70; a Gabi verificou no Chrome real a Reveal, o AsyncSection e o anel de foco. O reviewer (Fábio) revisou o b99ba70 e apontou B1, B2 e S1; o dc4e5ce aguarda a reconferência dele, e a especificação só passa a `implementada` depois da aprovação dele. Não testado: Firefox, Safari, leitor de tela real, alto contraste real, celular físico, anúncio de alerta em leitor de tela real e falha repetida do AsyncSection acionada só por clique. Limite conhecido: no Firefox real, o título focado por código pode aparecer sem contorno depois do Enter (visto pelo Fábio no Firefox sem interface); não foi possível provar em Firefox real, e a regra de foco só por teclado foi mantida.
+- **Status:** feita. Gate final no HEAD de código dc4e5ce (depois das mesclagens com a `main` 5f9b709 e a6cff82, esta com as cinco amostras de servidor da #18, e das correções de B1, B2 e S1, ver T12): `npx tsc` ok; `npm test` ok, com 705 testes Node e 832 Vitest, 0 falhas; `npm run build` ok; `npm run catalog` ok. Nenhum teste existente foi alterado; a lista de nomes exportados do teste do build só ganhou os nomes novos. Revisões, com o HEAD revisado de cada um: o reviewer (Fábio) aprovou no HEAD 27ca3c1, com B1, B2 e S1 resolvidos no código dc4e5ce; a QA (Gabi) aprovou no Chrome real o b8dd441/b99ba70 (Reveal, AsyncSection e anel de foco); a designer (Helena) aprovou o visual no b8dd441 e o ajuste do anel de foco no b99ba70. Não testado: Firefox, Safari, leitor de tela real, alto contraste real, celular físico, anúncio de alerta em leitor de tela real e falha repetida do AsyncSection acionada só por clique. Limite conhecido: no Firefox real, o título focado por código pode aparecer sem contorno depois do Enter (visto pelo Fábio no Firefox sem interface); não foi possível provar em Firefox real, e a regra de foco só por teclado foi mantida.
 
 ## Dúvidas
 
