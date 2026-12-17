@@ -830,3 +830,14 @@ textarea.uk-text-field__control {
         border-color: CanvasText;
     }
 }
+
+.uk-chips-skeleton {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.uk-chips-skeleton .uk-skeleton {
+    width: var(--space-16);
+    height: var(--hit-min);
+}
