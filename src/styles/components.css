@@ -770,6 +770,7 @@ textarea.uk-text-field__control {
 @media (forced-colors: active) {
     .uk-lightbox__frame {
         outline: var(--border-width) solid CanvasText;
+        outline-offset: calc(var(--border-width) * -1);
     }
 }
 

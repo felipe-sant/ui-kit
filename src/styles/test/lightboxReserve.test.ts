@@ -125,6 +125,10 @@ describe("reserva do espaço da imagem na ampliação, no components.css", () =>
         assert.doesNotMatch(declarations, /(^|[\s;])border:/)
     })
 
+    it("em cores forçadas o contorno fica por dentro da moldura, para a figura não cortar as laterais", () => {
+        assert.match(declarationsIn(forcedColorsCss, frame), /outline-offset:\s*calc\(var\(--border-width\) \* -1\)/)
+    })
+
     it("as legendas ficam todas na mesma célula da grade e a maior define a altura", () => {
         assert.match(declarationsIn(cssOutsideMedia, ".uk-lightbox__captions"), /display:\s*grid/)
         assert.match(declarationsIn(cssOutsideMedia, ".uk-lightbox__captions .uk-lightbox__caption"), /grid-area:\s*1 \/ 1/)
