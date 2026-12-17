@@ -85,7 +85,7 @@ Grupo de filtros
 - **CA-10** QUANDO o grupo é renderizado com um nome e uma lista de opções ENTÃO DEVE existir um grupo com esse nome e um botão por opção, na ordem recebida, cada um com o rótulo recebido e marcado como ativo ou inativo para o leitor de tela. Cobre RN-20.
 - **CA-11** QUANDO a pessoa aciona um botão inativo por clique, Enter ou Espaço ENTÃO o componente DEVE avisar a nova lista com aquele filtro acrescentado e os ativos anteriores mantidos. Cobre RN-04, RN-21.
 - **CA-12** QUANDO a pessoa aciona um botão ativo ENTÃO o componente DEVE avisar a nova lista sem aquele filtro e com os outros mantidos, inclusive quando ele era o único ativo (lista vazia, a confirmar na P-04). Cobre RN-21.
-- **CA-13** QUANDO a lista de ativos recebida tem vários valores ENTÃO todos os botões correspondentes DEVEM aparecer ativos. QUANDO traz um valor que não está entre as opções ENTÃO esse valor DEVE ser ignorado na tela. Cobre RN-21, RN-22.
+- **CA-13** QUANDO a lista de ativos recebida tem vários valores ENTÃO todos os botões correspondentes DEVEM aparecer ativos. QUANDO traz um valor que não está entre as opções ENTÃO o componente DEVE seguir a resposta da P-04 (proposta: ignorar na tela e descartar da próxima lista avisada). Cobre RN-21, RN-22.
 - **CA-14** QUANDO a lista de opções é vazia ENTÃO o componente DEVE seguir a resposta da P-04, sem erro. Cobre RN-05.
 
 Chips exclusivos
@@ -148,10 +148,10 @@ Tela
 
 - Lote A da #15 (já entregue) e os componentes da #16, inclusive o lote B do Tiago (alternador entre esqueleto, erro e dados, seção e cartão de estado).
 - Alterar os componentes existentes (RN-11). O esqueleto de chips e o aviso reaproveitam o esqueleto e o botão como estão.
-- Rolar a página até o filtro que recebe foco, como o portfólio faz: o grupo quebra a linha em vez de rolar de lado.
-- Limpar a busca com Esc por código do kit: o comportamento nativo do navegador continua como está, a menos que o product-owner peça (P-07).
-- Estado de "tentando de novo" (carregando) dentro do aviso: quem usa troca o aviso pelo carregamento.
-- Botão de filtro desligado individualmente e grupo de filtros desligado: o portfólio não usa.
+- (proposta, P-08) Rolar a página até o filtro que recebe foco, como o portfólio faz: a proposta é o grupo quebrar a linha em vez de rolar de lado.
+- (proposta, P-07) Limpar a busca com Esc por código do kit: o comportamento nativo do navegador continua como está.
+- (proposta, P-08) Estado de "tentando de novo" (carregando) dentro do aviso: quem usa troca o aviso pelo carregamento.
+- (proposta, P-08) Botão de filtro desligado individualmente e grupo de filtros desligado: o portfólio não usa.
 - Migrar o portfólio para o pacote: outra issue.
 - Testes em navegador real automatizados: o que só a tela mostra fica com QA e designer.
 
@@ -170,7 +170,7 @@ Tela
 
 ### Decisões técnicas propostas
 
-- **D-01 Grupo de filtros:** `{ label, options, value: readonly Value[], onChange: (next: Value[]) => void }`. Contêiner com papel de grupo e `aria-label`, botões nativos com `type="button"` e `aria-pressed`. A nova lista segue a ordem das opções. Sem estado interno.
+- **D-01 Grupo de filtros:** `{ label, options, value: readonly Value[], onChange: (next: Value[]) => void }`. Contêiner com papel de grupo e `aria-label`, botões nativos com `type="button"` e `aria-pressed`. A nova lista segue a ordem das opções; o destino de valores fora das opções sai da P-04. Sem estado interno.
 - **D-02 Chips exclusivos:** `fieldset` com `legend` e um `input type="radio"` nativo por opção, escondido sobre o chip, como no portfólio, com nome gerado por `useId` quando não recebido. Propriedades: `legend`, `options`, `value`, `onChange`, `name?`, `disabled?`, `className?`, e a propriedade que permite nenhuma marcada (nome proposto `allowNone`). No padrão, o tipo exige `value`; com `allowNone`, `value` pode faltar e `onChange` pode receber "sem valor". O jeito de desmarcar sai da P-02. O tipo é discriminado pela `allowNone`, sem conversões.
 - **D-03 Esqueleto de chips:** contêiner que quebra a linha com N `Skeleton` existentes, todos com o mesmo formato e largura escolhidos pela designer (H-03). Número padrão e normalização saem da P-05, numa constante com nome. Se a designer pedir uma largura que o Skeleton não tem, o esqueleto de chips ganha a própria classe, sem mudar o Skeleton.
 - **D-04 Aviso de falha:** `{ title, description?, retryLabel, onRetry, id?, announce? }`. Contêiner com papel `alert` quando `announce` é verdadeiro (padrão), `tabIndex={-1}` para receber foco por código, ícone `alert` decorativo e o `Button` do kit na variação secundária. Texto vazio no botão segue a P-01.
@@ -179,7 +179,7 @@ Tela
 
 ### Nomes das classes (proposta)
 
-`uk-filter-group`, `uk-filter-group__button`; `uk-radio-chip-group`, `uk-radio-chip-group__legend`, `uk-radio-chip-group__options`, `uk-radio-chip-group__chip`, `uk-radio-chip-group__input`, `uk-radio-chip-group__text`; `uk-chips-skeleton`; `uk-load-error`, `uk-load-error__text`, `uk-load-error__title`, `uk-load-error__description`, `uk-load-error__retry`; `uk-search-input`, `uk-search-input__control`, `uk-search-input__clear`, `uk-search-input__icon`. Nenhuma começa com `uk-badge` nem `uk-text-field`, para não cair nos filtros dos testes de cores forçadas. Conferir se algum teste de estilo filtra por `uk-chip` como prefixo, por causa de `uk-chips-skeleton`.
+`uk-filter-group`, `uk-filter-group__button`; `uk-radio-chip-group`, `uk-radio-chip-group__legend`, `uk-radio-chip-group__options`, `uk-radio-chip-group__chip`, `uk-radio-chip-group__input`, `uk-radio-chip-group__text`; `uk-chips-skeleton`; `uk-load-error`, `uk-load-error__text`, `uk-load-error__title`, `uk-load-error__description`, `uk-load-error__retry`; `uk-search-input`, `uk-search-input__control`, `uk-search-input__clear`, `uk-search-input__icon`. Nenhuma começa com `uk-badge` nem `uk-text-field`, para não cair nos filtros dos testes de cores forçadas. Os testes de estilo que citam `uk-chip` usam o seletor exato, então `uk-chips-skeleton` não cai neles.
 
 ### Riscos técnicos
 
@@ -196,7 +196,7 @@ Arquivos compartilhados dentro desta worktree (`src/index.ts`, `components.css`,
 
 Pontos de atenção para conflito com o lote B da #16: T1 a T5 (entrada pública e lista do consumidor), T6 a T10 (estilos), T11 (catálogo) e T13 (wiki). Antes de abrir o PR, atualizar a branch com a principal.
 
-- **Fase 1 (paralelo, depois da aprovação e das respostas P-01 a P-07 e U-01):** T1 [P], T2 [P], T3 [P], T4 [P], T5 [P]. Se a U-02 confirmar a dependência da #16, T1 e T2 vão primeiro.
+- **Fase 1 (paralelo, depois da aprovação e das respostas P-01 a P-08 e U-01):** T1 [P], T2 [P], T3 [P], T4 [P], T5 [P]. Se a U-02 confirmar a dependência da #16, T1 e T2 vão primeiro.
   - Gate de fase: `npx tsc`, `npm test`, `npm run build`.
 - **Fase 2 (paralelo, depois da Fase 1 e das respostas da designer):** T6 [P], T7 [P], T8 [P], T9 [P], T10 [P], T11 [P].
   - Gate de fase: `npx tsc`, `npm test`, `npm run build`, `npm run catalog`, `npm pack --dry-run`.
@@ -425,10 +425,11 @@ O que a orchestrator precisa levar à Helena antes da Fase 2:
 - **P-01 Aviso de falha, texto do botão vazio:** o botão é obrigatório e o tipo exige texto e ação. Quando o texto chega vazio ou só de espaços, a proposta é mostrar o aviso sem o botão (RN-36), como sugere a frase "sem ele o aviso aparece sem botão". Isso diverge da regra dos outros componentes, que mostram o elemento sem defesa e deixam a verificação de acessibilidade acusar (RN-16). Confirma a exceção ou segue a regra geral?
 - **P-02 Chips com nenhuma marcada permitida:** como a pessoa desmarca a opção marcada? Opções: clicar de novo na marcada (e qual tecla faz o mesmo pelo teclado, já que as setas sempre marcam outra), uma opção "nenhuma" na lista, ou outro jeito.
 - **P-03 Chips, valor inválido:** no padrão de sempre uma marcada, o que acontece se o valor recebido não está na lista ou falta? Proposta: nenhuma aparece marcada e o componente não escolhe sozinho.
-- **P-04 Grupo de filtros, vazios:** pode ficar sem nenhum filtro ativo (proposta: sim)? E com a lista de opções vazia, o grupo não aparece (proposta) ou aparece vazio?
+- **P-04 Grupo de filtros, vazios e valores estranhos:** pode ficar sem nenhum filtro ativo (proposta: sim)? Com a lista de opções vazia, o grupo não aparece (proposta) ou aparece vazio? Um valor ativo que não está entre as opções é ignorado na tela e descartado da próxima lista avisada (proposta) ou mantido na lista?
 - **P-05 Esqueleto de chips, número:** qual o número padrão (o portfólio usa 3)? Zero não mostra nada? Negativo, fração ou valor que não é número: proposta de seguir o campo de texto (fração arredondada para baixo, mínimo zero, valor que não é número vira o padrão). Há um máximo?
 - **P-06 Anúncios:** o esqueleto de chips ganha um texto de anúncio opcional, como o esqueleto que já existe? O aviso de falha mantém, como no portfólio, o anúncio ligado por padrão com opção de desligar?
 - **P-07 Campo de busca:** com só espaços, o botão não aparece e os espaços ficam no campo como digitados (proposta). O Esc deve limpar o campo pelo kit, ou fica o comportamento nativo do navegador (proposta)?
+- **P-08 Itens deixados de fora (propostas):** o grupo de filtros não rola a página até o botão com foco (o portfólio rola; aqui o grupo quebra a linha), não tem botão nem grupo desligado, e o aviso de falha não tem estado de "tentando de novo". Confirma que ficam de fora?
 
 ### Para o usuário
 
