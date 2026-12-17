@@ -762,6 +762,199 @@ textarea.uk-text-field__control {
     animation: none;
 }
 
+.uk-reveal:not(.uk-reveal--hidden) {
+    transition: opacity var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
+}
+
+.uk-reveal--hidden {
+    opacity: 0;
+    transform: translateY(var(--space-6));
+}
+
+.uk-reveal.uk-reveal--step-0 {
+    transition-delay: calc(var(--stagger) * 0);
+}
+
+.uk-reveal.uk-reveal--step-1 {
+    transition-delay: calc(var(--stagger) * 1);
+}
+
+.uk-reveal.uk-reveal--step-2 {
+    transition-delay: calc(var(--stagger) * 2);
+}
+
+.uk-reveal.uk-reveal--step-3 {
+    transition-delay: calc(var(--stagger) * 3);
+}
+
+.uk-reveal.uk-reveal--step-4 {
+    transition-delay: calc(var(--stagger) * 4);
+}
+
+.uk-reveal.uk-reveal--step-5 {
+    transition-delay: calc(var(--stagger) * 5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) .uk-reveal {
+        transition: none;
+        transition-delay: 0s;
+    }
+
+    :root:not([data-motion]) .uk-reveal--hidden {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+:root[data-motion="reduced"] .uk-reveal {
+    transition: none;
+    transition-delay: 0s;
+}
+
+:root[data-motion="reduced"] .uk-reveal--hidden {
+    opacity: 1;
+    transform: none;
+}
+
+.uk-section {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--pad-page);
+}
+
+.uk-section + .uk-section {
+    margin-top: var(--space-12);
+}
+
+.uk-section__title {
+    margin: 0;
+    color: var(--text-strong);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-h2);
+    line-height: var(--line-height-h2);
+    overflow-wrap: anywhere;
+}
+
+h3.uk-section__title {
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-h3);
+    line-height: var(--line-height-h3);
+}
+
+h4.uk-section__title,
+h5.uk-section__title,
+h6.uk-section__title {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-h4);
+    line-height: var(--line-height-h4);
+}
+
+.uk-section__hint {
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--font-size-body-sm);
+    line-height: var(--line-height-body-sm);
+    overflow-wrap: anywhere;
+}
+
+.uk-section__title + * {
+    margin-top: var(--space-6);
+}
+
+.uk-section__title + .uk-section__hint {
+    margin-top: var(--space-2);
+}
+
+.uk-section__hint + * {
+    margin-top: var(--space-6);
+}
+
+.uk-skeleton-swap--error,
+.uk-skeleton-swap--ready {
+    animation: uk-appear var(--dur-fast) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) .uk-skeleton-swap {
+        animation: none;
+    }
+}
+
+:root[data-motion="reduced"] .uk-skeleton-swap {
+    animation: none;
+}
+
+.uk-state-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    width: min(100%, var(--measure));
+    padding: var(--pad-card);
+    border: var(--border-width) solid var(--border-subtle);
+    border-radius: var(--radius);
+    background-color: var(--bg-raised);
+    text-align: center;
+}
+
+.uk-state-card__icon {
+    display: inline-flex;
+    color: var(--text-weak);
+}
+
+.uk-state-card__icon .uk-icon {
+    width: 2rem;
+    height: 2rem;
+}
+
+.uk-state-card__title {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: var(--font-size-body-lg);
+    font-weight: var(--font-weight-body-lg);
+    line-height: var(--line-height-body-lg);
+    overflow-wrap: anywhere;
+}
+
+.uk-state-card__description {
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--font-size-body-sm);
+    font-weight: var(--font-weight-body-sm);
+    line-height: var(--line-height-body-sm);
+    overflow-wrap: anywhere;
+}
+
+.uk-state-card--error {
+    border-color: var(--danger-ink);
+    background-color: var(--danger-surface);
+}
+
+.uk-state-card--error .uk-state-card__icon {
+    color: var(--danger-ink);
+}
+
+.uk-state-card--empty {
+    border-style: dashed;
+    border-color: var(--border-control);
+    background-color: transparent;
+}
+
+@media (forced-colors: active) {
+    .uk-state-card {
+        border-color: CanvasText;
+        color: CanvasText;
+    }
+
+    .uk-state-card__title,
+    .uk-state-card__description,
+    .uk-state-card__icon {
+        color: CanvasText;
+    }
+}
+
 .uk-load-error {
     display: flex;
     align-items: flex-start;
@@ -1092,6 +1285,16 @@ textarea.uk-text-field__control {
     .uk-search-input__icon {
         color: CanvasText;
     }
+}
+
+.uk-async-section__error {
+    width: 100%;
+    margin-bottom: var(--space-6);
+}
+
+.uk-section__title:focus-visible {
+    outline: var(--border-width-active) solid var(--focus-ring);
+    outline-offset: var(--focus-offset);
 }
 
 .uk-theme-toggle {
