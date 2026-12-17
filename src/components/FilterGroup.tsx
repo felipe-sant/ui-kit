@@ -5,25 +5,67 @@ import type Option from "./option/Option.ts"
 
 const CHECK_ICON_SIZE: IconSize = 14
 
-type FilterGroupProps<Value extends string> = {
+type FilterGroupBaseProps<Value extends string> = {
     label: string
     options: readonly Option<Value>[]
+}
+
+type MultipleSelectionProps<Value extends string> = FilterGroupBaseProps<Value> & {
+    selection?: "multiple"
+    allowNone?: never
     value: readonly Value[]
     onChange: (next: Value[]) => void
 }
 
-function FilterGroup<Value extends string>({ label, options, value, onChange }: FilterGroupProps<Value>): ReactElement | null {
+type SingleSelectionProps<Value extends string> = FilterGroupBaseProps<Value> & {
+    selection: "single"
+    allowNone?: false
+    value: Value | undefined
+    onChange: (next: Value) => void
+}
+
+type SingleSelectionOrNoneProps<Value extends string> = FilterGroupBaseProps<Value> & {
+    selection: "single"
+    allowNone: true
+    value?: Value
+    onChange: (next: Value | undefined) => void
+}
+
+type FilterGroupProps<Value extends string> =
+    | MultipleSelectionProps<Value>
+    | SingleSelectionProps<Value>
+    | SingleSelectionOrNoneProps<Value>
+
+function FilterGroup<Value extends string>(props: SingleSelectionProps<Value>): ReactElement | null
+function FilterGroup<Value extends string>(props: SingleSelectionOrNoneProps<Value>): ReactElement | null
+function FilterGroup<Value extends string>(props: MultipleSelectionProps<Value>): ReactElement | null
+function FilterGroup<Value extends string>(props: FilterGroupProps<Value>): ReactElement | null {
+    const { label, options } = props
+
     if (options.length === 0) {
         return null
     }
 
-    const isActive = (optionValue: Value): boolean => value.includes(optionValue)
+    const activeValues: readonly Value[] =
+        props.selection === "single" ? (props.value === undefined ? [] : [props.value]) : props.value
 
-    function toggle(toggled: Value): void {
-        const next = options
-            .filter((option) => (option.value === toggled ? !isActive(option.value) : isActive(option.value)))
-            .map((option) => option.value)
-        onChange(next)
+    const isActive = (optionValue: Value): boolean => activeValues.includes(optionValue)
+
+    function activate(clicked: Value): void {
+        if (props.selection !== "single") {
+            const next = options
+                .filter((option) => (option.value === clicked ? !isActive(option.value) : isActive(option.value)))
+                .map((option) => option.value)
+            props.onChange(next)
+            return
+        }
+        if (!isActive(clicked)) {
+            props.onChange(clicked)
+            return
+        }
+        if (props.allowNone) {
+            props.onChange(undefined)
+        }
     }
 
     return (
@@ -36,7 +78,7 @@ function FilterGroup<Value extends string>({ label, options, value, onChange }: 
                         type="button"
                         className="uk-filter-group__button"
                         aria-pressed={active}
-                        onClick={() => toggle(option.value)}
+                        onClick={() => activate(option.value)}
                     >
                         <span className="uk-filter-group__check">
                             <Icon name="check" size={CHECK_ICON_SIZE} />

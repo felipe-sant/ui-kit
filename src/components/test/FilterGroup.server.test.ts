@@ -27,4 +27,21 @@ describe("FilterGroup no servidor", () => {
 
         assert.equal(html, "")
     })
+
+    it("renderiza o modo de escolha única com um ativo", async () => {
+        const html = await renderOnServer(componentPath, "default", {
+            label: "Filtrar por área",
+            options: [
+                { value: "web", label: "Web" },
+                { value: "api", label: "API" }
+            ],
+            selection: "single",
+            value: "api",
+            onChange: () => {}
+        })
+
+        assert.match(html, /<button[^>]*aria-pressed="false"[^>]*><span class="uk-filter-group__check"><svg[^>]*>.*<\/svg><\/span>Web<\/button>/)
+        assert.match(html, /<button[^>]*aria-pressed="true"[^>]*><span class="uk-filter-group__check"><svg[^>]*>.*<\/svg><\/span>API<\/button>/)
+        assert.equal(html.match(/aria-pressed="true"/g)?.length, 1)
+    })
 })

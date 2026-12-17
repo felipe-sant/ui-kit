@@ -6,6 +6,14 @@ import runAxe from "../../testing/runAxe.ts"
 
 type Props = ComponentProps<typeof FilterGroup>
 
+type AnyProps = typeof FilterGroup extends {
+    (props: infer First): unknown
+    (props: infer Second): unknown
+    (props: infer Third): unknown
+}
+    ? First | Second | Third
+    : never
+
 const CHECK_ICON_SIZE = 14
 
 const options = [
@@ -166,5 +174,175 @@ describe("FilterGroup", () => {
 
         rerender(<FilterGroup label="Filtrar por área" options={options} value={["web", "api"]} onChange={vi.fn()} />)
         expect(await runAxe(container)).toEqual([])
+    })
+})
+
+describe("FilterGroup no modo de vários explícito", () => {
+    it("com selection multiple se comporta como o padrão", () => {
+        const onChange = vi.fn()
+        render(<FilterGroup label="Filtrar" options={options} selection="multiple" value={["api"]} onChange={onChange} />)
+
+        fireEvent.click(screen.getByRole("button", { name: "Web" }))
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(["web", "api"])
+    })
+})
+
+describe("FilterGroup no modo de escolha única", () => {
+    const renderSingle = (value: string | undefined, onChange = vi.fn()) =>
+        render(<FilterGroup label="Filtrar por área" options={options} selection="single" value={value} onChange={onChange} />)
+
+    const renderSingleWithNone = (value: string | undefined, onChange = vi.fn()) =>
+        render(<FilterGroup label="Filtrar por área" options={options} selection="single" allowNone value={value} onChange={onChange} />)
+
+    it("no modo único, clicar num filtro inativo avisa só o valor dele", () => {
+        const onChange = vi.fn()
+        renderSingle("web", onChange)
+
+        fireEvent.click(screen.getByRole("button", { name: "Mobile" }))
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith("mobile")
+    })
+
+    it("no modo único, sem nenhum ativo, clicar avisa só o valor dele", () => {
+        const onChange = vi.fn()
+        renderSingle(undefined, onChange)
+
+        fireEvent.click(screen.getByRole("button", { name: "API" }))
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith("api")
+    })
+
+    it("no modo único, clicar no filtro ativo não avisa nada e ele continua ativo", () => {
+        const onChange = vi.fn()
+        renderSingle("web", onChange)
+
+        fireEvent.click(screen.getByRole("button", { name: "Web" }))
+
+        expect(onChange).not.toHaveBeenCalled()
+        expect(screen.getByRole("button", { name: "Web" }).getAttribute("aria-pressed")).toBe("true")
+    })
+
+    it("no modo único, só um botão fica com aria-pressed verdadeiro e só ele mostra o ícone pela classe", () => {
+        renderSingle("mobile")
+
+        expect(screen.getAllByRole("button").map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "true", "false"])
+        expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1)
+    })
+
+    it("no modo único, um valor fora das opções deixa todos inativos", () => {
+        renderSingle("desconhecido")
+
+        expect(screen.queryAllByRole("button", { pressed: true })).toHaveLength(0)
+    })
+
+    it("no modo único, o valor avisado é sempre um texto e nunca uma lista", () => {
+        const onChange = vi.fn()
+        renderSingle(undefined, onChange)
+
+        fireEvent.click(screen.getByRole("button", { name: "Web" }))
+
+        expect(typeof onChange.mock.calls[0]?.[0]).toBe("string")
+    })
+
+    it("no modo único, os botões são nativos, focáveis e seguem a ordem recebida", () => {
+        renderSingle("web")
+        const buttons = screen.getAllByRole("button")
+
+        expect(buttons.map((button) => button.textContent)).toEqual(["Web", "Mobile", "API"])
+        for (const button of buttons) {
+            expect(button.tagName).toBe("BUTTON")
+            button.focus()
+            expect(document.activeElement).toBe(button)
+        }
+    })
+
+    it("no modo único, com a lista de opções vazia não renderiza nada", () => {
+        const { container } = render(
+            <FilterGroup label="Filtrar" options={[]} selection="single" value={undefined} onChange={vi.fn()} />
+        )
+
+        expect(container.innerHTML).toBe("")
+    })
+
+    it("no modo único, com um único filtro, ele pode ser ativado e não é desativado ao clicar de novo", () => {
+        const onChange = vi.fn()
+        const single = [{ value: "web", label: "Web" }]
+        const { rerender } = render(<FilterGroup label="Filtrar" options={single} selection="single" value={undefined} onChange={onChange} />)
+
+        fireEvent.click(screen.getByRole("button", { name: "Web" }))
+        expect(onChange).toHaveBeenCalledExactlyOnceWith("web")
+
+        rerender(<FilterGroup label="Filtrar" options={single} selection="single" value="web" onChange={onChange} />)
+        fireEvent.click(screen.getByRole("button", { name: "Web" }))
+        expect(onChange).toHaveBeenCalledOnce()
+    })
+
+    it("no modo único com permitir nenhum, clicar no ativo avisa undefined", () => {
+        const onChange = vi.fn()
+        renderSingleWithNone("web", onChange)
+
+        fireEvent.click(screen.getByRole("button", { name: "Web" }))
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined)
+    })
+
+    it("no modo único com permitir nenhum, clicar num inativo avisa o valor dele", () => {
+        const onChange = vi.fn()
+        renderSingleWithNone("web", onChange)
+
+        fireEvent.click(screen.getByRole("button", { name: "API" }))
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith("api")
+    })
+
+    it("no modo único com permitir nenhum, pode começar sem nenhum ativo", () => {
+        renderSingleWithNone(undefined)
+
+        expect(screen.queryAllByRole("button", { pressed: true })).toHaveLength(0)
+    })
+
+    it("no modo único com permitir nenhum e um único filtro, ativa e desativa", () => {
+        const onChange = vi.fn()
+        const single = [{ value: "web", label: "Web" }]
+        const { rerender } = render(<FilterGroup label="Filtrar" options={single} selection="single" allowNone value={undefined} onChange={onChange} />)
+
+        fireEvent.click(screen.getByRole("button", { name: "Web" }))
+        expect(onChange).toHaveBeenLastCalledWith("web")
+
+        rerender(<FilterGroup label="Filtrar" options={single} selection="single" allowNone value="web" onChange={onChange} />)
+        fireEvent.click(screen.getByRole("button", { name: "Web" }))
+        expect(onChange).toHaveBeenLastCalledWith(undefined)
+    })
+
+    it("não tem violação de acessibilidade no modo único sem ativo e com um ativo", async () => {
+        const { container, rerender } = renderSingle(undefined)
+        expect(await runAxe(container)).toEqual([])
+
+        rerender(<FilterGroup label="Filtrar por área" options={options} selection="single" value="web" onChange={vi.fn()} />)
+        expect(await runAxe(container)).toEqual([])
+    })
+
+    it("aceita e recusa as combinações de tipos pela checagem de tipos", () => {
+        const base = { label: "Filtrar", options }
+        const onChangeList = (next: string[]) => void next
+        const onChangeValue = (next: string) => void next
+        const onChangeValueOrNone = (next: string | undefined) => void next
+        const multiple = { ...base, value: ["web"], onChange: onChangeList }
+        const single = { ...base, selection: "single" as const, value: "web", onChange: onChangeValue }
+        const singleWithNone = { ...base, selection: "single" as const, allowNone: true as const, value: undefined, onChange: onChangeValueOrNone }
+
+        expectTypeOf(multiple).toExtend<AnyProps>()
+        expectTypeOf({ ...multiple, selection: "multiple" as const }).toExtend<AnyProps>()
+        expectTypeOf(single).toExtend<AnyProps>()
+        expectTypeOf({ ...single, value: undefined }).toExtend<AnyProps>()
+        expectTypeOf(singleWithNone).toExtend<AnyProps>()
+
+        expectTypeOf({ ...single, value: ["web"], onChange: onChangeList }).not.toExtend<AnyProps>()
+        expectTypeOf({ ...single, onChange: onChangeList }).not.toExtend<AnyProps>()
+        expectTypeOf({ ...multiple, selection: "multiple" as const, allowNone: true as const }).not.toExtend<AnyProps>()
+        expectTypeOf({ ...multiple, value: "web", onChange: onChangeValue }).not.toExtend<AnyProps>()
+        expectTypeOf({ ...singleWithNone, onChange: onChangeValue }).not.toExtend<AnyProps>()
+        expectTypeOf({ ...single, selection: undefined }).not.toExtend<AnyProps>()
     })
 })
