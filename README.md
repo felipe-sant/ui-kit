@@ -16,13 +16,13 @@ npm install @felipe-sant/ui-kit@next
 - Node `^22.22.2 || >=24.15.0`.
 - Projeto com módulos modernos (`import`). O pacote não tem suporte a `require`.
 - Um empacotador que entenda CSS importado de pacotes, como o Vite.
-- Com o TypeScript 7, `import "x.css"` só por efeito, com `tsc` em `nodenext` e sem os tipos do Vite, dá o erro TS2882. Projetos com Vite não são afetados.
+- Com o TypeScript 7, `import "x.css"` só por efeito, com `tsc` em `nodenext` ou `bundler`, sem os tipos do Vite, dá o erro TS2882. Projetos criados pelo modelo do Vite não são afetados.
 - Os tipos do pacote só são encontrados com `moduleResolution` em `bundler` ou `nodenext`.
 - A saída é declarar o módulo de CSS num arquivo de declaração: `declare module "*.css"`.
 
 ## Estilos e ordem de importação
 
-Os estilos essenciais são `tokens.css`, `fonts.css` e `components.css`. Além deles, `base.css` é opcional e aplica estilos globais, e `markdown.css` só é preciso com o módulo de Markdown.
+Os estilos essenciais são `tokens.css`, `fonts.css` e `components.css`. Além deles, `base.css` é opcional e aplica estilos globais, e `markdown.css` só é preciso com o módulo de Markdown. Sem o `base.css`, a página não usa a fonte e as cores do kit fora dos componentes: o texto próprio fica na fonte padrão do navegador e o fundo não segue o tema.
 
 Importe os arquivos de estilo uma vez, na raiz da aplicação, nesta ordem (tire o `base.css` e o `markdown.css` se não usar):
 

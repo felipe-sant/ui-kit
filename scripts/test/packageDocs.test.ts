@@ -50,6 +50,7 @@ describe("guia de uso", () => {
         const lineAbout = (file: string) => styles.split("\n").find((line) => line.includes(file) && !line.startsWith("import"))
 
         assert.match(lineAbout("base.css") ?? "", /opcional/)
+        assert.match(styles, /Sem o `base\.css`[^\n]*fonte padrão do navegador[^\n]*fundo não segue o tema/)
         assert.match(lineAbout("markdown.css") ?? "", /Markdown/)
         assert.match(styles, /essenciais[^\n]*tokens\.css[^\n]*fonts\.css[^\n]*components\.css/)
     })
@@ -67,6 +68,7 @@ describe("guia de uso", () => {
         const requirements = readSection("Requisitos")
 
         assert.match(requirements, /TS2882/)
+        assert.match(requirements, /`nodenext` ou `bundler`, sem os tipos do Vite/)
         assert.match(requirements, /declare module "\*\.css"/)
     })
 
