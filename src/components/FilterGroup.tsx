@@ -4,7 +4,7 @@ import type IconSize from "./icon/IconSize.ts"
 import type Option from "./option/Option.ts"
 
 const CHECK_ICON_SIZE: IconSize = 14
-const SCROLL_INTO_VIEW_OPTIONS: ScrollIntoViewOptions = { block: "nearest", inline: "nearest" }
+const SCROLL_INTO_VIEW_OPTIONS: ScrollIntoViewOptions = { block: "nearest", inline: "nearest", behavior: "instant" }
 
 type FilterGroupBaseProps<Value extends string> = {
     label: string

@@ -349,7 +349,7 @@ describe("FilterGroup no modo de escolha única", () => {
 
 describe("FilterGroup ao receber foco", () => {
     const originalScrollIntoView = HTMLElement.prototype.scrollIntoView
-    const SCROLL_OPTIONS = { block: "nearest", inline: "nearest" }
+    const SCROLL_OPTIONS = { block: "nearest", inline: "nearest", behavior: "instant" }
 
     afterEach(() => {
         HTMLElement.prototype.scrollIntoView = originalScrollIntoView
