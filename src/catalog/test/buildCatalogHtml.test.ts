@@ -123,12 +123,11 @@ describe("buildCatalogHtml", () => {
         assert.match(html, /box-shadow: var\(--shadow-modal\)/)
     })
 
-    it("oferece os três modos de tema: automático, claro e escuro", () => {
-        const html = buildCatalogHtml(createTokens())
+    it("reserva no cabeçalho o lugar do controle de tema do kit, no lugar dos botões antigos", () => {
+        const html = buildCatalogHtml(createTokens(), [], [], '<div role="radiogroup"></div>')
 
-        assert.match(html, /data-theme-choice="auto"/)
-        assert.match(html, /data-theme-choice="light"/)
-        assert.match(html, /data-theme-choice="dark"/)
+        assert.match(html, /<div class="catalog-theme-toggle" data-component-sample="catalog-header-theme"><div role="radiogroup"><\/div><\/div>/)
+        assert.doesNotMatch(html, /<button[^>]*data-theme-choice/)
     })
 
     it("escapa o texto vindo dos tokens", () => {
@@ -266,22 +265,12 @@ describe("script de tema da página gerada", () => {
         const { document } = openPage("dark").window
 
         assert.equal(document.documentElement.getAttribute("data-theme"), "dark")
-        assert.equal(document.querySelector('[data-theme-choice="dark"]')?.getAttribute("aria-pressed"), "true")
     })
 
     it("aplica a escolha salva já no cabeçalho, antes de o corpo ser desenhado", () => {
         const html = buildCatalogHtml(createTokens())
 
         assert.ok(new JSDOM(html).window.document.head.querySelector("script"))
-    })
-
-    it("troca o tema e lembra a escolha ao clicar em um botão", () => {
-        const { window } = openPage()
-
-        window.document.querySelector<HTMLButtonElement>('[data-theme-choice="light"]')?.click()
-
-        assert.equal(window.document.documentElement.getAttribute("data-theme"), "light")
-        assert.equal(window.localStorage.getItem("ui-kit-catalog-theme"), "light")
     })
 })
 
