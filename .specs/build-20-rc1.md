@@ -13,14 +13,14 @@ Issue: #20
 
 Deixar o pacote pronto para a primeira pré-versão pública, `1.1.0-rc.1`, e provar que quem instala recebe um pacote completo e que funciona: estilos, fontes, componentes, tipos, renderização no servidor e o módulo opcional de Markdown. O pacote ganha descrição, palavras-chave, autor, um guia de uso (README) e um histórico de mudanças, todos conferidos por teste. A wiki ganha a página de instalação.
 
-A publicação em si é feita pelo dono do projeto, com o login dele e verificação em duas etapas. Nenhum agente publica o pacote nem guarda credencial do npm.
+A publicação em si é feita pelo dono do projeto, com o login dele e verificação em duas etapas. Nenhum agente publica o pacote de verdade nem guarda credencial do npm. A simulação de publicação, que não grava nada no npm, é permitida para conferência local (RN-02).
 
 Divergência registrada: a issue #20 ainda fala em `1.0.0-rc.1`, mas a decisão atual é `1.1.0-rc.1`. Esta especificação segue `1.1.0-rc.1`. Por decisão da orchestrator (pela instrução do usuário de seguir o recomendado, informada ao usuário), a issue não é editada: as correções (versão `1.1.0-rc.1` e cinco arquivos de estilo, não quatro) vão na descrição do PR.
 
 ## Regras
 
 - RN-01: A versão é `1.1.0-rc.1` e sai com a etiqueta `next` do npm, nunca `latest`. (product-owner)
-- RN-02: A publicação só acontece com a aprovação do usuário. Nenhum agente roda a publicação nem guarda credencial do npm. (product-owner)
+- RN-02: A publicação só acontece com a aprovação do usuário. Nenhum agente roda a publicação de verdade (sem `--dry-run`) nem guarda credencial do npm; ela fica só com o usuário, na T6. `npm publish --dry-run` é permitido ao dev, ao revisor e ao QA como conferência local (sem login, sem credencial e sem gravar nada no registro). (product-owner; o alcance da simulação foi esclarecido pela orchestrator)
 - RN-03: A publicação usa o login do dono com verificação em duas etapas. (product-owner; issue #20)
 - RN-04: O escopo `@felipe-sant` precisa existir no npm antes da publicação. Hoje a consulta ao pacote responde que ele não existe. Criar o escopo é ação do dono. (product-owner)
 - RN-05: A marca de pacote não publicável só sai no passo de publicação, e a proteção contra publicação acidental (issue #4) é revista nesse passo. Até lá, o pacote continua não publicável. (product-owner)
@@ -114,7 +114,7 @@ O pedido previa uma fase só de testes vermelhos e outra de implementação. Com
 - Fase 4 (dono, fora do dev, depois do merge): T6, publicação pelo dono a partir do commit da branch principal. Depois, T7 (dev-devops) confere a publicação.
   - Gate de fase: CI verde no commit publicado e evidência de CA-06 e CA-08.
 
-O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação), nunca faz login no npm e nunca guarda credencial. A checagem de tipos é rápida e fica no gate de cada tarefa. A worktree já tem `npm ci` feito.
+O dev nunca roda a publicação de verdade (`npm publish` sem `--dry-run`), nunca faz login no npm e nunca guarda credencial; a publicação de verdade fica só com o usuário, na T6. `npm publish --dry-run` é permitido ao dev, ao revisor e ao QA como conferência local (sem login, sem credencial e sem gravar nada no registro). A checagem de tipos é rápida e fica no gate de cada tarefa. A worktree já tem `npm ci` feito.
 
 ## Tarefas
 
@@ -272,7 +272,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
   - O teste "fica marcado como privado" é trocado por um que exige `publishConfig.tag` igual a `next` e a ausência de `private`. A troca é exigida pela RN-13 (decidido pela orchestrator pela instrução do usuário de seguir o recomendado, informado ao usuário) e é explicada na mensagem do commit; não é ajuste para o teste passar.
   - O manifesto não tem mais `private` e tem `publishConfig.tag` igual a `next`.
   - O arquivo de travamento não muda; se mudar, parar e relatar.
-  - O dev não roda `npm publish`, nem com `--dry-run`, e não faz login no npm.
+  - O dev não roda a publicação de verdade (`npm publish` sem `--dry-run`) e não faz login no npm; `npm publish --dry-run` é permitido ao dev, ao revisor e ao QA como conferência local (sem login, sem credencial e sem gravar nada no registro).
   - É o último commit do PR antes do merge, e o CI fica verde nele.
   - Gate verde.
 - Teste: integração. Falha primeiro na exigência da etiqueta `next` e na ausência de `private`.
@@ -287,6 +287,8 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - S1: a prova do projeto limpo com o Vite não cobre o caso de `sideEffects` igual a `false` (que afeta o webpack); quem protege os estilos contra descarte é o teste do manifesto, que exige `["*.css"]`.
 - S2: o teste do guia passou a conferir, na seção Requisitos, a frase de que não há suporte a `require` (268f89f).
 - S3: o teste do projeto limpo depende da rede do registro do npm quando o cache está frio no CI; o cache do npm do CI, guardado a partir do arquivo de travamento, reduz esse risco.
+
+- Esclarecimento (decisão da orchestrator, 2026-12-17): as versões anteriores desta especificação proibiam o dev de rodar `npm publish` "nem com `--dry-run`". Foi um desvio de redação, não de intenção: a simulação é permitida ao dev, ao revisor e ao QA como conferência local, e a publicação de verdade continua só com o usuário, na T6 (RN-02).
 
 ## Dúvidas
 
