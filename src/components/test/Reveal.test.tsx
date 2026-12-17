@@ -266,6 +266,31 @@ describe("Reveal", () => {
         expect(mediaState.listeners.size).toBe(0)
     })
 
+    it("desmontar antes da entrada desliga a observação do atributo da página e o ouvinte de foco", () => {
+        placeBelowFold()
+        const disconnectAttributeObserver = vi.spyOn(MutationObserver.prototype, "disconnect")
+        const removeListener = vi.spyOn(HTMLElement.prototype, "removeEventListener")
+        const { unmount } = render(<Reveal>Conteúdo</Reveal>)
+
+        unmount()
+
+        expect(disconnectAttributeObserver).toHaveBeenCalled()
+        expect(removeListener.mock.calls.map(([type]) => type)).toContain("focusin")
+    })
+
+    it("depois da primeira entrada, desliga a observação do atributo da página e o ouvinte de foco", () => {
+        placeBelowFold()
+        const disconnectAttributeObserver = vi.spyOn(MutationObserver.prototype, "disconnect")
+        const removeListener = vi.spyOn(HTMLElement.prototype, "removeEventListener")
+        render(<Reveal>Conteúdo</Reveal>)
+
+        observers[0]?.enter()
+
+        expect(disconnectAttributeObserver).toHaveBeenCalled()
+        expect(removeListener.mock.calls.map(([type]) => type)).toContain("focusin")
+        expect(mediaState.listeners.size).toBe(0)
+    })
+
     it("não acrescenta atributos de acessibilidade nem muda o que é lido do conteúdo", async () => {
         placeBelowFold()
         const { container } = render(
