@@ -55,6 +55,7 @@ const kitServerSamples = {
         },
         emptyOnServer: true
     },
+    MotionToggle: { props: { value: "system", onChange: () => {}, label: "Reduzir movimento" } },
     RadioChipGroup: { props: { legend: "Ordem", options: [{ value: "ts", label: "TypeScript" }, { value: "css", label: "CSS" }], value: "ts", onChange: () => {} } },
     SearchInput: {
         props: { label: "Buscar", clearLabel: "Limpar busca", value: "", onChange: () => {} }
@@ -63,6 +64,16 @@ const kitServerSamples = {
     SkipLink: { props: { targetId: "conteudo", children: "Pular para o conteúdo" } },
     Spinner: { props: {} },
     TextField: { props: { label: "Nome" } },
+    ThemeToggle: {
+        props: {
+            value: "system",
+            onChange: () => {},
+            label: "Tema",
+            lightLabel: "Claro",
+            darkLabel: "Escuro",
+            systemLabel: "Sistema"
+        }
+    },
     VisuallyHidden: { props: { children: "Texto só para leitor de tela" } }
 } satisfies Record<keyof typeof KitEntry, ServerSample>
 
