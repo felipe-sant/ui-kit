@@ -135,7 +135,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Teste: integração. Falha primeiro na versão e nos campos vazios; o teste de React obrigatório deve passar desde o início, porque a regra já é cumprida hoje (registrar isso).
 - Gate: `npm run typecheck` e `node --test scripts/test/packageContents.test.ts`.
 - Modelo: economico
-- Status: pendente
+- Status: feita (commit 6d8694e; vermelho antes em "está na pré-versão 1.1.0-rc.1" e "tem descrição, palavras-chave e autor")
 
 ### T2 - Guia de uso, histórico de mudanças, lista exata e tamanho [P]
 
@@ -157,7 +157,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Teste: integração. Deve falhar primeiro porque o guia e o histórico não existem e a lista exata não os tem; depois de criados, o teste de ordem dos estilos deve falhar ao trocar duas importações de lugar (conferir uma vez à mão e não commitar a troca).
 - Gate: `npm run typecheck` e `node --test scripts/test/packageContents.test.ts scripts/test/packageDocs.test.ts`.
 - Modelo: padrao
-- Status: pendente
+- Status: feita (commit f6ffc58; vermelho antes na lista exata sem README.md e CHANGELOG.md e no teste do guia sem README; pacote com 74 arquivos e 328.044 bytes descompactados)
 
 ### T3 - Prova do projeto limpo
 
@@ -178,7 +178,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Teste: integração. Deve falhar primeiro com um ponto de entrada de propósito inexistente (por exemplo, importar `@felipe-sant/ui-kit/nao-existe.css`) para provar que a prova detecta falha; a versão commitada importa só os pontos reais.
 - Gate: `npm run typecheck` e `node --test scripts/test/consumerProject.test.ts`.
 - Modelo: padrao
-- Status: pendente
+- Status: feita (commit caca02c; vermelho provado com um estilo inexistente; 8 testes em cerca de 15 s; achado: a checagem de tipos pura acusa TS2882 ao importar CSS, por isso os estilos são conferidos pelo `vite build`)
 
 ### T4 - Revisão dos pontos de entrada e de efeitos colaterais
 
@@ -196,7 +196,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Teste: integração. Se houver mudança, o teste do manifesto falha primeiro com o valor novo esperado; se não houver, registrar "sem mudança" com a evidência.
 - Gate: `npm run typecheck` e `node --test scripts/test/packageContents.test.ts scripts/test/consumerProject.test.ts`.
 - Modelo: padrao
-- Status: pendente
+- Status: feita (commit 93c7d6c; `sideEffects` igual a `["*.css"]`, `exports` sem mudança; vermelho antes em "declara que só os estilos têm efeito colateral...")
 
 ### T5 - Página de instalação na wiki [P]
 
@@ -213,7 +213,7 @@ O dev nunca roda `npm publish` (nem com `--dry-run` como prova de publicação),
 - Teste: nenhum (documentação em outro repositório).
 - Gate: leitura da página e `git -C /home/felipe/pessoal/ui-kit.wiki-clone show --stat HEAD`.
 - Modelo: economico
-- Status: pendente
+- Status: feita (commit local na wiki com `Instalacao.md` e `_Sidebar.md`, sem envio)
 
 ### T6 - Publicação pelo dono
 
