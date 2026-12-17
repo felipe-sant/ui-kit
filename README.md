@@ -17,6 +17,7 @@ npm install @felipe-sant/ui-kit@next
 - Projeto com módulos modernos (`import`). O pacote não tem suporte a `require`.
 - Um empacotador que entenda CSS importado de pacotes, como o Vite.
 - Com o TypeScript 7, `import "x.css"` só por efeito, com `tsc` em `nodenext` e sem os tipos do Vite, dá o erro TS2882. Projetos com Vite não são afetados.
+- Os tipos do pacote só são encontrados com `moduleResolution` em `bundler` ou `nodenext`.
 - A saída é declarar o módulo de CSS num arquivo de declaração: `declare module "*.css"`.
 
 ## Estilos e ordem de importação
@@ -39,7 +40,7 @@ A ordem importa: os tokens definem as variáveis que todos os outros usam, as fo
 
 Os tokens são variáveis CSS (como `--space-...`, `--font-...`, `--text-...` e `--border-...`) com os valores de cor, espaço, forma, elevação, tipografia e movimento. Estilize sempre pelo papel do token, nunca por valor solto.
 
-O tema claro é o padrão. Para o escuro, coloque `data-theme="dark"` no elemento raiz; sem o atributo, o escuro vale quando o sistema prefere escuro, e `data-theme="light"` vence a preferência do sistema. Para movimento reduzido, use `data-motion="reduced"` na raiz.
+O tema claro é o padrão. Para o escuro, coloque `data-theme="dark"` no elemento raiz; sem o atributo, o escuro vale quando o sistema prefere escuro, e `data-theme="light"` vence a preferência do sistema. Para o movimento, use `data-motion="reduced"` na raiz para reduzir e `data-motion="full"` para manter o movimento normal mesmo quando o sistema pede menos. Sem o atributo, vale a preferência do sistema.
 
 ## Fontes
 
@@ -48,8 +49,29 @@ O arquivo `fonts.css` declara as três famílias do kit (Bricolage Grotesque, IB
 ## Componentes
 
 ```tsx
-import { Button, TextField, Modal } from "@felipe-sant/ui-kit"
+import { useState } from "react"
+import { Button, ThemeToggle, type ThemeValue } from "@felipe-sant/ui-kit"
+
+export function Header() {
+    const [theme, setTheme] = useState<ThemeValue>("system")
+
+    return (
+        <header>
+            <Button>Salvar</Button>
+            <ThemeToggle
+                value={theme}
+                onChange={setTheme}
+                label="Tema"
+                lightLabel="Claro"
+                darkLabel="Escuro"
+                systemLabel="Sistema"
+            />
+        </header>
+    )
+}
 ```
+
+Quase todos os componentes têm rótulos obrigatórios, como `label` e `closeLabel`, para ficarem acessíveis. As propriedades de cada um estão nos tipos que vêm no pacote e na wiki do repositório: https://github.com/felipe-sant/ui-kit/wiki. O script de tema sem piscar tem um exemplo em https://github.com/felipe-sant/ui-kit/wiki/Componente-ThemeToggle.
 
 Há componentes como `Button`, `ButtonLink`, `Chip`, `IconButton`, `TextField`, `SearchInput`, `Modal`, `Lightbox`, `DropdownMenu`, `Skeleton`, `Spinner`, `ThemeToggle` e `MotionToggle`, entre outros. Os tipos vêm junto com o pacote.
 
@@ -69,7 +91,7 @@ npm install react-markdown remark-gfm rehype-slug rehype-autolink-headings rehyp
 import { Markdown } from "@felipe-sant/ui-kit/markdown"
 ```
 
-Sem esses pacotes, o resto do kit funciona normalmente.
+Sem esses pacotes, o resto do kit funciona normalmente. Mas importar `@felipe-sant/ui-kit/markdown` sem instalá-los quebra em silêncio no Vite: a geração termina bem e a página abre em branco, com o erro só no console (`Could not resolve "react-markdown"`).
 
 ## Licenças
 

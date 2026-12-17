@@ -96,6 +96,19 @@ describe("projeto limpo que instala o pacote gerado", { timeout: 600000 }, () =>
             })
         }
 
+        it("o exemplo do guia de uso passa na checagem de tipos", () => {
+            const guide = readFileSync(join(repositoryRoot, "README.md"), "utf8")
+            const example = guide.match(/```tsx\n(import \{ useState \}[\s\S]*?)```/)?.[1]
+            assert.ok(example, "o guia não traz o exemplo de uso")
+            writeProjectFile(projectFolder, "guideExample.tsx", example)
+            writeProjectFile(projectFolder, "tsconfig.guide.json", JSON.stringify({
+                compilerOptions: { target: "ES2022", module: "esnext", moduleResolution: "bundler", strict: true, jsx: "react-jsx", noEmit: true, types: [] },
+                files: ["guideExample.tsx"],
+            }))
+
+            runTypeCheck("tsconfig.guide.json")
+        })
+
         it("renderiza os componentes no servidor sem navegador", () => {
             writeProjectFile(projectFolder, "server.mjs", [
                 `import { createElement } from "react"`,

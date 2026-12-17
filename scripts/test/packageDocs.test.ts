@@ -70,6 +70,40 @@ describe("guia de uso", () => {
         assert.match(requirements, /declare module "\*\.css"/)
     })
 
+    it("traz um exemplo de uso com as propriedades obrigatórias reais do ThemeToggle", () => {
+        const components = readSection("Componentes")
+        const themeToggle = components.slice(components.indexOf("<ThemeToggle"))
+
+        assert.match(components, /<Button[ >]/)
+        for (const property of ["value=", "onChange=", "label=", "lightLabel=", "darkLabel=", "systemLabel="]) {
+            assert.ok(themeToggle.includes(property), property)
+        }
+    })
+
+    it("diz onde ver as propriedades de cada componente e aponta o script de tema da wiki", () => {
+        const components = readSection("Componentes")
+
+        assert.ok(components.includes("https://github.com/felipe-sant/ui-kit/wiki"))
+        assert.ok(components.includes("https://github.com/felipe-sant/ui-kit/wiki/Componente-ThemeToggle"))
+    })
+
+    it("avisa que importar o Markdown sem os pacotes opcionais quebra em silêncio no empacotador", () => {
+        const markdownSection = readSection("Markdown opcional")
+
+        assert.ok(markdownSection.includes('Could not resolve "react-markdown"'))
+        assert.match(markdownSection, /página abre em branco/)
+    })
+
+    it("explica os valores de data-motion e que os tipos pedem moduleResolution bundler ou nodenext", () => {
+        const guideText = readSection("Tokens") + readSection("Requisitos")
+
+        assert.match(guideText, /data-motion="reduced"/)
+        assert.match(guideText, /data-motion="full"/)
+        assert.match(guideText, /moduleResolution/)
+        assert.match(guideText, /bundler/)
+        assert.match(guideText, /nodenext/)
+    })
+
     it("lista os cinco pacotes opcionais do Markdown", () => {
         const markdownSection = readSection("Markdown opcional")
 
