@@ -143,6 +143,13 @@ describe("MotionToggle", () => {
         expect(onChange).toHaveBeenCalledWith("reduced")
     })
 
+    it("Enter e Espaço não têm a ação nativa do botão cancelada", () => {
+        renderToggle()
+
+        expect(fireEvent.keyDown(button(), { key: "Enter" })).toBe(true)
+        expect(fireEvent.keyDown(button(), { key: " " })).toBe(true)
+    })
+
     it("ao aparecer não escreve na raiz, mesmo com o valor diferente do atributo", () => {
         document.documentElement.setAttribute("data-motion", "reduced")
 

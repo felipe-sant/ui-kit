@@ -4,6 +4,7 @@ import { hydrateRoot } from "react-dom/client"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
 import ThemeToggle from "../ThemeToggle.tsx"
+import installMatchMedia from "../../testing/mockMatchMedia.ts"
 import runAxe from "../../testing/runAxe.ts"
 
 type Props = ComponentProps<typeof ThemeToggle>
@@ -134,6 +135,30 @@ describe("ThemeToggle", () => {
         fireEvent.keyDown(radioNamed("Escuro"), { key: "Home" })
         expect(onChange).toHaveBeenLastCalledWith("light")
         expect(document.activeElement).toBe(radioNamed("Claro"))
+    })
+
+    it("Enter e Espaço não têm a ação nativa do botão cancelada", () => {
+        renderToggle({ value: "dark" })
+
+        expect(fireEvent.keyDown(radioNamed("Escuro"), { key: "Enter" })).toBe(true)
+        expect(fireEvent.keyDown(radioNamed("Escuro"), { key: " " })).toBe(true)
+    })
+
+    it("as setas têm a rolagem da página cancelada", () => {
+        renderToggle({ value: "dark" })
+
+        expect(fireEvent.keyDown(radioNamed("Escuro"), { key: "ArrowRight" })).toBe(false)
+    })
+
+    it("com sistema selecionado, a troca da preferência do sistema não muda a seleção nem escreve na raiz", () => {
+        const matchMedia = installMatchMedia({ "(prefers-color-scheme: dark)": false })
+        renderToggle({ value: "system" })
+
+        act(() => matchMedia.setMatches("(prefers-color-scheme: dark)", true))
+
+        expect(radioNamed("Sistema").getAttribute("aria-checked")).toBe("true")
+        expect(document.documentElement.hasAttribute("data-theme")).toBe(false)
+        matchMedia.restore()
     })
 
     it("outras teclas não escolhem nada", () => {
