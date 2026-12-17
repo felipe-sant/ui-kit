@@ -9,7 +9,6 @@ const SCROLL_INTO_VIEW_OPTIONS: ScrollIntoViewOptions = { block: "nearest", inli
 type FilterGroupBaseProps<Value extends string> = {
     label: string
     options: readonly Option<Value>[]
-    layout?: "wrap" | "scroll"
 }
 
 type MultipleSelectionProps<Value extends string> = FilterGroupBaseProps<Value> & {
@@ -42,7 +41,7 @@ function FilterGroup<Value extends string>(props: SingleSelectionProps<Value>): 
 function FilterGroup<Value extends string>(props: SingleSelectionOrNoneProps<Value>): ReactElement | null
 function FilterGroup<Value extends string>(props: MultipleSelectionProps<Value>): ReactElement | null
 function FilterGroup<Value extends string>(props: FilterGroupProps<Value>): ReactElement | null {
-    const { label, options, layout = "wrap" } = props
+    const { label, options } = props
 
     if (options.length === 0) {
         return null
@@ -70,16 +69,12 @@ function FilterGroup<Value extends string>(props: FilterGroupProps<Value>): Reac
         }
     }
 
-    const groupClassName = layout === "scroll" ? "uk-filter-group uk-filter-group--scroll" : "uk-filter-group"
-
     function bringIntoView(event: FocusEvent<HTMLButtonElement>): void {
-        if (layout === "scroll") {
-            event.currentTarget.scrollIntoView(SCROLL_INTO_VIEW_OPTIONS)
-        }
+        event.currentTarget.scrollIntoView?.(SCROLL_INTO_VIEW_OPTIONS)
     }
 
     return (
-        <div role="group" aria-label={label} className={groupClassName}>
+        <div role="group" aria-label={label} className="uk-filter-group">
             {options.map((option) => {
                 const active = isActive(option.value)
                 return (
