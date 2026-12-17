@@ -419,3 +419,69 @@ describe("acessibilidade da página do catálogo com a seção de ícones", () =
         assert.doesNotMatch(html, /type="module"/)
     })
 })
+
+describe("buildCatalogHtml, seção Escala de texto", () => {
+    const looseTokens = (): DesignTokens => ({
+        fontWeight: { tokens: [{ name: "font-weight-semibold", value: "600", usage: "Peso de botões" }] },
+        letterSpacing: { tokens: [{ name: "letter-spacing-wide", value: "0.1em", usage: "Rótulos largos" }] },
+        lineHeight: { tokens: [{ name: "line-height-tight", value: "1.5", usage: "Textos compactos" }] }
+    })
+
+    const sectionOf = (tokens: DesignTokens): Element | null =>
+        new JSDOM(buildCatalogHtml(createTokens(tokens))).window.document.querySelector("#escala-de-texto")
+
+    it("mostra os tokens soltos de peso, espaçamento e altura de linha com nome, valor e uso", () => {
+        const text = sectionOf(looseTokens())?.textContent ?? ""
+
+        assert.match(text, /Escala de texto/)
+        assert.match(text, /--font-weight-semibold · 600/)
+        assert.match(text, /Peso de botões/)
+        assert.match(text, /--letter-spacing-wide · 0\.1em/)
+        assert.match(text, /Rótulos largos/)
+        assert.match(text, /--line-height-tight · 1\.5/)
+        assert.match(text, /Textos compactos/)
+    })
+
+    it("aplica cada token ao exemplo por var()", () => {
+        const html = buildCatalogHtml(createTokens(looseTokens()))
+
+        assert.match(html, /font-weight: var\(--font-weight-semibold\)/)
+        assert.match(html, /letter-spacing: var\(--letter-spacing-wide\)/)
+        assert.match(html, /line-height: var\(--line-height-tight\)/)
+    })
+
+    it("põe a seção depois da tipografia", () => {
+        const html = buildCatalogHtml(createTokens(looseTokens()))
+
+        assert.ok(html.indexOf('id="tipografia"') < html.indexOf('id="escala-de-texto"'))
+        assert.ok(html.indexOf('id="escala-de-texto"') < html.indexOf('id="espaco"'))
+    })
+
+    it("não mostra a seção quando os três grupos estão vazios ou faltam", () => {
+        assert.equal(sectionOf({}), null)
+        assert.equal(sectionOf({ fontWeight: { tokens: [] }, letterSpacing: { tokens: [] }, lineHeight: { tokens: [] } }), null)
+    })
+
+    it("mostra só os grupos que têm tokens", () => {
+        const text = sectionOf({ fontWeight: looseTokens().fontWeight })?.textContent ?? ""
+
+        assert.match(text, /--font-weight-semibold/)
+        assert.doesNotMatch(text, /letter-spacing-wide|line-height-tight/)
+    })
+
+    it("escapa o nome, o valor e o uso dos tokens soltos", () => {
+        const injected = { tokens: [{ name: INJECTED_MARKUP, value: INJECTED_MARKUP, usage: INJECTED_MARKUP }] }
+
+        assertNothingInjected(buildCatalogHtml(createTokens({ fontWeight: injected })))
+        assertNothingInjected(buildCatalogHtml(createTokens({ letterSpacing: injected })))
+        assertNothingInjected(buildCatalogHtml(createTokens({ lineHeight: injected })))
+    })
+
+    it("mostra no catálogo real os seis tokens soltos", () => {
+        const text = new JSDOM(buildCatalogHtml(designSystemTokens)).window.document.querySelector("#escala-de-texto")?.textContent ?? ""
+
+        for (const name of ["font-weight-regular", "font-weight-medium", "font-weight-semibold", "font-weight-bold", "letter-spacing-wide", "line-height-tight"]) {
+            assert.ok(text.includes(`--${name}`), name)
+        }
+    })
+})
