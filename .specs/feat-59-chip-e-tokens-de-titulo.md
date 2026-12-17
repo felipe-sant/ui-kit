@@ -1,6 +1,6 @@
 # Tamanho do chip, títulos fluidos e tokens de texto do portfólio
 
-> Status: aprovada
+> Status: em-andamento
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/59-chip-e-tokens-de-titulo
@@ -209,7 +209,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Teste:** nenhum (levantamento).
 - **Gate:** relato completo dos oito valores. Sem typecheck: não muda código.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (sem commit: não muda código; levantamento do portfólio conferido pela orchestrator e pela designer Rika, com as conclusões da tabela do "Objetivo").
 
 ### T2 [P] Contrato dos grupos de peso, espaçamento e altura de linha
 
@@ -228,7 +228,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Teste:** unitário (node:test). Deve falhar primeiro: "escreve os tokens soltos de peso, espaçamento de letra e altura de linha na raiz" (hoje o gerador ignora esses grupos).
 - **Gate:** `npm run typecheck` e `node --test src/tokens/test/buildTokensCss.test.ts scripts/test/buildTokens.test.ts`. Lint e formatação não se aplicam.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit 74f96ba; vistos falhando antes: "escreve os tokens soltos de peso, espaçamento de letra e altura de linha na raiz", "escreve os tokens soltos depois dos papéis de texto" e "falha quando um token solto repete o nome de um token de papel de texto"; gate verde (typecheck, 851 testes node, 900 testes vitest, build, catálogo e conferência do pacote)).
 
 ### T3 [P] Seção "Escala de texto" no catálogo
 
@@ -248,7 +248,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Teste:** unitário (node:test). Deve falhar primeiro: "mostra os tokens soltos de peso, espaçamento e altura de linha com nome, valor e uso".
 - **Gate:** `npm run typecheck` e `node --test src/catalog/test/buildCatalogHtml.test.ts scripts/test/buildCatalog.test.ts`. Lint e formatação não se aplicam.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit 3a66dba; seção "Escala de texto"; 5 testes novos vistos falhando antes; gate verde (typecheck, 851 testes node, 900 testes vitest, build, catálogo e conferência do pacote)).
 
 ### T4 [P] Tokens de peso, espaçamento largo e altura de linha
 
@@ -269,7 +269,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Teste:** unitário (node:test). Deve falhar primeiro: "o peso semibold vale 600" (hoje o token não existe).
 - **Gate:** `npm run typecheck` e `node --test src/tokens/test/tokensValues.test.ts src/tokens/test/buildTokensCss.test.ts`. Lint e formatação não se aplicam.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit 5785c57; vistos falhando antes: os testes de valor de cada token, como "o token font-weight-semibold vale 600", e "cada token solto tem um texto de uso"; gate verde (typecheck, 851 testes node, 900 testes vitest, build, catálogo e conferência do pacote)).
 
 ### T5 Texto do chip em 0,75rem
 
@@ -289,7 +289,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Teste:** unitário (node:test). Deve falhar primeiro: "o chip tem o texto em 0,75rem" (hoje o valor é 0,6875rem).
 - **Gate:** `npm run typecheck` e `node --test src/tokens/test/tokensValues.test.ts src/styles/test/longWord.test.ts src/styles/test/componentTokens.test.ts src/styles/test/radioChipGroup.test.ts src/styles/test/chipsSkeleton.test.ts`. Lint e formatação não se aplicam.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit ff0bae6; visto falhando antes: "o chip tem o texto em 0,75rem"; gate verde (typecheck, 851 testes node, 900 testes vitest, build, catálogo e conferência do pacote)).
 
 ### T6 Títulos display, h1 e h2 fluidos
 
@@ -314,7 +314,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Teste:** unitário (node:test). Deve falhar primeiro: "o título display varia de 2,5rem a 3,5rem com a largura da tela" (hoje o valor é fixo em 3,5rem).
 - **Gate:** `npm run typecheck` e `node --test src/tokens/test/tokensValues.test.ts src/tokens/test/buildTokensCss.test.ts src/catalog/test/buildCatalogHtml.test.ts src/styles/test/sectionStyle.test.ts`. Lint e formatação não se aplicam.
 - **Modelo:** padrao
-- **Status:** pendente
+- **Status:** feita (commit af86f16, com o ajuste do teste da razão no commit bcacd96, que passa a ler o máximo e o mínimo do valor gerado; vistos falhando antes: a declaração exata e os pontos em 320px, 360px, da tabela do CA-07, 1200px e 1920px de `display`, `h1` e `h2`; gate verde (typecheck, 851 testes node, 900 testes vitest, build, catálogo e conferência do pacote)). Desvio: o teste existente "guarda todos os tamanhos de texto em rem" de `buildTokensCss.test.ts` foi alterado de forma explícita para aceitar `rem` fixo ou `clamp()` com mínimo e máximo em `rem`. A regra de tamanhos em `rem` foi mantida e ficou mais estrita; o Pronto quando previa os testes existentes sem alteração, e o reviewer deve conferir essa mudança.
 
 ### T7 [P] Linha no histórico de mudanças
 
@@ -331,7 +331,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Teste:** nenhum novo (só documentação; o teste existente do histórico protege a entrada da versão).
 - **Gate:** `node --test scripts/test/packageDocs.test.ts`. Sem typecheck: não muda código.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit 9341351, linha na seção "Não publicado" do histórico; gate verde (typecheck, 851 testes node, 900 testes vitest, build, catálogo e conferência do pacote)).
 
 ### T8 [P] Wiki com os valores e os tokens novos
 
@@ -350,7 +350,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Teste:** nenhum (só documentação).
 - **Gate:** releitura das páginas conferindo os pontos acima e `git show --stat HEAD` no clone. Sem typecheck: não muda código.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (commit local ab297d7 no clone da wiki, sem push; o clone está 3 commits à frente da origem, com os da #55 e da #58, para o Bruno enviar depois do merge).
 
 ### T9 Gate final
 
@@ -364,7 +364,7 @@ Os gates de fase são as mesmas checagens do CI, rodadas uma vez ao fim de cada 
 - **Teste:** nenhum novo.
 - **Gate:** `npm run typecheck`, `npm run build`, `npm run test:node`, `npm run test:components` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** pendente
+- **Status:** feita (gate final no HEAD bcacd96: gate verde (typecheck, 851 testes node, 900 testes vitest, build, catálogo e conferência do pacote)).
 
 ## Dúvidas
 
