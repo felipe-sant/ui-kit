@@ -1,6 +1,6 @@
 # Componentes com comportamento, lote B: entrada ao rolar, seção com título, troca entre esqueleto, erro e dados, e cartão de estado
 
-> Status: em-andamento
+> Status: implementada
 > Tipo: funcionalidade
 > Tamanho: grande
 > Branch: feat/16-componentes-com-comportamento-lote-b
@@ -567,7 +567,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
   - O teste de servidor renderiza os três estados, e o erro com dados, sem erro.
   - `runAxe` sem violação nos três estados e no erro com dados.
   - Observação S3 do reviewer: o SkeletonSwap remonta os filhos a cada troca de estado (D-B27). No AsyncSection, ao passar de dados para erro, os dados anteriores dentro do espaço de erro seriam desmontados e o foco que estivesse neles cairia no corpo da página (contra CA-32a, CA-32b e RN-20c). A T12 precisa de um teste que prove que, ao passar de dados para erro, os dados anteriores continuam montados (o mesmo elemento) e o foco que estava neles não se perde. Resolvido pela composição de D-B31 e provado pelo teste "os dados anteriores continuam montados, com o foco neles, quando o estado passa de dados para erro".
-  - Pendência: as amostras dos cinco componentes em `src/testing/serverSamples/kitServerSamples.ts` entram quando a #18 estiver na `main` (o arquivo ainda não existe nesta branch).
+  - Pendência resolvida: as amostras dos cinco componentes em `src/testing/serverSamples/kitServerSamples.ts` entraram na mesclagem com a `main` depois da #18 (commit a6cff82).
 - **Teste:** unitário e de servidor. Deve falhar primeiro: "com erro e dados anteriores, mostra o aviso de falha acima dos dados".
 - **Gate:** `npx tsc`, `npx vitest run src/components/test/AsyncSection.test.tsx` e `node --test src/components/test/AsyncSection.server.test.ts`.
 - **Modelo:** padrao
@@ -627,7 +627,7 @@ O projeto não tem linter, formatador nem CI em `.github/workflows`; lint e form
 - **Teste:** nenhum novo.
 - **Gate:** `npx tsc`, `npm test`, `npm run build` e `npm run catalog`.
 - **Modelo:** economico
-- **Status:** feita. Depois da mesclagem com a `main` (commit 5f9b709): `npx tsc` ok; `npm test` ok, com 683 testes Node e 829 Vitest, 0 falhas; `npm run build` ok; `npm run catalog` ok. Nenhum teste existente foi alterado; a lista de nomes exportados do teste do build só ganhou os nomes novos.
+- **Status:** feita. Depois da mesclagem com a `main` (commit 5f9b709): `npx tsc` ok; `npm test` ok, com 683 testes Node e 829 Vitest, 0 falhas; `npm run build` ok; `npm run catalog` ok. Nenhum teste existente foi alterado; a lista de nomes exportados do teste do build só ganhou os nomes novos. Evidência final, no HEAD de código a6cff82 (mesclagem com a `main` depois da #18, com as cinco amostras de servidor): `npx tsc` ok; `npm test` ok, com 705 testes Node e 829 Vitest, 0 falhas; `npm run build` ok; `npm run catalog` ok. Revisões: o reviewer (Fábio), a QA (Gabi) e a designer (Helena) aprovaram; a Gabi verificou no Chrome real a Reveal, o AsyncSection e o anel de foco. Não testado: Firefox, Safari, leitor de tela real, alto contraste real, celular físico, anúncio de alerta em leitor de tela real e falha repetida do AsyncSection acionada só por clique.
 
 ## Dúvidas
 
